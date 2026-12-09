@@ -1,0 +1,46 @@
+import { createServer } from 'node:http';
+import { env } from './config/env.js';
+import { logger } from './config/logger.js';
+import { connectDb, disconnectDb } from './config/db.js';
+import { createApp } from './app.js';
+
+async function main() {
+  await connectDb();
+
+  const app = createApp();
+  // We create the HTTP server explicitly because Socket.IO attaches to it in Milestone 7.
+  const server = createServer(app);
+
+  server.listen(env.PORT, () => {
+    logger.info(`API listening on http://localhost:${env.PORT}`);
+  });
+
+  let shuttingDown = false;
+  function shutdown(signal) {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logger.info({ signal }, 'Shutting down gracefully');
+
+    server.close(async () => {
+      await disconnectDb();
+      logger.info('Shutdown complete');
+      process.exit(0);
+    });
+
+    // If something hangs, force exit after 10 seconds.
+    setTimeout(() => process.exit(1), 10_000).unref();
+  }
+
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+}
+
+process.on('unhandledRejection', (reason) => {
+  logger.fatal({ err: reason }, 'Unhandled promise rejection');
+  process.exit(1);
+});
+
+main().catch((err) => {
+  logger.fatal({ err }, 'Failed to start server');
+  process.exit(1);
+});
