@@ -26,8 +26,12 @@ async function main() {
       logger.info('Shutdown complete');
       process.exit(0);
     });
+    server.closeIdleConnections();
 
-    // If something hangs, force exit after 10 seconds.
+    // Give in-flight requests 3 seconds, then drop any connections still open.
+    setTimeout(() => server.closeAllConnections(), 3000).unref();
+
+    // Last resort if something else hangs.
     setTimeout(() => process.exit(1), 10_000).unref();
   }
 
