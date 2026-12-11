@@ -49,6 +49,7 @@ export function createApp() {
       allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
       exposedHeaders: [
         'X-Request-Id',
+        'Idempotent-Replayed',
         'RateLimit-Limit',
         'RateLimit-Remaining',
         'RateLimit-Reset',

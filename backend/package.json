@@ -11,7 +11,8 @@
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test:watch": "vitest",
-    "create-admin": "node scripts/create-admin.js"
+    "create-admin": "node scripts/create-admin.js",
+    "verify-invariants": "node scripts/verify-invariants.js"
   },
   "keywords": [],
   "author": "",
