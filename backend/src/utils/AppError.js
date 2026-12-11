@@ -38,4 +38,7 @@ export class AppError extends Error {
     static tooManyRequests(message = 'Too many requests', code = 'RATE_LIMITED') {
       return new AppError(429, code, message);
     }
+    static unprocessable(message, code = 'UNPROCESSABLE', details) {
+      return new AppError(422, code, message, details);
+    }
   }

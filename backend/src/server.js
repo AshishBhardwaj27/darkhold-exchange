@@ -3,10 +3,12 @@ import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import { createApp } from './app.js';
+import { connectDb, disconnectDb, initModels } from './config/db.js';
 
 async function main() {
   await connectDb();
-
+  await initModels();
+  
   const app = createApp();
   // We create the HTTP server explicitly because Socket.IO attaches to it in Milestone 7.
   const server = createServer(app);

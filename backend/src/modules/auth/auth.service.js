@@ -7,6 +7,9 @@ import { USER_STATUS } from '../users/user.constants.js';
 import { toPublicUser } from '../users/users.service.js';
 import { signAccessToken } from './token.js';
 
+import { runInTransaction } from '../../utils/transaction.js';
+import { createWallet } from '../wallet/wallet.service.js';
+
 // Compared against when the email is unknown, so "no such user" and "wrong password"
 // take about the same time and an attacker cannot tell the difference.
 const DUMMY_HASH = bcrypt.hashSync(randomUUID(), env.BCRYPT_ROUNDS);
@@ -27,11 +30,16 @@ export async function register({ email, username, password, fullName, phone }) {
 
   let user;
   try {
-    // role is never taken from input: every self-registered account is a USER.
-    user = await User.create({ email, username, passwordHash, fullName, phone });
+    // The user and their wallet are created together or not at all.
+    user = await runInTransaction(async (session) => {
+      const [created] = await User.create(
+        [{ email, username, passwordHash, fullName, phone }],
+        { session }
+      );
+      await createWallet(created._id, session);
+      return created;
+    });
   } catch (err) {
-    // We rely on the unique indexes instead of "check then insert",
-    // because two simultaneous requests could both pass such a check.
     if (err?.code === 11000) throw conflictFromDuplicateKey(err);
     throw err;
   }

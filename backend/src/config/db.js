@@ -36,3 +36,8 @@ export async function disconnectDb() {
 export function isDbConnected() {
   return mongoose.connection.readyState === 1; // 1 = connected
 }
+// Builds every model's indexes. The ledger's safety depends on UNIQUE indexes,
+// so we wait for them before accepting traffic.
+export async function initModels() {
+  await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
+}
