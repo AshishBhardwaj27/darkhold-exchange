@@ -1,7 +1,6 @@
 import { createServer } from 'node:http';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
-import { connectDb, disconnectDb } from './config/db.js';
 import { createApp } from './app.js';
 import { connectDb, disconnectDb, initModels } from './config/db.js';
 
