@@ -1,0 +1,2 @@
+export const MIN_WALLET_OPERATION_PAISE = 100; // ₹1
+export const MAX_WALLET_OPERATION_PAISE = 100_000_000; // ₹10,00,000
