@@ -1,0 +1,9 @@
+export const TX_TYPE = Object.freeze({
+  DEPOSIT: 'DEPOSIT',
+  WITHDRAWAL: 'WITHDRAWAL',
+  RESERVE: 'RESERVE',
+  RELEASE: 'RELEASE',
+  TRADE_SETTLEMENT: 'TRADE_SETTLEMENT',
+});
+
+export const ENTRY_DIRECTION = Object.freeze({ DEBIT: 'DEBIT', CREDIT: 'CREDIT' });

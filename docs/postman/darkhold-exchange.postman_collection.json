@@ -1,0 +1,42 @@
+{
+  "info": { "name": "Darkhold Exchange API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    { "name": "Auth", "item": [
+      { "name": "Register",
+        "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "if (pm.response.code === 201) pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
+        "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+          "body": { "mode": "raw", "raw": "{\n  \"email\": \"alice@example.com\",\n  \"username\": \"alice\",\n  \"password\": \"TestPassword123!\",\n  \"fullName\": \"Alice Doe\"\n}" },
+          "url": "{{baseUrl}}/auth/register" } },
+      { "name": "Login (saves token)",
+        "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
+        "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+          "body": { "mode": "raw", "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"TestPassword123!\"\n}" },
+          "url": "{{baseUrl}}/auth/login" } },
+      { "name": "Me", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+      { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } }
+    ] },
+    { "name": "Users", "item": [
+      { "name": "Get profile", "request": { "method": "GET", "url": "{{baseUrl}}/users/me" } },
+      { "name": "Update profile", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+          "body": { "mode": "raw", "raw": "{\n  \"fullName\": \"Alice D.\",\n  \"phone\": \"+919876543210\"\n}" },
+          "url": "{{baseUrl}}/users/me" } }
+    ] },
+    { "name": "Wallet", "item": [
+      { "name": "Get wallet", "request": { "method": "GET", "url": "{{baseUrl}}/wallet" } },
+      { "name": "Deposit ₹5,000 (new key each send)", "request": { "method": "POST",
+          "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{$guid}}" } ],
+          "body": { "mode": "raw", "raw": "{\n  \"amountPaise\": 500000\n}" },
+          "url": "{{baseUrl}}/wallet/deposits" } },
+      { "name": "Withdraw ₹1,000 (new key each send)", "request": { "method": "POST",
+          "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{$guid}}" } ],
+          "body": { "mode": "raw", "raw": "{\n  \"amountPaise\": 100000\n}" },
+          "url": "{{baseUrl}}/wallet/withdrawals" } },
+      { "name": "Transactions", "request": { "method": "GET", "url": "{{baseUrl}}/wallet/transactions?limit=20" } }
+    ] }
+  ]
+}
