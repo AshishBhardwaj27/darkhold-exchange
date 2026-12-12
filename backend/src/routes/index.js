@@ -5,7 +5,8 @@ import walletRoutes from '../modules/wallet/wallet.routes.js';
 import assetsRoutes from '../modules/assets/assets.routes.js';
 import adminRoutes from '../modules/admin/admin.routes.js';
 import analyticsRoutes from '../modules/analytics/analytics.routes.js';
-
+import ordersRoutes from '../modules/orders/orders.routes.js';
+import marketDataRoutes from '../modules/market-data/marketData.routes.js';
 export const apiRouter = Router();
 
 apiRouter.use('/auth', authRoutes);
@@ -14,3 +15,5 @@ apiRouter.use('/wallet', walletRoutes);
 apiRouter.use('/admin', adminRoutes);
 apiRouter.use('/analytics', analyticsRoutes);
 apiRouter.use('/', assetsRoutes); // /categories, /instruments, /portfolio
+apiRouter.use('/orders', ordersRoutes);
+apiRouter.use('/markets', marketDataRoutes);
