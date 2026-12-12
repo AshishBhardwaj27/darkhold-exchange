@@ -12,7 +12,7 @@ import { ORDER_STATUS, ACTIVE_STATUSES, SIDE } from './orders.constants.js';
 const remainingOf = (order) => order.quantity - order.filledQuantity;
 const isActive = (order) => ACTIVE_STATUSES.includes(order.status);
 
-async function checkMarket(id) {
+export async function inspectMarket(id) {
   const problems = [];
   const { book } = await getMarketState(id);
   for (const problem of book.checkInvariants()) problems.push(`engine: ${problem}`);
@@ -117,7 +117,7 @@ async function checkMarket(id) {
 /** One market. Runs inside the market's queue, so no order is half-way through while we look. */
 export function verifyMarketInvariants(instrumentId) {
   const id = String(instrumentId);
-  return orderQueue.run(id, () => checkMarket(id));
+  return orderQueue.run(id, () => inspectMarket(id));
 }
 
 /** Locked money must equal what the active buy orders reserved, for every wallet. */

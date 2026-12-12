@@ -39,6 +39,7 @@ export function makeClient(app) {
     place: (trader, body, key = randomUUID()) =>
       request(app).post('/api/v1/orders').set(trader.headers).set('Idempotency-Key', key).send(body),
     get: (trader, orderId) => request(app).get(`/api/v1/orders/${orderId}`).set(trader.headers),
+    cancel: (trader, orderId) => request(app).delete(`/api/v1/orders/${orderId}`).set(trader.headers),
   };
 }
 
