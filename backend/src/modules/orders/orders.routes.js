@@ -13,6 +13,7 @@ router.use(authenticate);
 // Order matters: validate the body first, then fingerprint it for idempotency.
 router.post('/', validate({ body: placeOrderBodySchema }), requireIdempotencyKey, controller.place);
 router.get('/:id', validate({ params: idParamsSchema }), controller.getOne);
-// Cancel arrives in 5b; "my orders" lists arrive in 5c.
+router.delete('/:id', validate({ params: idParamsSchema }), controller.cancel);
+// "My orders" lists arrive in 5c.
 
 export default router;

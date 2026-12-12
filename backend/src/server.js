@@ -1,13 +1,22 @@
 import { createServer } from 'node:http';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
-import { createApp } from './app.js';
 import { connectDb, disconnectDb, initModels } from './config/db.js';
+import { createApp } from './app.js';
+import { recoverMarkets } from './modules/orders/recovery.js';
 
 async function main() {
   await connectDb();
   await initModels();
-  
+
+  // Rebuild every active order book from the database, cancel interrupted orders and halt any
+  // market that fails its consistency checks, BEFORE accepting any traffic.
+  const recovery = await recoverMarkets();
+  logger.info(recovery, 'Market recovery finished');
+  if (recovery.halted.length > 0) {
+    logger.error({ halted: recovery.halted }, 'Some markets were halted because their data is inconsistent');
+  }
+
   const app = createApp();
   // We create the HTTP server explicitly because Socket.IO attaches to it in Milestone 7.
   const server = createServer(app);
