@@ -17,6 +17,9 @@ const envSchema = z.object({
   // Comma-separated list of browser origins allowed to call the API
   CORS_ORIGIN: z.string().default('http://localhost:5173'),
 
+  // Backpressure: reject new orders for a market once this many are already waiting.
+  ORDER_QUEUE_MAX_DEPTH: z.coerce.number().int().positive().default(5000),
+
   // Rate limits (per IP). NOTE: load tests must raise RATE_LIMIT_MAX, otherwise
   // the limiter itself will show up as "failed requests" in the results.
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
