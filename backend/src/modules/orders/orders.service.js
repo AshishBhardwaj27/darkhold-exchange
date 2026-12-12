@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
@@ -16,7 +17,8 @@ import {
   REJECTION_CODES,
 } from './orders.constants.js';
 import { divergence } from './orders.errors.js';
-import { getMarketState, discardMarket, toEngineOrder } from './marketState.js';
+import { getMarketState, toEngineOrder } from './marketState.js';
+import { registerMarketFailure } from './recovery.js';
 import { lockUnits, transferUnits, releaseOrderHoldings, abortAcceptedOrder } from './orderHoldings.js';
 import { getPricingContext } from '../assets/catalog.service.js';
 import { assertLimitPrice } from '../assets/pricing.js';
@@ -273,7 +275,7 @@ async function handleSettlementFailure(accepted, err) {
     { err, orderId: String(accepted._id), instrumentId: String(accepted.instrumentId) },
     'Order settlement failed: discarding the in-memory book and cancelling the order'
   );
-  discardMarket(accepted.instrumentId); // the engine may be ahead of the database
+  await registerMarketFailure(accepted.instrumentId, err); // discards the book; halts the market after repeated failures
   try {
     await abortAcceptedOrder(accepted._id, CANCEL_REASON.SETTLEMENT_FAILED);
   } catch (abortErr) {

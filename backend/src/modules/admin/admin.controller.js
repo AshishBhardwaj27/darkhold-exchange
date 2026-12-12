@@ -2,6 +2,7 @@ import * as catalog from '../assets/catalog.service.js';
 import * as units from '../assets/units.service.js';
 import * as adminService from './admin.service.js';
 import * as analytics from '../analytics/analytics.service.js';
+import { assertMarketConsistent, getMarketInvariants, rebuildMarket as rebuild } from '../orders/recovery.js';
 import { INSTRUMENT_STATUS } from '../assets/assets.constants.js';
 import { requestContext } from '../../utils/requestContext.js';
 
@@ -34,9 +35,19 @@ export async function haltMarket(req, res) {
 }
 
 export async function resumeMarket(req, res) {
+  // A market that fails its consistency checks must not be re-opened.
+  await assertMarketConsistent(req.validated.params.id);
   res.json({
     instrument: await catalog.setInstrumentStatus(req.validated.params.id, INSTRUMENT_STATUS.ACTIVE, actorOf(req)),
   });
+}
+
+export async function marketInvariants(req, res) {
+  res.json(await getMarketInvariants(req.validated.params.id));
+}
+
+export async function rebuildMarket(req, res) {
+  res.json(await rebuild(req.validated.params.id));
 }
 
 export async function grantUnits(req, res) {

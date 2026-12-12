@@ -48,6 +48,8 @@ router.post(
 
 router.post('/markets/:id/halt', validate({ params: idParamsSchema }), controller.haltMarket);
 router.post('/markets/:id/resume', validate({ params: idParamsSchema }), controller.resumeMarket);
+router.get('/markets/:id/invariants', validate({ params: idParamsSchema }), controller.marketInvariants);
+router.post('/markets/:id/rebuild', validate({ params: idParamsSchema }), controller.rebuildMarket);
 
 router.get('/users', validate({ query: listUsersQuerySchema }), controller.listUsers);
 router.patch(

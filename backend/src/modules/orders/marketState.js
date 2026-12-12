@@ -8,6 +8,10 @@ import { abortAcceptedOrder } from './orderHoldings.js';
 // instrumentId -> { book, nextOrderSequence }. This is a CACHE of what the database says.
 const states = new Map();
 const loading = new Map(); // instrumentId -> promise, so concurrent loads share one rebuild
+const failures = new Map(); // instrumentId -> timestamps (ms) of recent failures
+
+export const FAILURE_LIMIT = 3;
+export const FAILURE_WINDOW_MS = 60_000;
 
 /** Database order -> the plain object the matching engine expects. */
 export function toEngineOrder(order) {
@@ -70,8 +74,19 @@ export function discardMarket(instrumentId) {
   states.delete(String(instrumentId));
 }
 
+/** Records a failure and returns how many happened within the last minute. */
+export function noteFailure(instrumentId) {
+  const key = String(instrumentId);
+  const now = Date.now();
+  const recent = (failures.get(key) ?? []).filter((time) => now - time < FAILURE_WINDOW_MS);
+  recent.push(now);
+  failures.set(key, recent);
+  return recent.length;
+}
+
 /** Forget everything: simulates a server restart (used by tests and maintenance). */
 export function resetAllMarkets() {
   states.clear();
   loading.clear();
+  failures.clear();
 }
