@@ -19,4 +19,10 @@ assetUnitSchema.index({ ownerId: 1, instrumentId: 1, status: 1 });
 assetUnitSchema.index({ instrumentId: 1, status: 1 });
 assetUnitSchema.index({ ownerId: 1, _id: -1 });
 
+// Finds "the tickets held by this order" quickly (only indexes tickets that are locked).
+assetUnitSchema.index(
+  { lockedByOrderId: 1 },
+  { partialFilterExpression: { lockedByOrderId: { $type: 'objectId' } } }
+);
+
 export const AssetUnit = mongoose.model('AssetUnit', assetUnitSchema);
