@@ -127,7 +127,7 @@ export async function getMarketSummaries() {
   const since = new Date(Date.now() - DAY_MS);
 
   const [instruments, lasts, windows] = await Promise.all([
-    Instrument.find().select('code name status').sort({ name: 1 }).lean(),
+    Instrument.find().select('code name status isSeed').sort({ name: 1 }).lean(),
     Trade.aggregate([
       { $match: { source: 'REAL' } },
       { $sort: { instrumentId: -1, sequence: -1 } },
@@ -162,6 +162,7 @@ export async function getMarketSummaries() {
         code: instrument.code,
         name: instrument.name,
         status: instrument.status,
+        isSeed: Boolean(instrument.isSeed),
         lastPricePaise: last?.price ?? null,
         high24hPaise: win?.high ?? null,
         low24hPaise: win?.low ?? null,
