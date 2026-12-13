@@ -300,4 +300,32 @@ describe('live market events', () => {
     await request(app).post('/api/v1/auth/logout').set(bearer(token));
     expect(await disconnected).toBe('io server disconnect');
   });
+    it('disconnects all active user sockets when an admin suspends the account', async () => {
+    const user = await createUserDirect();
+    const token = tokenFor(user);
+    const admin = bearer(tokenFor(await createUserDirect({ role: ROLE.ADMIN })));
+
+    const first = await connectClient(token);
+    const second = await connectClient(token);
+    const anonymous = await connectClient();
+
+    const firstDisconnected = waitFor(first, 'disconnect');
+    const secondDisconnected = waitFor(second, 'disconnect');
+
+    const suspended = await request(app)
+      .patch(`/api/v1/admin/users/${user._id}/status`)
+      .set(admin)
+      .send({ status: 'SUSPENDED' });
+
+    expect(suspended.status).toBe(200);
+    expect(suspended.body.user.status).toBe('SUSPENDED');
+
+    expect(await firstDisconnected).toBe('io server disconnect');
+    expect(await secondDisconnected).toBe('io server disconnect');
+
+    expect(anonymous.connected).toBe(true);
+
+    const revoked = await connectClient(token).catch((err) => err);
+    expect(revoked.data.code).toBe('SESSION_REVOKED');
+  });
 });
