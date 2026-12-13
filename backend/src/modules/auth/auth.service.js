@@ -6,7 +6,7 @@ import { User } from '../users/user.model.js';
 import { USER_STATUS } from '../users/user.constants.js';
 import { toPublicUser } from '../users/users.service.js';
 import { signAccessToken } from './token.js';
-
+import { emitSafely, EVENTS } from '../websocket/eventBus.js';
 import { runInTransaction } from '../../utils/transaction.js';
 import { createWallet } from '../wallet/wallet.service.js';
 
@@ -60,8 +60,8 @@ export async function login({ email, password }) {
 
   return { user: toPublicUser(user), token: signAccessToken(user) };
 }
-
-/** Invalidates every token this user currently holds. */
+/** Invalidates every token this user currently holds, and closes their live connections. */
 export async function logout(userId) {
   await User.updateOne({ _id: userId }, { $inc: { tokenVersion: 1 } });
+  emitSafely(EVENTS.USER_SESSIONS_REVOKED, { userId: String(userId) });
 }

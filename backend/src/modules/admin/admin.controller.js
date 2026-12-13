@@ -3,6 +3,7 @@ import * as units from '../assets/units.service.js';
 import * as adminService from './admin.service.js';
 import * as analytics from '../analytics/analytics.service.js';
 import { assertMarketConsistent, getMarketInvariants, rebuildMarket as rebuild } from '../orders/recovery.js';
+import { publishMarketStatus } from '../market-data/marketEvents.js';
 import { INSTRUMENT_STATUS } from '../assets/assets.constants.js';
 import { requestContext } from '../../utils/requestContext.js';
 
@@ -29,17 +30,17 @@ export async function updateInstrument(req, res) {
 }
 
 export async function haltMarket(req, res) {
-  res.json({
-    instrument: await catalog.setInstrumentStatus(req.validated.params.id, INSTRUMENT_STATUS.HALTED, actorOf(req)),
-  });
+  const instrument = await catalog.setInstrumentStatus(req.validated.params.id, INSTRUMENT_STATUS.HALTED, actorOf(req));
+  publishMarketStatus(instrument.id, instrument.status);
+  res.json({ instrument });
 }
 
 export async function resumeMarket(req, res) {
   // A market that fails its consistency checks must not be re-opened.
   await assertMarketConsistent(req.validated.params.id);
-  res.json({
-    instrument: await catalog.setInstrumentStatus(req.validated.params.id, INSTRUMENT_STATUS.ACTIVE, actorOf(req)),
-  });
+  const instrument = await catalog.setInstrumentStatus(req.validated.params.id, INSTRUMENT_STATUS.ACTIVE, actorOf(req));
+  publishMarketStatus(instrument.id, instrument.status);
+  res.json({ instrument });
 }
 
 export async function marketInvariants(req, res) {
