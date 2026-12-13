@@ -10,6 +10,7 @@ const router = Router();
 
 router.use(authenticate, authorize(ROLE.ADMIN));
 router.get('/rejections', validate({ query: rejectionsQuerySchema }), controller.rejections);
-// GET /analytics/volume arrives with market data (Milestone 7).
+// Same optional ?from=&to= date range as rejections.
+router.get('/volume', validate({ query: rejectionsQuerySchema }), controller.volume);
 
 export default router;
