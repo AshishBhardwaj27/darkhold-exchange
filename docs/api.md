@@ -141,3 +141,22 @@ Errors: `PRICE_ABOVE_COLLAR`, `PRICE_BELOW_MINIMUM`, `INVALID_PRICE_TICK`, `INSU
 | Method | Path | Notes |
 |---|---|---|
 | GET | `/markets/:id/book` | `?depth=10` (1-50). `{ status, bids, asks, bestBid, bestAsk, spread, lastTradeSequence }`; levels are `{ price, quantity, orderCount }`, best first |
+
+
+
+### Cancelling an order
+
+| Method | Path | Notes |
+|---|---|---|
+| DELETE | `/orders/:id` | `200 { order, trades }`. Buys get their unused reserve back; sells get their unsold tickets back. Cancelling an already-cancelled order is a no-op. `409 ORDER_NOT_CANCELLABLE` if it is already filled. Works on halted markets. `500 CANCEL_FAILED` means nothing changed |
+
+## Admin: market tools
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/admin/markets/:id/invariants` | `{ ok, problems, stats }`: book vs database, locked tickets, trades, settlements |
+| POST | `/admin/markets/:id/rebuild` | Discards the in-memory book, rebuilds it from the database, returns the same report |
+| POST | `/admin/markets/:id/resume` | Now runs the invariants first; `409 MARKET_INCONSISTENT` (with `details.problems`) if they fail |
+
+A market is **halted automatically** (audit action `MARKET_AUTO_HALTED`) if it fails verification at startup
+or has 3 settlement/cancel failures within a minute.
