@@ -104,6 +104,22 @@ describe('connecting', () => {
 });
 
 describe('joining a market', () => {
+    it('enforces the market subscription limit during concurrent joins', async () => {
+    const category = await createCategoryDirect();
+    const client = await connectClient();
+
+    const instruments = [];
+    for (let i = 0; i < MAX_MARKETS_PER_SOCKET + 1; i += 1) {
+      instruments.push(await createInstrumentDirect({ category }));
+    }
+
+    const replies = await Promise.all(
+      instruments.map((instrument) => join(client, instrument))
+    );
+
+    expect(replies.filter((reply) => reply.ok)).toHaveLength(MAX_MARKETS_PER_SOCKET);
+    expect(replies.filter((reply) => reply.error?.code === 'TOO_MANY_MARKETS')).toHaveLength(1);
+  });
   it('returns the book snapshot and the ticker; bad requests are refused', async () => {
     const { instrument } = await createMarket();
     const client = await connectClient();

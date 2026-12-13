@@ -64,50 +64,85 @@ function createEventLimiter() {
 
 function onConnection(socket) {
   const { userId } = socket.data;
-  if (userId) socket.join(userRoom(userId)); // private events
+  if (userId) socket.join(userRoom(userId));
 
   const joined = new Set();
   const allow = createEventLimiter();
 
-  socket.on('market:join', async (payload, ack) => {
+  let marketQueue = Promise.resolve();
+
+  const enqueue = (task) => {
+    const next = marketQueue.then(task);
+    marketQueue = next.catch((err) => {
+      logger.warn({ err }, 'Market subscription operation failed');
+    });
+    return next;
+  };
+
+  socket.on('market:join', (payload, ack) => {
     if (!allow()) return reply(ack, failure('RATE_LIMITED', 'Too many requests, slow down'));
 
     const parsed = marketPayloadSchema.safeParse(payload);
     if (!parsed.success) return reply(ack, failure('VALIDATION_ERROR', 'Send { instrumentId } as a 24-character id'));
     const { instrumentId } = parsed.data;
 
-    if (!joined.has(instrumentId) && joined.size >= MAX_MARKETS_PER_SOCKET) {
-      return reply(ack, failure('TOO_MANY_MARKETS', `You can watch at most ${MAX_MARKETS_PER_SOCKET} markets at once`));
-    }
+    enqueue(async () => {
+      if (!socket.connected) return;
 
-    try {
-      if (!(await Instrument.exists({ _id: instrumentId }))) {
-        return reply(ack, failure('INSTRUMENT_NOT_FOUND', 'Instrument not found'));
+      if (!joined.has(instrumentId) && joined.size >= MAX_MARKETS_PER_SOCKET) {
+        return reply(ack, failure('TOO_MANY_MARKETS', `You can watch at most ${MAX_MARKETS_PER_SOCKET} markets at once`));
       }
-      // Join BEFORE reading the snapshot: events that arrive in between carry sequence numbers
-      // the client can compare with the snapshot's, so nothing can be missed.
-      await socket.join(marketRoom(instrumentId));
-      joined.add(instrumentId);
 
-      const [book, ticker] = await Promise.all([getBookSnapshot(instrumentId, BOOK_DEPTH), getTicker(instrumentId)]);
-      return reply(ack, { ok: true, book, ticker });
-    } catch (err) {
-      logger.warn({ err }, 'market:join failed');
-      return reply(ack, toFailure(err));
-    }
+      const alreadyJoined = joined.has(instrumentId);
+
+      try {
+        if (!(await Instrument.exists({ _id: instrumentId }))) {
+          return reply(ack, failure('INSTRUMENT_NOT_FOUND', 'Instrument not found'));
+        }
+
+        if (!socket.connected) return;
+
+        await socket.join(marketRoom(instrumentId));
+        joined.add(instrumentId);
+
+        const [book, ticker] = await Promise.all([
+          getBookSnapshot(instrumentId, BOOK_DEPTH),
+          getTicker(instrumentId),
+        ]);
+
+        return reply(ack, { ok: true, book, ticker });
+      } catch (err) {
+        if (!alreadyJoined) {
+          await socket.leave(marketRoom(instrumentId));
+          joined.delete(instrumentId);
+        }
+
+        logger.warn({ err }, 'market:join failed');
+        return reply(ack, toFailure(err));
+      }
+    });
   });
 
-  socket.on('market:leave', async (payload, ack) => {
+  socket.on('market:leave', (payload, ack) => {
     if (!allow()) return reply(ack, failure('RATE_LIMITED', 'Too many requests, slow down'));
+
     const parsed = marketPayloadSchema.safeParse(payload);
     if (!parsed.success) return reply(ack, failure('VALIDATION_ERROR', 'Send { instrumentId } as a 24-character id'));
 
-    await socket.leave(marketRoom(parsed.data.instrumentId));
-    joined.delete(parsed.data.instrumentId);
-    return reply(ack, { ok: true });
+    enqueue(async () => {
+      if (!socket.connected) return;
+
+      try {
+        await socket.leave(marketRoom(parsed.data.instrumentId));
+        joined.delete(parsed.data.instrumentId);
+        return reply(ack, { ok: true });
+      } catch (err) {
+        logger.warn({ err }, 'market:leave failed');
+        return reply(ack, toFailure(err));
+      }
+    });
   });
 }
-
 /** Attaches Socket.IO to the HTTP server. Returns { io, close }. */
 export function attachWebsocket(httpServer) {
   const origins = env.CORS_ORIGIN.split(',').map((origin) => origin.trim()).filter(Boolean);
