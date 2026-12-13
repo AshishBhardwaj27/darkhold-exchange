@@ -4,7 +4,7 @@ import { Order } from './order.model.js';
 import { Trade } from './trade.model.js';
 import { ORDER_STATUS, ACTIVE_STATUSES, CANCEL_REASON } from './orders.constants.js';
 import { abortAcceptedOrder } from './orderHoldings.js';
-
+import { randomUUID } from 'node:crypto';
 // instrumentId -> { book, nextOrderSequence }. This is a CACHE of what the database says.
 const states = new Map();
 const loading = new Map(); // instrumentId -> promise, so concurrent loads share one rebuild
@@ -47,7 +47,8 @@ async function loadMarket(instrumentId) {
   if (problems.length > 0) {
     throw new AppError(500, 'BOOK_REBUILD_FAILED', 'The order book could not be rebuilt consistently', { problems });
   }
-  return { book, nextOrderSequence: (lastOrder?.sequence ?? 0) + 1 };
+  // epoch changes every time the book is rebuilt; bookSeq counts published book changes within one epoch.
+return { book, nextOrderSequence: (lastOrder?.sequence ?? 0) + 1, epoch: randomUUID(), bookSeq: 0 };
 }
 
 /** The market's in-memory state, rebuilt from the database the first time it is needed. */

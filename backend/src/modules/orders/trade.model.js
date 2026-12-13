@@ -30,5 +30,5 @@ tradeSchema.index({ buyerId: 1, _id: -1 });
 tradeSchema.index({ sellerId: 1, _id: -1 });
 tradeSchema.index({ buyOrderId: 1 });
 tradeSchema.index({ sellOrderId: 1 });
-
+tradeSchema.index({ instrumentId: 1, source: 1, executedAt: -1 });
 export const Trade = mongoose.model('Trade', tradeSchema);
