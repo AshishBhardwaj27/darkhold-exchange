@@ -140,8 +140,14 @@ Errors: `PRICE_ABOVE_COLLAR`, `PRICE_BELOW_MINIMUM`, `INVALID_PRICE_TICK`, `INSU
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/markets/:id/book` | `?depth=10` (1-50). `{ status, bids, asks, bestBid, bestAsk, spread, lastTradeSequence }`; levels are `{ price, quantity, orderCount }`, best first |
+| GET | `/markets/summary` | `{ basis, items: [{ instrumentId, code, name, status, lastPricePaise, high24hPaise, low24hPaise, volume24hUnits, change24hBps }] }` |
+| GET | `/markets/:id/book` | `?depth=10` (1-50). `{ status, epoch, seq, bids, asks, bestBid, bestAsk, spread, lastTradeSequence }`; levels are `{ price, quantity, orderCount }`, best first. See [Real-time API](realtime.md) |
+| GET | `/markets/:id/depth` | `?levels=20`. `{ bids, asks }` with `{ price, quantity, cumulativeQuantity }`, best first, for the depth chart |
+| GET | `/markets/:id/ticker` | last price, `open24hPaise`, `high24hPaise`, `low24hPaise`, `volume24hUnits`, `volume24hValuePaise`, `trades24h`, `change24hPaise`, `change24hBps`, best bid/ask, spread |
+| GET | `/markets/:id/trades` | `?limit=30&cursor=<sequence>`. Anonymised recent trades, each labelled `source: REAL\|SIMULATED` |
 
+Statistics (ticker, summary, volume) are computed from `REAL` trades only (`basis: "REAL_TRADES"`).
+`change24hBps` is basis points (500 = +5.00%) between the first trade in the last 24h and the last trade.
 
 
 ### Cancelling an order
@@ -174,3 +180,9 @@ or has 3 settlement/cancel failures within a minute.
 
 A trade item is seen from the caller's side: `{ id, instrumentId, instrument, sequence, side (mine), role (TAKER|MAKER), orderId (mine),
 pricePaise, quantity, totalPaise, source (REAL|SIMULATED), executedAt }`. The counterparty is never revealed.
+
+## Admin volume analytics
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/analytics/volume` | Admin only. `?from=&to=`. Totals, by day, and by market (REAL trades only) |
