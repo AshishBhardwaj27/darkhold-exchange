@@ -9,6 +9,7 @@ import { getMarketState } from './marketState.js';
 import { releaseOrderHoldings } from './orderHoldings.js';
 import { buildOrderResponse } from './orders.service.js';
 import { registerMarketFailure } from './recovery.js';
+import { publishCommit } from '../market-data/marketEvents.js';
 
 const notFound = () => AppError.notFound('Order not found', 'ORDER_NOT_FOUND');
 
@@ -27,8 +28,9 @@ async function cancelInQueue({ userId, orderId, instrumentId }) {
     );
   }
 
+  let result;
   try {
-    state.book.cancel(String(order._id)); // takes it out of the in-memory book
+    result = state.book.cancel(String(order._id)); // takes it out of the in-memory book
 
     await runInTransaction(async (session) => {
       const outcome = await Order.updateOne(
@@ -50,6 +52,7 @@ async function cancelInQueue({ userId, orderId, instrumentId }) {
     throw new AppError(500, 'CANCEL_FAILED', 'We could not cancel your order. Nothing was changed. Please try again.');
   }
 
+  publishCommit({ state, instrumentId, result, tradeDocs: [] }); // after the commit
   return buildOrderResponse(orderId, { userId });
 }
 
