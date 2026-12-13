@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "create-admin": "node scripts/create-admin.js",
     "verify-invariants": "node scripts/verify-invariants.js",
-    "seed": "node scripts/seed.js"
+    "seed": "node scripts/seed.js",
+    "watch-market": "node scripts/watch-market.js"
   },
   "keywords": [],
   "author": "",
@@ -30,10 +31,12 @@
     "mongoose": "^9.13.3",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
+    "socket.io": "^4.8.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "pino-pretty": "^13.2.0",
+    "socket.io-client": "^4.8.4",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
   }

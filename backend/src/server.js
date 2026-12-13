@@ -4,6 +4,7 @@ import { logger } from './config/logger.js';
 import { connectDb, disconnectDb, initModels } from './config/db.js';
 import { createApp } from './app.js';
 import { recoverMarkets } from './modules/orders/recovery.js';
+import { attachWebsocket } from './modules/websocket/websocket.server.js';
 
 async function main() {
   await connectDb();
@@ -18,11 +19,11 @@ async function main() {
   }
 
   const app = createApp();
-  // We create the HTTP server explicitly because Socket.IO attaches to it in Milestone 7.
   const server = createServer(app);
+  const ws = attachWebsocket(server); // Socket.IO shares the same HTTP server and port
 
   server.listen(env.PORT, () => {
-    logger.info(`API listening on http://localhost:${env.PORT}`);
+    logger.info(`API and websocket listening on http://localhost:${env.PORT}`);
   });
 
   let shuttingDown = false;
@@ -31,7 +32,8 @@ async function main() {
     shuttingDown = true;
     logger.info({ signal }, 'Shutting down gracefully');
 
-    server.close(async () => {
+    // Closes every websocket and the HTTP server.
+    ws.close().finally(async () => {
       await disconnectDb();
       logger.info('Shutdown complete');
       process.exit(0);

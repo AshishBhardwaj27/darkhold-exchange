@@ -6,6 +6,7 @@ import { recordAudit } from '../audit/audit.service.js';
 import { verifyLedgerIntegrity } from '../ledger/ledger.integrity.js';
 import { AppError } from '../../utils/AppError.js';
 import { runInTransaction } from '../../utils/transaction.js';
+import { emitSafely, EVENTS } from '../websocket/eventBus.js';
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -36,7 +37,7 @@ export async function setUserStatus({ targetId, status, actor }) {
     throw AppError.unprocessable('You cannot change your own account status', 'CANNOT_MODIFY_SELF');
   }
 
-  return runInTransaction(async (session) => {
+  const updated = await runInTransaction(async (session) => {
     const target = await User.findById(targetId).session(session);
     if (!target) throw AppError.notFound('User not found', 'USER_NOT_FOUND');
 
@@ -61,6 +62,9 @@ export async function setUserStatus({ targetId, status, actor }) {
     );
     return toAdminUser(target);
   });
+
+  if (status === USER_STATUS.SUSPENDED) emitSafely(EVENTS.USER_SESSIONS_REVOKED, { userId: targetId });
+  return updated;
 }
 
 export async function listAuditLogs({ action, entityType, actorId, limit, cursor }) {

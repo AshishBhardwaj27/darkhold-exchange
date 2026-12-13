@@ -9,18 +9,20 @@ import { Order } from './order.model.js';
 import { ORDER_STATUS, ACTIVE_STATUSES } from './orders.constants.js';
 import { getMarketState, discardMarket, noteFailure, FAILURE_LIMIT, FAILURE_WINDOW_MS } from './marketState.js';
 import { inspectMarket, verifyMarketInvariants } from './orders.invariants.js';
-
+import { publishMarketStatus } from '../market-data/marketEvents.js';
 /** Stops trading in a market and records why. Does nothing if it is already halted. */
 export async function autoHaltMarket(instrumentId, problems) {
   logger.error({ instrumentId: String(instrumentId), problems: problems.slice(0, 5) }, 'Halting market automatically');
   try {
+    let halted = false;
     await runInTransaction(async (session) => {
       const outcome = await Instrument.updateOne(
         { _id: instrumentId, status: INSTRUMENT_STATUS.ACTIVE },
         { $set: { status: INSTRUMENT_STATUS.HALTED } },
         { session }
       );
-      if (outcome.modifiedCount === 1) {
+      halted = outcome.modifiedCount === 1;
+      if (halted) {
         await recordAudit(
           {
             actorId: null,
@@ -33,11 +35,11 @@ export async function autoHaltMarket(instrumentId, problems) {
         );
       }
     });
+    if (halted) publishMarketStatus(instrumentId, INSTRUMENT_STATUS.HALTED);
   } catch (err) {
     logger.error({ err, instrumentId: String(instrumentId) }, 'Could not halt the market');
   }
 }
-
 /**
  * Called when processing an order or a cancel failed unexpectedly. The in-memory book may now
  * disagree with the database, so throw it away (it is rebuilt on next use). If this keeps

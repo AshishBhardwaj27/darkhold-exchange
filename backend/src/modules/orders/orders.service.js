@@ -1,4 +1,4 @@
-
+import { publishCommit } from '../market-data/marketEvents.js';
 import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
@@ -258,16 +258,20 @@ async function settleResult({ accepted, result }, session) {
     }
   }
 
-  // A market order (or self-trade-stopped order) that ended with a remainder gives it back.
+    // A market order (or self-trade-stopped order) that ended with a remainder gives it back.
   if (result.order.status === ORDER_STATUS.CANCELLED) {
     await releaseOrderHoldings({ order: accepted, remainingQuantity: result.order.remainingQuantity }, session);
   }
+  return tradeDocs;
 }
 
 async function matchAndSettle(accepted, state) {
   // Runs once and is NOT repeated if the transaction below retries: the engine result is just data.
   const result = state.book.submit(toEngineOrder(accepted));
-  await runInTransaction((session) => settleResult({ accepted, result }, session));
+  const tradeDocs = await runInTransaction((session) => settleResult({ accepted, result }, session));
+
+  // Only now, after the commit, can anyone hear about it.
+  publishCommit({ state, instrumentId: accepted.instrumentId, result, tradeDocs });
 }
 
 async function handleSettlementFailure(accepted, err) {
