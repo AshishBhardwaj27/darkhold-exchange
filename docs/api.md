@@ -160,3 +160,17 @@ Errors: `PRICE_ABOVE_COLLAR`, `PRICE_BELOW_MINIMUM`, `INVALID_PRICE_TICK`, `INSU
 
 A market is **halted automatically** (audit action `MARKET_AUTO_HALTED`) if it fails verification at startup
 or has 3 settlement/cancel failures within a minute.
+
+
+### My orders and trades
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/orders` | `?view=open\|history\|all (default)&status=&instrumentId=&side=&limit=20&cursor=` → `{ items, nextCursor }`, newest first |
+| GET | `/trades/mine` | `?side=BUY\|SELL&instrumentId=&limit=20&cursor=` → `{ items, nextCursor }`, newest first |
+
+`view=open` = OPEN and PARTIALLY_FILLED; `view=history` = FILLED and CANCELLED. An order item is the order object plus
+`instrument: { id, code, name }` and `filledValuePaise` (total traded value so far; average price = `filledValuePaise / filledQuantity`).
+
+A trade item is seen from the caller's side: `{ id, instrumentId, instrument, sequence, side (mine), role (TAKER|MAKER), orderId (mine),
+pricePaise, quantity, totalPaise, source (REAL|SIMULATED), executedAt }`. The counterparty is never revealed.

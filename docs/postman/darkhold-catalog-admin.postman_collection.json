@@ -1,0 +1,49 @@
+{
+    "info": { "name": "Darkhold Exchange: Catalog & Admin", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+    "auth": { "type": "bearer", "bearer": [ { "key": "token", "value": "{{token}}", "type": "string" } ] },
+    "variable": [
+      { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+      { "key": "token", "value": "" },
+      { "key": "categoryId", "value": "" },
+      { "key": "instrumentId", "value": "" },
+      { "key": "userId", "value": "" }
+    ],
+    "item": [
+      { "name": "Login as admin (saves token)",
+        "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "if (pm.response.code === 200) pm.collectionVariables.set('token', pm.response.json().token);" ] } } ],
+        "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+          "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Str0ngPassw0rd\"\n}" },
+          "url": "{{baseUrl}}/auth/login" } },
+      { "name": "Public", "item": [
+        { "name": "Categories", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/categories" } },
+        { "name": "Instruments", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/instruments?limit=20" } },
+        { "name": "Instrument by id", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/instruments/{{instrumentId}}" } },
+        { "name": "My portfolio", "request": { "method": "GET", "url": "{{baseUrl}}/portfolio" } },
+        { "name": "My units", "request": { "method": "GET", "url": "{{baseUrl}}/portfolio/units" } }
+      ] },
+      { "name": "Admin", "item": [
+        { "name": "Create category (saves categoryId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "if (pm.response.code === 201) pm.collectionVariables.set('categoryId', pm.response.json().category.id);" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"slug\": \"demo-category\",\n  \"name\": \"Demo Category\",\n  \"maxResaleBps\": 12000\n}" },
+            "url": "{{baseUrl}}/admin/categories" } },
+        { "name": "Update category multiplier", "request": { "method": "PATCH", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"maxResaleBps\": 15000\n}" }, "url": "{{baseUrl}}/admin/categories/{{categoryId}}" } },
+        { "name": "Create instrument (saves instrumentId)",
+          "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "if (pm.response.code === 201) pm.collectionVariables.set('instrumentId', pm.response.json().instrument.id);" ] } } ],
+          "request": { "method": "POST", "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"code\": \"DEMO-PASS\",\n  \"name\": \"Demo Pass\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"faceValuePaise\": 200000\n}" },
+            "url": "{{baseUrl}}/admin/instruments" } },
+        { "name": "Grant units (new key each send)", "request": { "method": "POST",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Idempotency-Key", "value": "{{$guid}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"quantity\": 5\n}" },
+            "url": "{{baseUrl}}/admin/instruments/{{instrumentId}}/grant-units" } },
+        { "name": "Halt market", "request": { "method": "POST", "url": "{{baseUrl}}/admin/markets/{{instrumentId}}/halt" } },
+        { "name": "Resume market", "request": { "method": "POST", "url": "{{baseUrl}}/admin/markets/{{instrumentId}}/resume" } },
+        { "name": "Users", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        { "name": "Audit logs", "request": { "method": "GET", "url": "{{baseUrl}}/admin/audit-logs" } },
+        { "name": "Ledger integrity", "request": { "method": "GET", "url": "{{baseUrl}}/admin/ledger/integrity" } },
+        { "name": "Rejection analytics", "request": { "method": "GET", "url": "{{baseUrl}}/analytics/rejections" } }
+      ] }
+    ]
+  }
