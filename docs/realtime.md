@@ -48,3 +48,7 @@ A snapshot is `{ epoch, seq, bids, asks, ... }`. Updates carry the same `epoch` 
 5. Applying an update: for each change, if `quantity === 0` remove that price level, otherwise set it to
    `{ quantity, orderCount }`. Changes are absolute, so applying one twice is harmless.
 6. On every (re)connect, join your markets again. The server forgets rooms when a connection drops.
+
+## Client quote synchronization
+
+`ticker:update` is emitted (throttled) when trades execute, not on resting-order placements or cancellations that do not match. To prevent stale quotes, the frontend derives `bestBidPaise`, `bestAskPaise`, and `spreadPaise` directly from the synchronized book ladder on initial/reconnect snapshots, every `book:update`, and incoming `ticker:update` events (using `null` for a missing bid or ask, and `null` for the spread when either side is empty), while preserving all server-computed trade statistics (`lastPricePaise`, 24h high/low/volume/change).
