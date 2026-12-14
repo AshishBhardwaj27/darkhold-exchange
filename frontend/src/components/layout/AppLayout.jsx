@@ -2,12 +2,14 @@ import { NavLink, Outlet } from 'react-router-dom';
 import Logo from './Logo.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Badge } from '../ui/Badge.jsx';
+import ConnectionBadge from '../ui/ConnectionBadge.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useToast } from '../../context/ToastContext.jsx';
 
 // Each milestone adds its pages here.
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard' },
+  { to: '/marketplace', label: 'Marketplace' },
   { to: '/admin', label: 'Admin', adminOnly: true },
 ];
 
@@ -41,6 +43,7 @@ export default function AppLayout() {
             </nav>
           </div>
           <div className="flex items-center gap-3">
+            <ConnectionBadge />
             <span className="hidden text-sm text-muted sm:inline">{user?.username}</span>
             {isAdmin && <Badge tone="accent">Admin</Badge>}
             <Button variant="secondary" onClick={onLogout}>Sign out</Button>
