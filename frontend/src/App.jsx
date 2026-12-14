@@ -8,6 +8,8 @@ import Landing from './pages/Landing.jsx';
 import Login from './pages/Login.jsx';
 import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Marketplace from './pages/Marketplace.jsx';
+import MarketPage from './pages/MarketPage.jsx';
 import AdminHome from './pages/AdminHome.jsx';
 import NotFound from './pages/NotFound.jsx';
 
@@ -28,6 +30,8 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/markets/:id" element={<MarketPage />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminHome />} />
           </Route>
