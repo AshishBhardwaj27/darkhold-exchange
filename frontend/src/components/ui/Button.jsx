@@ -11,9 +11,9 @@ const VARIANTS = {
 export const buttonClasses = (variant = 'primary', extra = '') =>
   `inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]} ${extra}`;
 
-export function Button({ variant = 'primary', loading = false, disabled, className = '', type = 'button', children, ...props }) {
+export function Button({ variant = 'primary', loading = false, disabled, className = '', type = 'button', ref, children, ...props }) {
   return (
-    <button type={type} disabled={disabled || loading} className={buttonClasses(variant, className)} {...props}>
+    <button ref={ref} type={type} disabled={disabled || loading} className={buttonClasses(variant, className)} {...props}>
       {loading && <Spinner size="sm" />}
       {children}
     </button>
