@@ -10,6 +10,11 @@ const JOIN_TIMEOUT_MS = 8000;
 
 const INITIAL = { phase: 'loading', error: null, ladder: null, status: null, ticker: null, trades: [] };
 
+const withBookQuote = (ticker, ladder) =>
+  ticker && ladder
+    ? { ...ticker, bestBidPaise: ladder.bestBid, bestAskPaise: ladder.bestAsk, spreadPaise: ladder.spread }
+    : ticker;
+
 /**
  * A live view of one market: order book ladder, recent trades, ticker and status.
  * Follows the algorithm in docs/realtime.md: join the room first, take the snapshot, apply the updates that
@@ -52,12 +57,13 @@ export function useMarketFeed(instrumentId) {
       }
       buffer = [];
       book = next;
+      const ladder = toLadder(book, DEPTH);
       setState({
         phase: 'ready',
         error: null,
-        ladder: toLadder(book, DEPTH),
+        ladder,
         status: book.status,
-        ticker: reply.ticker,
+        ticker: withBookQuote(reply.ticker, ladder),
         trades: recent.items,
       });
       return 'ok';
@@ -98,7 +104,7 @@ export function useMarketFeed(instrumentId) {
         return;
       }
       const ladder = toLadder(book, DEPTH);
-      setState((s) => ({ ...s, ladder }));
+      setState((s) => ({ ...s, ladder, ticker: withBookQuote(s.ticker, ladder) }));
     };
 
     const onTrades = ({ instrumentId: id, trades }) => {
@@ -110,7 +116,9 @@ export function useMarketFeed(instrumentId) {
       });
     };
     const onTicker = (ticker) => {
-      if (ticker.instrumentId === instrumentId) setState((s) => ({ ...s, ticker }));
+      if (ticker.instrumentId === instrumentId) {
+        setState((s) => ({ ...s, ticker: withBookQuote(ticker, s.ladder) }));
+      }
     };
     const onStatus = ({ instrumentId: id, status }) => {
       if (id === instrumentId) setState((s) => ({ ...s, status }));

@@ -14,6 +14,7 @@ const makeSnapshot = (over = {}) => ({
   ...over,
 });
 const update = (seq, changes, epoch = 'e1') => ({ instrumentId: ID, epoch, seq, changes });
+const buy = (price, quantity) => ({ side: 'BUY', price, quantity, orderCount: quantity ? 1 : 0 });
 const sell = (price, quantity) => ({ side: 'SELL', price, quantity, orderCount: quantity ? 1 : 0 });
 
 // A stand-in for the real socket: we decide what the "server" says.
@@ -23,6 +24,7 @@ class FakeSocket {
     this.connected = true;
     this.sent = [];
     this.snapshot = () => makeSnapshot();
+    this.ticker = () => ({ instrumentId: ID, lastPricePaise: null });
     this.gate = Promise.resolve(); // replace with a pending promise to hold the join reply back
   }
   on(event, fn) { (this.handlers[event] ??= new Set()).add(fn); }
@@ -33,7 +35,7 @@ class FakeSocket {
     return {
       emit: (event, payload, ack) => {
         this.sent.push([event, payload]);
-        this.gate.then(() => ack(null, { ok: true, book: this.snapshot(), ticker: { instrumentId: ID, lastPricePaise: null } }));
+        this.gate.then(() => ack(null, { ok: true, book: this.snapshot(), ticker: this.ticker() }));
       },
     };
   }
@@ -151,5 +153,86 @@ describe('useMarketFeed', () => {
 
     unmount();
     expect(socket.sent.at(-1)).toEqual(['market:leave', { instrumentId: ID }]);
+  });
+
+  it('keeps ticker best bid, best ask and spread synced on non-trade book updates while preserving stats', async () => {
+    const socket = new FakeSocket();
+    socket.ticker = () => ({
+      instrumentId: ID,
+      lastPricePaise: 228_000,
+      change24hBps: 133,
+      high24hPaise: 228_000,
+      low24hPaise: 225_000,
+      volume24hUnits: 2,
+      bestBidPaise: 190_000,
+      bestAskPaise: 220_000,
+      spreadPaise: 30_000,
+    });
+    const { result } = setup(socket);
+    await ready(result);
+
+    // Resting sell placed below best ask (no trade).
+    act(() => socket.receive('book:update', update(1, [sell(215_000, 2)])));
+    expect(result.current.ticker).toMatchObject({
+      lastPricePaise: 228_000,
+      change24hBps: 133,
+      high24hPaise: 228_000,
+      low24hPaise: 225_000,
+      volume24hUnits: 2,
+      bestBidPaise: 190_000,
+      bestAskPaise: 215_000,
+      spreadPaise: 25_000,
+    });
+
+    // Resting buy placed above best bid (no trade).
+    act(() => socket.receive('book:update', update(2, [buy(200_000, 1)])));
+    expect(result.current.ticker).toMatchObject({
+      bestBidPaise: 200_000,
+      bestAskPaise: 215_000,
+      spreadPaise: 15_000,
+    });
+
+    // Resting sell cancelled -> falls back to 220_000 ask.
+    act(() => socket.receive('book:update', update(3, [sell(215_000, 0)])));
+    expect(result.current.ticker).toMatchObject({
+      bestBidPaise: 200_000,
+      bestAskPaise: 220_000,
+      spreadPaise: 20_000,
+    });
+
+    // Empty asks -> bestAskPaise and spreadPaise become null.
+    act(() => socket.receive('book:update', update(4, [sell(220_000, 0)])));
+    expect(result.current.ticker).toMatchObject({
+      bestBidPaise: 200_000,
+      bestAskPaise: null,
+      spreadPaise: null,
+    });
+
+    // Empty bids too -> both sides and spread null.
+    act(() => socket.receive('book:update', update(5, [buy(200_000, 0), buy(190_000, 0)])));
+    expect(result.current.ticker).toMatchObject({
+      lastPricePaise: 228_000,
+      volume24hUnits: 2,
+      bestBidPaise: null,
+      bestAskPaise: null,
+      spreadPaise: null,
+    });
+
+    // A stale ticker:update cannot override the empty book quote.
+    act(() => socket.receive('ticker:update', {
+      instrumentId: ID,
+      lastPricePaise: 230_000,
+      volume24hUnits: 3,
+      bestBidPaise: 190_000,
+      bestAskPaise: 220_000,
+      spreadPaise: 30_000,
+    }));
+    expect(result.current.ticker).toMatchObject({
+      lastPricePaise: 230_000,
+      volume24hUnits: 3,
+      bestBidPaise: null,
+      bestAskPaise: null,
+      spreadPaise: null,
+    });
   });
 });
