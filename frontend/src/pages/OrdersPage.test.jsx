@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within  } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import OrdersPage from './OrdersPage.jsx';
 import { listOrders } from '../api/orders.js';
@@ -28,7 +28,7 @@ describe('Orders page', () => {
     expect(await screen.findByText('ARENA')).toBeInTheDocument();
     expect(listOrders).toHaveBeenCalledWith(expect.objectContaining({ view: 'all' }));
     expect(screen.getByText('₹2,300.00')).toBeInTheDocument(); // 460,000 / 2
-    expect(screen.getByText('Filled')).toBeInTheDocument();
+    expect(within(screen.getByRole('table')).getByText('Filled', { selector: 'span' })).toBeInTheDocument(); // the badge, not the dropdown option
   });
 
   it('sends each filter to the server and starts again from the first page', async () => {

@@ -28,7 +28,7 @@ describe('Portfolio page', () => {
     getPortfolio.mockResolvedValue(portfolio);
     renderWithProviders(<Portfolio />);
 
-    expect(await screen.findByText('Arena Cup Final')).toBeInTheDocument();
+    expect((await screen.findAllByText('Arena Cup Final')).length).toBeGreaterThan(0); // table, dropdown and ticket list
     expect(screen.getAllByText('₹10,000.00')).toHaveLength(2); // the total and the holding
     expect(screen.getByText('₹2,400.00')).toBeInTheDocument(); // max resale
     expect(screen.getByRole('link', { name: 'Trade' })).toHaveAttribute('href', '/markets/i1');

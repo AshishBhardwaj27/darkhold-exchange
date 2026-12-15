@@ -28,7 +28,7 @@ describe('Admin markets and pricing', () => {
   it('shows each category multiplier and each market\'s price cap', async () => {
     renderWithProviders(<AdminMarkets />);
 
-    expect(await screen.findByText('Event Tickets', { selector: 'td' })).toBeInTheDocument();
+    expect((await screen.findAllByText('Event Tickets')).length).toBeGreaterThan(0); // the category row and the market's category column
     expect(await screen.findByText('Arena Cup Final')).toBeInTheDocument();
     expect(screen.getByText('₹2,400.00')).toBeInTheDocument();
     expect(screen.getAllByText(/1\.20x/).length).toBeGreaterThan(0);
