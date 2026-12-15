@@ -10,7 +10,15 @@ import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Marketplace from './pages/Marketplace.jsx';
 import MarketPage from './pages/MarketPage.jsx';
-import AdminHome from './pages/AdminHome.jsx';
+import Portfolio from './pages/Portfolio.jsx';
+import Wallet from './pages/Wallet.jsx';
+import OrdersPage from './pages/OrdersPage.jsx';
+import Transactions from './pages/Transactions.jsx';
+import AdminLayout from './pages/admin/AdminLayout.jsx';
+import AdminOverview from './pages/admin/AdminOverview.jsx';
+import AdminMarkets from './pages/admin/AdminMarkets.jsx';
+import AdminUsers from './pages/admin/AdminUsers.jsx';
+import AdminActivity from './pages/admin/AdminActivity.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 export default function App() {
@@ -32,8 +40,19 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/marketplace" element={<Marketplace />} />
           <Route path="/markets/:id" element={<MarketPage />} />
+          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/wallet" element={<Wallet />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/transactions" element={<Transactions />} />
+
+          {/* Administrators only */}
           <Route element={<AdminRoute />}>
-            <Route path="/admin" element={<AdminHome />} />
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminOverview />} />
+              <Route path="markets" element={<AdminMarkets />} />
+              <Route path="users" element={<AdminUsers />} />
+              <Route path="activity" element={<AdminActivity />} />
+            </Route>
           </Route>
         </Route>
       </Route>
