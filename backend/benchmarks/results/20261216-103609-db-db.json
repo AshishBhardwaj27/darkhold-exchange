@@ -1,0 +1,272 @@
+{
+  "kind": "db",
+  "label": "db",
+  "environment": {
+    "capturedAt": "2026-12-16T10:36:02.431Z",
+    "hardware": {
+      "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "logicalCores": 12,
+      "totalMemoryGB": 15.7,
+      "platform": "win32",
+      "osRelease": "10.0.26300",
+      "arch": "x64"
+    },
+    "software": {
+      "node": "v24.19.0",
+      "v8": "13.6.233.17-node.51"
+    },
+    "git": {
+      "commit": "46c9d70",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "iterations": 200,
+    "database": "darkhold_bench"
+  },
+  "mongoVersion": "7.0.50",
+  "dataVolume": {
+    "orders": 1602,
+    "trades": 1104,
+    "ledgerTransactions": 2034,
+    "ledgerEntries": 5156,
+    "assetUnits": 80000
+  },
+  "queries": [
+    {
+      "name": "my open orders",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": true,
+      "stages": [
+        "SORT",
+        "FETCH",
+        "IXSCAN",
+        "LIMIT"
+      ],
+      "docsExamined": 3,
+      "keysExamined": 4,
+      "returned": 3,
+      "timeMs": {
+        "p50": 3.25,
+        "p95": 4.387,
+        "p99": 5.944,
+        "max": 29.656
+      }
+    },
+    {
+      "name": "my order history",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": true,
+      "stages": [
+        "LIMIT",
+        "FETCH",
+        "IXSCAN",
+        "SORT"
+      ],
+      "docsExamined": 19,
+      "keysExamined": 19,
+      "returned": 19,
+      "timeMs": {
+        "p50": 3.538,
+        "p95": 4.364,
+        "p99": 6.272,
+        "max": 7.259
+      }
+    },
+    {
+      "name": "active orders of a market (book rebuild)",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": false,
+      "stages": [
+        "FETCH",
+        "SORT_MERGE",
+        "IXSCAN"
+      ],
+      "docsExamined": 55,
+      "keysExamined": 55,
+      "returned": 55,
+      "timeMs": {
+        "p50": 5.44,
+        "p95": 9.165,
+        "p99": 17.051,
+        "max": 24.604
+      }
+    },
+    {
+      "name": "latest order sequence of a market",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": true,
+      "stages": [
+        "LIMIT",
+        "PROJECTION_SIMPLE",
+        "FETCH",
+        "IXSCAN",
+        "SORT"
+      ],
+      "docsExamined": 1,
+      "keysExamined": 1,
+      "returned": 1,
+      "timeMs": {
+        "p50": 2.207,
+        "p95": 2.841,
+        "p99": 3.971,
+        "max": 5.406
+      }
+    },
+    {
+      "name": "recent trades of a market",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": true,
+      "stages": [
+        "LIMIT",
+        "FETCH",
+        "IXSCAN",
+        "SORT"
+      ],
+      "docsExamined": 31,
+      "keysExamined": 31,
+      "returned": 31,
+      "timeMs": {
+        "p50": 3.719,
+        "p95": 9.172,
+        "p99": 16.865,
+        "max": 19.802
+      }
+    },
+    {
+      "name": "my trades (buyer or seller)",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": false,
+      "stages": [
+        "SUBPLAN",
+        "LIMIT",
+        "FETCH",
+        "SORT_MERGE",
+        "IXSCAN"
+      ],
+      "docsExamined": 21,
+      "keysExamined": 22,
+      "returned": 21,
+      "timeMs": {
+        "p50": 3.249,
+        "p95": 8.543,
+        "p99": 14.707,
+        "max": 21.426
+      }
+    },
+    {
+      "name": "wallet history",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": false,
+      "stages": [
+        "LIMIT",
+        "FETCH",
+        "SORT_MERGE",
+        "IXSCAN"
+      ],
+      "docsExamined": 21,
+      "keysExamined": 22,
+      "returned": 21,
+      "timeMs": {
+        "p50": 3.165,
+        "p95": 5.961,
+        "p99": 10.845,
+        "max": 16.78
+      }
+    },
+    {
+      "name": "tickets to lock for a sell order",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": true,
+      "stages": [
+        "SORT",
+        "FETCH",
+        "IXSCAN",
+        "LIMIT"
+      ],
+      "docsExamined": 217,
+      "keysExamined": 217,
+      "returned": 5,
+      "timeMs": {
+        "p50": 3.189,
+        "p95": 5.082,
+        "p99": 6.168,
+        "max": 15.634
+      }
+    },
+    {
+      "name": "wallet balance",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": false,
+      "stages": [
+        "LIMIT",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "docsExamined": 1,
+      "keysExamined": 1,
+      "returned": 1,
+      "timeMs": {
+        "p50": 2.689,
+        "p95": 3.638,
+        "p99": 5.417,
+        "max": 14.481
+      }
+    },
+    {
+      "name": "24h ticker statistics (aggregation)",
+      "usesIndex": true,
+      "collectionScan": false,
+      "inMemorySort": false,
+      "stages": [
+        "PROJECTION_SIMPLE",
+        "FETCH",
+        "IXSCAN"
+      ],
+      "docsExamined": 259,
+      "keysExamined": 259,
+      "returned": 259,
+      "timeMs": {
+        "p50": 3.998,
+        "p95": 5.138,
+        "p99": 5.679,
+        "max": 6.876
+      }
+    }
+  ],
+  "rebuild": [
+    {
+      "activeOrders": 1000,
+      "rebuildMs": {
+        "median": 56.8,
+        "min": 42.8,
+        "max": 79.3
+      }
+    },
+    {
+      "activeOrders": 10000,
+      "rebuildMs": {
+        "median": 418.2,
+        "min": 277.5,
+        "max": 636.2
+      }
+    },
+    {
+      "activeOrders": 50000,
+      "rebuildMs": {
+        "median": 712.8,
+        "min": 567.9,
+        "max": 902.2
+      }
+    }
+  ]
+}

@@ -1,0 +1,1021 @@
+{
+  "kind": "engine",
+  "label": "",
+  "environment": {
+    "capturedAt": "2026-12-16T09:44:13.823Z",
+    "hardware": {
+      "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "logicalCores": 12,
+      "totalMemoryGB": 15.7,
+      "platform": "win32",
+      "osRelease": "10.0.26300",
+      "arch": "x64"
+    },
+    "software": {
+      "node": "v24.19.0",
+      "v8": "13.6.233.17-node.51"
+    },
+    "git": {
+      "commit": "46c9d70",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "sizes": [
+      100,
+      1000,
+      10000,
+      100000
+    ],
+    "priceLevels": [
+      50,
+      5000
+    ],
+    "impls": [
+      "array",
+      "heap"
+    ],
+    "runs": 7,
+    "warmups": 3,
+    "seed": 1
+  },
+  "timerOverheadUs": 0.1,
+  "results": [
+    {
+      "impl": "array",
+      "size": 100,
+      "priceLevels": 50,
+      "workloadHash": "8d7e03d7d0126340",
+      "resultDigest": "dcf39876b596a685",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 200,
+      "workload": {
+        "submits": 83,
+        "cancels": 17,
+        "marketOrders": 12,
+        "limitOrders": 71,
+        "tradesPerWorkload": 23,
+        "cancelMissesPerWorkload": 7
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 576132.8,
+          "min": 406854.8,
+          "max": 612426.4,
+          "cvPercent": 16.5
+        },
+        "operationsPerSec": {
+          "median": 645546.4,
+          "min": 455873.4,
+          "max": 686212.7,
+          "cvPercent": 16.5
+        },
+        "tradesPerSec": {
+          "median": 159651.3,
+          "min": 112742.9,
+          "max": 169708.5,
+          "cvPercent": 16.5
+        },
+        "cancelsPerSec": {
+          "median": 69413.6,
+          "min": 49018.6,
+          "max": 73786.3,
+          "cvPercent": 16.5
+        }
+      },
+      "latencyUs": {
+        "count": 130200,
+        "min": 0.1,
+        "max": 2989.6,
+        "mean": 1.54,
+        "p50": 0.9,
+        "p90": 2.3,
+        "p95": 2.9,
+        "p99": 5,
+        "p999": 87.3
+      },
+      "cpuPercentMedian": 222,
+      "memory": {
+        "restingOrders": 43,
+        "retainedBytes": -33392,
+        "bytesPerRestingOrder": -777
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 100,
+      "priceLevels": 50,
+      "workloadHash": "8d7e03d7d0126340",
+      "resultDigest": "dcf39876b596a685",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 200,
+      "workload": {
+        "submits": 83,
+        "cancels": 17,
+        "marketOrders": 12,
+        "limitOrders": 71,
+        "tradesPerWorkload": 23,
+        "cancelMissesPerWorkload": 7
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 691050.5,
+          "min": 420640.8,
+          "max": 762920.2,
+          "cvPercent": 17.5
+        },
+        "operationsPerSec": {
+          "median": 774309.6,
+          "min": 471320.4,
+          "max": 854838.3,
+          "cvPercent": 17.5
+        },
+        "tradesPerSec": {
+          "median": 191495.9,
+          "min": 116563.1,
+          "max": 211411.6,
+          "cvPercent": 17.5
+        },
+        "cancelsPerSec": {
+          "median": 83259.1,
+          "min": 50679.6,
+          "max": 91918.1,
+          "cvPercent": 17.5
+        }
+      },
+      "latencyUs": {
+        "count": 130200,
+        "min": 0.1,
+        "max": 1249.6,
+        "mean": 1.352,
+        "p50": 1,
+        "p90": 2.2,
+        "p95": 2.8,
+        "p99": 4.3,
+        "p999": 42.3
+      },
+      "cpuPercentMedian": 176,
+      "memory": {
+        "restingOrders": 43,
+        "retainedBytes": 47264,
+        "bytesPerRestingOrder": 1099
+      }
+    },
+    {
+      "impl": "array",
+      "size": 1000,
+      "priceLevels": 50,
+      "workloadHash": "29ca4f0ea42f6fae",
+      "resultDigest": "40f21ae23a3f1979",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 20,
+      "workload": {
+        "submits": 843,
+        "cancels": 157,
+        "marketOrders": 94,
+        "limitOrders": 749,
+        "tradesPerWorkload": 273,
+        "cancelMissesPerWorkload": 51
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 291672.3,
+          "min": 92989.4,
+          "max": 405394.7,
+          "cvPercent": 36.4
+        },
+        "operationsPerSec": {
+          "median": 328347.6,
+          "min": 104682.1,
+          "max": 456369.6,
+          "cvPercent": 36.4
+        },
+        "tradesPerSec": {
+          "median": 94456.2,
+          "min": 30114,
+          "max": 131284.4,
+          "cvPercent": 36.4
+        },
+        "cancelsPerSec": {
+          "median": 36675.3,
+          "min": 11692.6,
+          "max": 50974.9,
+          "cvPercent": 36.4
+        }
+      },
+      "latencyUs": {
+        "count": 132860,
+        "min": 0.5,
+        "max": 24796.6,
+        "mean": 5.909,
+        "p50": 3,
+        "p90": 5.9,
+        "p95": 7.6,
+        "p99": 14.8,
+        "p999": 271
+      },
+      "cpuPercentMedian": 226,
+      "memory": {
+        "restingOrders": 428,
+        "retainedBytes": 104976,
+        "bytesPerRestingOrder": 245
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 1000,
+      "priceLevels": 50,
+      "workloadHash": "29ca4f0ea42f6fae",
+      "resultDigest": "40f21ae23a3f1979",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 20,
+      "workload": {
+        "submits": 843,
+        "cancels": 157,
+        "marketOrders": 94,
+        "limitOrders": 749,
+        "tradesPerWorkload": 273,
+        "cancelMissesPerWorkload": 51
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 212546,
+          "min": 176894,
+          "max": 256613.6,
+          "cvPercent": 13.1
+        },
+        "operationsPerSec": {
+          "median": 239271.8,
+          "min": 199136.9,
+          "max": 288880.5,
+          "cvPercent": 13.1
+        },
+        "tradesPerSec": {
+          "median": 68831.6,
+          "min": 57286,
+          "max": 83102.6,
+          "cvPercent": 13.1
+        },
+        "cancelsPerSec": {
+          "median": 26725.8,
+          "min": 22242.9,
+          "max": 32267,
+          "cvPercent": 13.1
+        }
+      },
+      "latencyUs": {
+        "count": 132860,
+        "min": 0.3,
+        "max": 3629.1,
+        "mean": 3.694,
+        "p50": 2.2,
+        "p90": 4.3,
+        "p95": 5.4,
+        "p99": 10.7,
+        "p999": 181.3
+      },
+      "cpuPercentMedian": 150,
+      "memory": {
+        "restingOrders": 428,
+        "retainedBytes": 60128,
+        "bytesPerRestingOrder": 140
+      }
+    },
+    {
+      "impl": "array",
+      "size": 10000,
+      "priceLevels": 50,
+      "workloadHash": "1f0c75b53d072cf3",
+      "resultDigest": "e61f1f5f54768e98",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 2,
+      "workload": {
+        "submits": 8475,
+        "cancels": 1525,
+        "marketOrders": 858,
+        "limitOrders": 7617,
+        "tradesPerWorkload": 2853,
+        "cancelMissesPerWorkload": 498
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 205679.7,
+          "min": 153222.3,
+          "max": 271282,
+          "cvPercent": 18.7
+        },
+        "operationsPerSec": {
+          "median": 230603.9,
+          "min": 171789.7,
+          "max": 304156,
+          "cvPercent": 18.7
+        },
+        "tradesPerSec": {
+          "median": 69239.4,
+          "min": 51580.3,
+          "max": 91323.6,
+          "cvPercent": 18.7
+        },
+        "cancelsPerSec": {
+          "median": 24924.3,
+          "min": 18567.5,
+          "max": 32873.9,
+          "cvPercent": 18.7
+        }
+      },
+      "latencyUs": {
+        "count": 133028,
+        "min": 0.3,
+        "max": 3938.3,
+        "mean": 3.374,
+        "p50": 2.1,
+        "p90": 3.6,
+        "p95": 4.7,
+        "p99": 8.5,
+        "p999": 159.3
+      },
+      "cpuPercentMedian": 153,
+      "memory": {
+        "restingOrders": 4216,
+        "retainedBytes": 794680,
+        "bytesPerRestingOrder": 188
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 10000,
+      "priceLevels": 50,
+      "workloadHash": "1f0c75b53d072cf3",
+      "resultDigest": "e61f1f5f54768e98",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 2,
+      "workload": {
+        "submits": 8475,
+        "cancels": 1525,
+        "marketOrders": 858,
+        "limitOrders": 7617,
+        "tradesPerWorkload": 2853,
+        "cancelMissesPerWorkload": 498
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 153623.3,
+          "min": 43414.1,
+          "max": 458651.1,
+          "cvPercent": 71.4
+        },
+        "operationsPerSec": {
+          "median": 172239.4,
+          "min": 48675.1,
+          "max": 514230.4,
+          "cvPercent": 71.4
+        },
+        "tradesPerSec": {
+          "median": 51715.3,
+          "min": 14614.8,
+          "max": 154399,
+          "cvPercent": 71.4
+        },
+        "cancelsPerSec": {
+          "median": 18616.1,
+          "min": 5260.9,
+          "max": 55579.3,
+          "cvPercent": 71.4
+        }
+      },
+      "latencyUs": {
+        "count": 133028,
+        "min": 0.3,
+        "max": 15817.2,
+        "mean": 4.705,
+        "p50": 1.9,
+        "p90": 3.5,
+        "p95": 4.6,
+        "p99": 8.7,
+        "p999": 246.2
+      },
+      "cpuPercentMedian": 85,
+      "memory": {
+        "restingOrders": 4216,
+        "retainedBytes": 795152,
+        "bytesPerRestingOrder": 189
+      }
+    },
+    {
+      "impl": "array",
+      "size": 100000,
+      "priceLevels": 50,
+      "workloadHash": "aeacc091029fd3a4",
+      "resultDigest": "98f5880c7d038f77",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 1,
+      "workload": {
+        "submits": 84888,
+        "cancels": 15112,
+        "marketOrders": 8554,
+        "limitOrders": 76334,
+        "tradesPerWorkload": 29947,
+        "cancelMissesPerWorkload": 5081
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 734602.3,
+          "min": 687918.2,
+          "max": 941348.7,
+          "cvPercent": 12.2
+        },
+        "operationsPerSec": {
+          "median": 821408.4,
+          "min": 769207.7,
+          "max": 1052585.5,
+          "cvPercent": 12.2
+        },
+        "tradesPerSec": {
+          "median": 259154.8,
+          "min": 242685.5,
+          "max": 332091.3,
+          "cvPercent": 12.2
+        },
+        "cancelsPerSec": {
+          "median": 86806.1,
+          "min": 81289.5,
+          "max": 111236.8,
+          "cvPercent": 12.2
+        }
+      },
+      "latencyUs": {
+        "count": 664433,
+        "min": 0.1,
+        "max": 5977.4,
+        "mean": 1.27,
+        "p50": 0.9,
+        "p90": 2,
+        "p95": 2.5,
+        "p99": 4.3,
+        "p999": 22.8
+      },
+      "cpuPercentMedian": 140,
+      "memory": {
+        "restingOrders": 41124,
+        "retainedBytes": 7129080,
+        "bytesPerRestingOrder": 173
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 100000,
+      "priceLevels": 50,
+      "workloadHash": "aeacc091029fd3a4",
+      "resultDigest": "98f5880c7d038f77",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 1,
+      "workload": {
+        "submits": 84888,
+        "cancels": 15112,
+        "marketOrders": 8554,
+        "limitOrders": 76334,
+        "tradesPerWorkload": 29947,
+        "cancelMissesPerWorkload": 5081
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 647768.1,
+          "min": 529115.8,
+          "max": 761060.5,
+          "cvPercent": 11
+        },
+        "operationsPerSec": {
+          "median": 724313.2,
+          "min": 591640,
+          "max": 850993.1,
+          "cvPercent": 11
+        },
+        "tradesPerSec": {
+          "median": 228521.2,
+          "min": 186662.8,
+          "max": 268488.8,
+          "cvPercent": 11
+        },
+        "cancelsPerSec": {
+          "median": 76545.1,
+          "min": 62524.3,
+          "max": 89932.6,
+          "cvPercent": 11
+        }
+      },
+      "latencyUs": {
+        "count": 664433,
+        "min": 0.1,
+        "max": 10045.5,
+        "mean": 1.453,
+        "p50": 1.1,
+        "p90": 2.3,
+        "p95": 2.9,
+        "p99": 4.8,
+        "p999": 17.6
+      },
+      "cpuPercentMedian": 139,
+      "memory": {
+        "restingOrders": 41124,
+        "retainedBytes": 7133392,
+        "bytesPerRestingOrder": 173
+      }
+    },
+    {
+      "impl": "array",
+      "size": 100,
+      "priceLevels": 5000,
+      "workloadHash": "887337ef25fa0085",
+      "resultDigest": "9e1f9001023562a2",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 200,
+      "workload": {
+        "submits": 83,
+        "cancels": 17,
+        "marketOrders": 12,
+        "limitOrders": 71,
+        "tradesPerWorkload": 28,
+        "cancelMissesPerWorkload": 7
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 684310.3,
+          "min": 556345,
+          "max": 1060269.3,
+          "cvPercent": 24.2
+        },
+        "operationsPerSec": {
+          "median": 766757.4,
+          "min": 623374.5,
+          "max": 1188012.6,
+          "cvPercent": 24.2
+        },
+        "tradesPerSec": {
+          "median": 230851.7,
+          "min": 187682.7,
+          "max": 357681.2,
+          "cvPercent": 24.2
+        },
+        "cancelsPerSec": {
+          "median": 82447,
+          "min": 67029.5,
+          "max": 127743.3,
+          "cvPercent": 24.2
+        }
+      },
+      "latencyUs": {
+        "count": 130200,
+        "min": 0.1,
+        "max": 281.9,
+        "mean": 1.208,
+        "p50": 0.8,
+        "p90": 2.3,
+        "p95": 2.7,
+        "p99": 4.6,
+        "p999": 15.9
+      },
+      "cpuPercentMedian": 289,
+      "memory": {
+        "restingOrders": 40,
+        "retainedBytes": -43432,
+        "bytesPerRestingOrder": -1086
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 100,
+      "priceLevels": 5000,
+      "workloadHash": "887337ef25fa0085",
+      "resultDigest": "9e1f9001023562a2",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 200,
+      "workload": {
+        "submits": 83,
+        "cancels": 17,
+        "marketOrders": 12,
+        "limitOrders": 71,
+        "tradesPerWorkload": 28,
+        "cancelMissesPerWorkload": 7
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 634013.7,
+          "min": 430577.2,
+          "max": 747845.4,
+          "cvPercent": 18
+        },
+        "operationsPerSec": {
+          "median": 710400.9,
+          "min": 482454,
+          "max": 837947.3,
+          "cvPercent": 18
+        },
+        "tradesPerSec": {
+          "median": 213884.1,
+          "min": 145255,
+          "max": 252285.2,
+          "cvPercent": 18
+        },
+        "cancelsPerSec": {
+          "median": 76387.2,
+          "min": 51876.8,
+          "max": 90101.9,
+          "cvPercent": 18
+        }
+      },
+      "latencyUs": {
+        "count": 130200,
+        "min": 0.1,
+        "max": 1171.7,
+        "mean": 1.375,
+        "p50": 1.1,
+        "p90": 2.5,
+        "p95": 3,
+        "p99": 4.6,
+        "p999": 23.8
+      },
+      "cpuPercentMedian": 212,
+      "memory": {
+        "restingOrders": 40,
+        "retainedBytes": 44264,
+        "bytesPerRestingOrder": 1107
+      }
+    },
+    {
+      "impl": "array",
+      "size": 1000,
+      "priceLevels": 5000,
+      "workloadHash": "84ae341068aad209",
+      "resultDigest": "ae8dc256a6bd6b86",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 20,
+      "workload": {
+        "submits": 843,
+        "cancels": 157,
+        "marketOrders": 94,
+        "limitOrders": 749,
+        "tradesPerWorkload": 272,
+        "cancelMissesPerWorkload": 51
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 540930.7,
+          "min": 467074.8,
+          "max": 578108,
+          "cvPercent": 7.7
+        },
+        "operationsPerSec": {
+          "median": 608948.1,
+          "min": 525805.5,
+          "max": 650800.1,
+          "cvPercent": 7.7
+        },
+        "tradesPerSec": {
+          "median": 174535.2,
+          "min": 150705,
+          "max": 186530.7,
+          "cvPercent": 7.7
+        },
+        "cancelsPerSec": {
+          "median": 68017.4,
+          "min": 58730.6,
+          "max": 72692.1,
+          "cvPercent": 7.7
+        }
+      },
+      "latencyUs": {
+        "count": 132860,
+        "min": 0.1,
+        "max": 588.7,
+        "mean": 1.322,
+        "p50": 1.1,
+        "p90": 2,
+        "p95": 2.4,
+        "p99": 4.4,
+        "p999": 14.6
+      },
+      "cpuPercentMedian": 216,
+      "memory": {
+        "restingOrders": 435,
+        "retainedBytes": 93200,
+        "bytesPerRestingOrder": 214
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 1000,
+      "priceLevels": 5000,
+      "workloadHash": "84ae341068aad209",
+      "resultDigest": "ae8dc256a6bd6b86",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 20,
+      "workload": {
+        "submits": 843,
+        "cancels": 157,
+        "marketOrders": 94,
+        "limitOrders": 749,
+        "tradesPerWorkload": 272,
+        "cancelMissesPerWorkload": 51
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 640782,
+          "min": 475858.5,
+          "max": 766012,
+          "cvPercent": 17.9
+        },
+        "operationsPerSec": {
+          "median": 721354.8,
+          "min": 535693.6,
+          "max": 862331.4,
+          "cvPercent": 17.9
+        },
+        "tradesPerSec": {
+          "median": 206752.9,
+          "min": 153539.2,
+          "max": 247159.3,
+          "cvPercent": 17.9
+        },
+        "cancelsPerSec": {
+          "median": 80572.8,
+          "min": 59835.1,
+          "max": 96319.4,
+          "cvPercent": 17.9
+        }
+      },
+      "latencyUs": {
+        "count": 132860,
+        "min": 0.1,
+        "max": 191.7,
+        "mean": 1.532,
+        "p50": 1.2,
+        "p90": 2.8,
+        "p95": 3.3,
+        "p99": 6,
+        "p999": 29.2
+      },
+      "cpuPercentMedian": 259,
+      "memory": {
+        "restingOrders": 435,
+        "retainedBytes": 129744,
+        "bytesPerRestingOrder": 298
+      }
+    },
+    {
+      "impl": "array",
+      "size": 10000,
+      "priceLevels": 5000,
+      "workloadHash": "5a53caacb7a5e213",
+      "resultDigest": "60a0a261f17bc93a",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 2,
+      "workload": {
+        "submits": 8475,
+        "cancels": 1525,
+        "marketOrders": 858,
+        "limitOrders": 7617,
+        "tradesPerWorkload": 2789,
+        "cancelMissesPerWorkload": 485
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 562801.3,
+          "min": 320456.5,
+          "max": 658431.4,
+          "cvPercent": 21
+        },
+        "operationsPerSec": {
+          "median": 631864.8,
+          "min": 359780.9,
+          "max": 739230.1,
+          "cvPercent": 21
+        },
+        "tradesPerSec": {
+          "median": 185209.8,
+          "min": 105457.6,
+          "max": 216680.3,
+          "cvPercent": 21
+        },
+        "cancelsPerSec": {
+          "median": 69063.5,
+          "min": 39324.5,
+          "max": 80798.7,
+          "cvPercent": 21
+        }
+      },
+      "latencyUs": {
+        "count": 133210,
+        "min": 0.1,
+        "max": 1964,
+        "mean": 2.217,
+        "p50": 1.8,
+        "p90": 3.3,
+        "p95": 3.9,
+        "p99": 7.2,
+        "p999": 57.1
+      },
+      "cpuPercentMedian": 176,
+      "memory": {
+        "restingOrders": 4300,
+        "retainedBytes": 1275376,
+        "bytesPerRestingOrder": 297
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 10000,
+      "priceLevels": 5000,
+      "workloadHash": "5a53caacb7a5e213",
+      "resultDigest": "60a0a261f17bc93a",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 2,
+      "workload": {
+        "submits": 8475,
+        "cancels": 1525,
+        "marketOrders": 858,
+        "limitOrders": 7617,
+        "tradesPerWorkload": 2789,
+        "cancelMissesPerWorkload": 485
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 447200.1,
+          "min": 397579.3,
+          "max": 556551.5,
+          "cvPercent": 11.7
+        },
+        "operationsPerSec": {
+          "median": 502077.7,
+          "min": 446367.8,
+          "max": 624848.1,
+          "cvPercent": 11.7
+        },
+        "tradesPerSec": {
+          "median": 147167.1,
+          "min": 130837.6,
+          "max": 183153.1,
+          "cvPercent": 11.7
+        },
+        "cancelsPerSec": {
+          "median": 54877.6,
+          "min": 48788.5,
+          "max": 68296.6,
+          "cvPercent": 11.7
+        }
+      },
+      "latencyUs": {
+        "count": 133210,
+        "min": 0.1,
+        "max": 944,
+        "mean": 1.51,
+        "p50": 1.2,
+        "p90": 2.4,
+        "p95": 3,
+        "p99": 5.2,
+        "p999": 37.5
+      },
+      "cpuPercentMedian": 166,
+      "memory": {
+        "restingOrders": 4300,
+        "retainedBytes": 1394448,
+        "bytesPerRestingOrder": 324
+      }
+    },
+    {
+      "impl": "array",
+      "size": 100000,
+      "priceLevels": 5000,
+      "workloadHash": "31dab3fa6b06da4c",
+      "resultDigest": "59d99c9c62a1d2a5",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 1,
+      "workload": {
+        "submits": 84888,
+        "cancels": 15112,
+        "marketOrders": 8554,
+        "limitOrders": 76334,
+        "tradesPerWorkload": 28915,
+        "cancelMissesPerWorkload": 4923
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 502596.2,
+          "min": 416630.1,
+          "max": 564603.7,
+          "cvPercent": 9.9
+        },
+        "operationsPerSec": {
+          "median": 562922.2,
+          "min": 466637.6,
+          "max": 632372.4,
+          "cvPercent": 9.9
+        },
+        "tradesPerSec": {
+          "median": 171197,
+          "min": 141914.7,
+          "max": 192318.3,
+          "cvPercent": 9.9
+        },
+        "cancelsPerSec": {
+          "median": 60326,
+          "min": 50007.6,
+          "max": 67768.7,
+          "cvPercent": 9.9
+        }
+      },
+      "latencyUs": {
+        "count": 665539,
+        "min": 0.1,
+        "max": 6400.4,
+        "mean": 1.96,
+        "p50": 1.6,
+        "p90": 2.8,
+        "p95": 3.3,
+        "p99": 6.8,
+        "p999": 29.6
+      },
+      "cpuPercentMedian": 138,
+      "memory": {
+        "restingOrders": 42149,
+        "retainedBytes": 8279376,
+        "bytesPerRestingOrder": 196
+      }
+    },
+    {
+      "impl": "heap",
+      "size": 100000,
+      "priceLevels": 5000,
+      "workloadHash": "31dab3fa6b06da4c",
+      "resultDigest": "59d99c9c62a1d2a5",
+      "runs": 7,
+      "warmups": 3,
+      "repeatsPerRun": 1,
+      "workload": {
+        "submits": 84888,
+        "cancels": 15112,
+        "marketOrders": 8554,
+        "limitOrders": 76334,
+        "tradesPerWorkload": 28915,
+        "cancelMissesPerWorkload": 4923
+      },
+      "throughput": {
+        "submittedOrdersPerSec": {
+          "median": 520008.8,
+          "min": 444097.3,
+          "max": 551882.3,
+          "cvPercent": 7.3
+        },
+        "operationsPerSec": {
+          "median": 582424.8,
+          "min": 497401.7,
+          "max": 618124.1,
+          "cvPercent": 7.3
+        },
+        "tradesPerSec": {
+          "median": 177128.1,
+          "min": 151270.8,
+          "max": 187985.1,
+          "cvPercent": 7.3
+        },
+        "cancelsPerSec": {
+          "median": 62416,
+          "min": 53304.4,
+          "max": 66241.7,
+          "cvPercent": 7.3
+        }
+      },
+      "latencyUs": {
+        "count": 665539,
+        "min": 0.1,
+        "max": 6480.1,
+        "mean": 1.758,
+        "p50": 1.5,
+        "p90": 2.7,
+        "p95": 3.2,
+        "p99": 5,
+        "p999": 18.1
+      },
+      "cpuPercentMedian": 130,
+      "memory": {
+        "restingOrders": 42149,
+        "retainedBytes": 8606944,
+        "bytesPerRestingOrder": 204
+      }
+    }
+  ]
+}
