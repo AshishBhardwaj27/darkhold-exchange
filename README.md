@@ -4,7 +4,7 @@ A secondary marketplace for limited-edition festival passes, event tickets and c
 exchange: a **custom in-memory matching engine**, a **double-entry ledger**, **anti-scalping price collars**, and a **live
 order book**.
 
-![CI](https://github.com/<your-username>/darkhold-exchange/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/AshishBhardwaj27/darkhold-exchange/actions/workflows/ci.yml/badge.svg)
 
 > A portfolio project by <Your Name> and <Friend's Name>. Money and tickets are simulated. No real payments are made.
 
@@ -82,7 +82,7 @@ order books are a cache that can always be rebuilt from it. More detail: [docs/a
 **You need:** Node.js 20 or newer (22 recommended), Docker, and Git.
 
 ```bash
-git clone https://github.com/<your-username>/darkhold-exchange.git
+git clone https://github.com/AshishBhardwaj27/darkhold-exchange.git
 cd darkhold-exchange
 
 # 1. MongoDB as a single-node replica set (transactions need a replica set). Wait about 15 seconds.
