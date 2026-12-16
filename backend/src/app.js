@@ -9,7 +9,7 @@ import { isDbConnected } from './config/db.js';
 import { globalRateLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { apiRouter } from './routes/index.js';
-
+import { createMetricsRouter } from './modules/metrics/metrics.routes.js';
 const allowedOrigins = env.CORS_ORIGIN.split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
@@ -72,7 +72,8 @@ export function createApp() {
       checks: { database: dbUp ? 'up' : 'down' },
     });
   });
-
+  // Resource metrics for load tests. Off unless BENCH_METRICS=true.
+  if (env.BENCH_METRICS) app.use('/internal', createMetricsRouter());
   app.use(express.json({ limit: '10kb' }));
 
   app.use('/api/v1', globalRateLimiter, apiRouter);

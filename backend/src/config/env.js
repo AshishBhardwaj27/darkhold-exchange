@@ -20,6 +20,8 @@ const envSchema = z.object({
   // Backpressure: reject new orders for a market once this many are already waiting.
   ORDER_QUEUE_MAX_DEPTH: z.coerce.number().int().positive().default(5000),
 
+  // Exposes resource metrics for load tests. Never enable on a public server.
+  BENCH_METRICS: z.string().default('false').transform((value) => value === 'true' || value === '1'),
   // Rate limits (per IP). NOTE: load tests must raise RATE_LIMIT_MAX, otherwise
   // the limiter itself will show up as "failed requests" in the results.
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
