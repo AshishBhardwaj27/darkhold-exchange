@@ -1,18 +1,22 @@
-# API Reference
+# API reference
 
-Base URL (local): `http://localhost:4000/api/v1`
+Base URL (local): `http://localhost:4000/api/v1`. Real-time events: [realtime.md](realtime.md).
 
 ## Conventions
 
-- **Auth:** send `Authorization: Bearer <token>` on protected endpoints.
-- **Success:** a plain JSON object, e.g. `{ "user": { ... } }`.
-- **Errors:** always this shape; switch on `code`, not `message`.
+- **Authentication:** `Authorization: Bearer <token>` (from register or login).
+- **Success:** a plain JSON object, for example `{ "user": { ... } }`.
+- **Errors:** always this shape. Switch on `code`, not `message`.
   ```json
   { "error": { "code": "VALIDATION_ERROR", "message": "...", "details": [], "requestId": "uuid" } }
   ```
-- Every response has an `X-Request-Id` header (also `requestId` in errors).
-- Rate limits: `RateLimit-*` headers; `429` with code `RATE_LIMITED`.
-- Money is always integer **paise** (added from the wallet milestone onward).
+- **Money:** always integer **paise** (₹1 = 100 paise).
+- **Idempotency:** requests that move money or create tickets or orders require an `Idempotency-Key` header (8-128 characters,
+  a UUID is ideal). Repeating the same key and body returns the original result with `Idempotent-Replayed: true`. The same key
+  with a different body is `422 IDEMPOTENCY_KEY_REUSED`. Failed operations are not remembered.
+- **Pagination:** list endpoints take `limit` and `cursor` and return `{ items, nextCursor }` (`nextCursor` is null on the last page).
+- **Headers:** every response has `X-Request-Id`. Rate limits are reported in `RateLimit-*` headers.
+- **Unknown fields** in a request body or query string are rejected with `VALIDATION_ERROR`.
 
 ## Auth
 
@@ -20,169 +24,137 @@ Base URL (local): `http://localhost:4000/api/v1`
 |---|---|---|---|---|
 | POST | `/auth/register` | no | `email, username, password, fullName, phone?` | `201 { user, token }` |
 | POST | `/auth/login` | no | `email, password` | `200 { user, token }` |
-| POST | `/auth/logout` | yes | none | `204` (invalidates all of the user's tokens) |
+| POST | `/auth/logout` | yes | none | `204`. Invalidates all of the user's tokens and closes their sockets |
 | GET | `/auth/me` | yes | none | `200 { user }` |
 
-Common errors: `VALIDATION_ERROR` 400, `EMAIL_TAKEN` / `USERNAME_TAKEN` 409,
-`INVALID_CREDENTIALS` 401, `AUTH_REQUIRED` 401, `TOKEN_EXPIRED` 401,
-`INVALID_TOKEN` 401, `SESSION_REVOKED` 401, `ACCOUNT_SUSPENDED` 403.
-
-Password rules: 8-72 characters, at least one letter and one number.
-Username rules: 3-20 characters, `a-z 0-9 _` (stored lowercase).
+Passwords: 8-72 characters with at least one letter and one number. Usernames: 3-20 characters, `a-z 0-9 _`.
+User object: `{ id, email, username, fullName, phone, role, createdAt }`.
 
 ## Users
 
-| Method | Path | Auth | Body | Success |
-|---|---|---|---|---|
-| GET | `/users/me` | yes | none | `200 { user }` |
-| PATCH | `/users/me` | yes | `fullName?`, `phone?` (null clears) | `200 { user }` |
-
-Unknown fields (for example `role`, `email`) are rejected with `VALIDATION_ERROR`.
-
-## User object
-
-```json
-{ "id": "...", "email": "...", "username": "...", "fullName": "...",
-  "phone": null, "role": "USER", "createdAt": "..." }
-```
-
-## System (not under /api/v1)
-
-`GET /health` (liveness), `GET /ready` (readiness, checks the database).
-
-## Wallet
-
-All amounts are integer **paise** (₹1 = 100 paise). Money-changing requests require an
-`Idempotency-Key` header (8-128 chars, a UUID is ideal). Retrying with the same key and body
-returns the original response with `Idempotent-Replayed: true`; the same key with a different
-body returns `422 IDEMPOTENCY_KEY_REUSED`. Failed operations are not remembered.
-
-| Method | Path | Body / query | Success |
+| Method | Path | Body | Success |
 |---|---|---|---|
-| GET | `/wallet` | | `200 { wallet: { availablePaise, lockedPaise, totalPaise, updatedAt } }` |
-| POST | `/wallet/deposits` | `{ amountPaise }` (100 to 100,000,000) | `201 { wallet, transaction }` |
-| POST | `/wallet/withdrawals` | `{ amountPaise }` | `201 { wallet, transaction }` |
-| GET | `/wallet/transactions` | `?limit=20&cursor=<id>` | `200 { items: [...], nextCursor }` |
+| GET | `/users/me` | none | `200 { user }` |
+| PATCH | `/users/me` | `fullName?`, `phone?` (null clears) | `200 { user }` |
 
-Transaction item: `{ id, transactionId, type, description, bucket (AVAILABLE|LOCKED),
-direction, amountPaise, deltaPaise (+ up / - down), createdAt }`, newest first.
+## Wallet (login required)
 
-Errors: `IDEMPOTENCY_KEY_REQUIRED` / `IDEMPOTENCY_KEY_INVALID` 400,
-`INSUFFICIENT_FUNDS` 422, `IDEMPOTENCY_KEY_REUSED` 422, `VALIDATION_ERROR` 400.
+| Method | Path | Body or query | Success |
+|---|---|---|---|
+| GET | `/wallet` | none | `{ wallet: { availablePaise, lockedPaise, totalPaise, updatedAt } }` |
+| POST | `/wallet/deposits` | `{ amountPaise }` (100 to 100,000,000) + key | `201 { wallet, transaction }` |
+| POST | `/wallet/withdrawals` | `{ amountPaise }` + key | `201 { wallet, transaction }` |
+| GET | `/wallet/transactions` | `limit, cursor` | `{ items, nextCursor }`, newest first |
 
-## Catalog (public, no login)
+Transaction entry: `{ id, transactionId, type, description, bucket (AVAILABLE or LOCKED), direction, amountPaise, deltaPaise, createdAt }`.
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/categories` | `{ items: [{ id, slug, name, description, maxResaleBps, isSeed }] }` |
-| GET | `/instruments` | `?q=&category=<slug>&status=ACTIVE\|HALTED&limit=20&cursor=<id>` -> `{ items, nextCursor }` |
-| GET | `/instruments/:id` | `{ instrument }` |
+## Catalog (public)
+
+| Method | Path | Query | Success |
+|---|---|---|---|
+| GET | `/categories` | none | `{ items: [{ id, slug, name, description, maxResaleBps, isSeed }] }` |
+| GET | `/instruments` | `q, category (slug), status, limit, cursor` | `{ items, nextCursor }` |
+| GET | `/instruments/:id` | none | `{ instrument }` |
 
 Instrument: `{ id, code, name, description, category, faceValuePaise, tickSizePaise, status, isSeed,
-pricing: { multiplierBps, multiplierSource (CATEGORY|INSTRUMENT), minPricePaise, maxResalePricePaise },
-supply: { totalUnits, listedUnits }, createdAt }`
+pricing: { multiplierBps, multiplierSource (CATEGORY or INSTRUMENT), minPricePaise, maxResalePricePaise },
+supply: { totalUnits, listedUnits }, createdAt }`.
 
-**Price collar:** a limit order price must be a multiple of `tickSizePaise`, at least
-`minPricePaise`, and at most `maxResalePricePaise` (= face value x multiplier, rounded down to
-the tick). Violations return 422: `PRICE_ABOVE_COLLAR`, `PRICE_BELOW_MINIMUM`, `INVALID_PRICE_TICK`.
+**Price collar:** a limit price must be a multiple of `tickSizePaise`, at least `minPricePaise`, and at most
+`maxResalePricePaise` (face value × multiplier, rounded down to the price step).
 
 ## Portfolio (login required)
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/portfolio` | `{ holdings: [{ instrument, ownedUnits, listedUnits, totalUnits, faceValueTotalPaise }], totals }` |
-| GET | `/portfolio/units` | `?instrumentId=&status=OWNED\|LOCKED_ORDER\|LOCKED_AUCTION&limit&cursor` |
-
-## Admin (ADMIN role)
-
-| Method | Path | Body / notes |
-|---|---|---|
-| POST | `/admin/categories` | `{ slug, name, description?, maxResaleBps? }` (10000-50000, default 12000) |
-| PATCH | `/admin/categories/:id` | any of `name, description, maxResaleBps` |
-| POST | `/admin/instruments` | `{ code, name, description?, categoryId, faceValuePaise, tickSizePaise?, maxResaleBpsOverride? }` |
-| PATCH | `/admin/instruments/:id` | any of `name, description, maxResaleBpsOverride` (null clears) |
-| POST | `/admin/instruments/:id/grant-units` | `{ userId, quantity (1-1000) }` + `Idempotency-Key` header |
-| POST | `/admin/markets/:id/halt` / `resume` | no body |
-| GET | `/admin/users` | `?q=&role=&status=&limit&cursor` |
-| PATCH | `/admin/users/:id/status` | `{ status: ACTIVE\|SUSPENDED }` (suspending ends their sessions) |
-| GET | `/admin/audit-logs` | `?action=&entityType=&actorId=&limit&cursor` |
-| GET | `/admin/ledger/integrity` | `{ ok, problems, stats }` (scans the whole ledger) |
-| GET | `/admin/rejected-orders` | `?reasonCode=&instrumentId=&limit&cursor` |
-| GET | `/analytics/rejections` | `?from=&to=` (ISO dates) -> counts by reason, instrument, day |
-
-Admin errors: `CATEGORY_SLUG_TAKEN`, `INSTRUMENT_CODE_TAKEN` 409; `CATEGORY_NOT_FOUND`,
-`INSTRUMENT_NOT_FOUND`, `USER_NOT_FOUND` 404; `CANNOT_MODIFY_SELF` 422.
+| Method | Path | Query | Success |
+|---|---|---|---|
+| GET | `/portfolio` | none | `{ holdings: [{ instrument, ownedUnits, listedUnits, totalUnits, faceValueTotalPaise }], totals }` |
+| GET | `/portfolio/units` | `instrumentId, status, limit, cursor` | `{ items, nextCursor }` (each ticket with its serial number) |
 
 ## Orders (login required)
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/orders` | `Idempotency-Key` header required. Body below. `201 { order, trades }` |
-| GET | `/orders/:id` | My order and every trade it has taken part in. 404 for other users' orders |
-
-Body: `{ instrumentId, side: BUY|SELL, type: LIMIT|MARKET, quantity (1-1000), pricePaise (LIMIT only) }`.
+| POST | `/orders` | Needs a key. Body: `{ instrumentId, side (BUY or SELL), type (LIMIT or MARKET), quantity (1-1000), pricePaise (LIMIT only) }`. `201 { order, trades }` |
+| GET | `/orders` | `view (all, open, history), status, instrumentId, side, limit, cursor`. Each item adds `instrument` and `filledValuePaise` |
+| GET | `/orders/:id` | `{ order, trades }`. 404 for other users' orders |
+| DELETE | `/orders/:id` | Cancels. `200 { order, trades }`. Cancelling twice is harmless. Works on halted markets |
 
 Order: `{ id, instrumentId, side, type, pricePaise, quantity, filledQuantity, remainingQuantity,
-status (ACCEPTED|OPEN|PARTIALLY_FILLED|FILLED|CANCELLED), cancelReason, sequence, createdAt, updatedAt }`.
-Trade (relative to the order): `{ id, sequence, pricePaise, quantity, side, role (TAKER|MAKER), executedAt }`.
+status (ACCEPTED, OPEN, PARTIALLY_FILLED, FILLED, CANCELLED), cancelReason, sequence, createdAt, updatedAt }`.
 
-Rules: prices go through the collar (see Catalog); a BUY reserves `price x quantity` (a MARKET buy
-reserves the collar cap per ticket and is refunded what it does not use); a SELL locks that many of
-your free tickets. Trades execute at the **resting** order's price. MARKET orders never rest: the
-unfilled part is cancelled (`UNFILLED_MARKET_REMAINDER`). A user is never matched with their own orders.
-A replayed request (same key and body) returns the order's *current* state with `Idempotent-Replayed: true`.
+Rules: a BUY reserves `price × quantity` (a MARKET buy reserves the collar cap per ticket and is refunded what it does not
+use). A SELL locks that many of your free tickets. Trades happen at the **resting** order's price. MARKET orders never
+rest: the unfilled part is cancelled (`UNFILLED_MARKET_REMAINDER`). A user is never matched with their own orders
+(`SELF_TRADE_PREVENTED`). A replayed request returns the order's *current* state.
 
-Errors: `PRICE_ABOVE_COLLAR`, `PRICE_BELOW_MINIMUM`, `INVALID_PRICE_TICK`, `INSUFFICIENT_FUNDS`,
-`INSUFFICIENT_UNITS`, `UNITS_UNAVAILABLE` (422/409); `MARKET_HALTED` 409; `MARKET_BUSY` 503;
-`ORDER_PROCESSING_FAILED` 500 (nothing moved, safe to retry); `IDEMPOTENCY_KEY_REUSED` 422.
+## Trades (login required)
+
+| Method | Path | Query | Success |
+|---|---|---|---|
+| GET | `/trades/mine` | `side, instrumentId, limit, cursor` | `{ items, nextCursor }` |
+
+Trade item (from your side, never revealing the counterparty): `{ id, instrumentId, instrument, sequence, side, role (TAKER or MAKER),
+orderId, pricePaise, quantity, totalPaise, source (REAL or SIMULATED), executedAt }`.
 
 ## Market data (public)
 
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/markets/summary` | `{ basis, items: [{ instrumentId, code, name, status, lastPricePaise, high24hPaise, low24hPaise, volume24hUnits, change24hBps }] }` |
-| GET | `/markets/:id/book` | `?depth=10` (1-50). `{ status, epoch, seq, bids, asks, bestBid, bestAsk, spread, lastTradeSequence }`; levels are `{ price, quantity, orderCount }`, best first. See [Real-time API](realtime.md) |
-| GET | `/markets/:id/depth` | `?levels=20`. `{ bids, asks }` with `{ price, quantity, cumulativeQuantity }`, best first, for the depth chart |
-| GET | `/markets/:id/ticker` | last price, `open24hPaise`, `high24hPaise`, `low24hPaise`, `volume24hUnits`, `volume24hValuePaise`, `trades24h`, `change24hPaise`, `change24hBps`, best bid/ask, spread |
-| GET | `/markets/:id/trades` | `?limit=30&cursor=<sequence>`. Anonymised recent trades, each labelled `source: REAL\|SIMULATED` |
+| Method | Path | Query | Success |
+|---|---|---|---|
+| GET | `/markets/summary` | none | `{ basis, items: [{ instrumentId, code, name, status, isSeed, lastPricePaise, high24hPaise, low24hPaise, volume24hUnits, change24hBps }] }` |
+| GET | `/markets/:id/book` | `depth` (1-50, default 10) | `{ status, epoch, seq, bids, asks, bestBid, bestAsk, spread, lastTradeSequence }` (levels: `{ price, quantity, orderCount }`, best first) |
+| GET | `/markets/:id/depth` | `levels` (1-50) | cumulative `{ price, quantity, cumulativeQuantity }` per side, for the depth chart |
+| GET | `/markets/:id/ticker` | none | last price, 24h open, high, low, volume, change (`change24hBps`: 500 = +5.00%), best bid and ask, spread |
+| GET | `/markets/:id/trades` | `limit, cursor (a trade sequence number)` | anonymised recent trades, each labelled `source` |
 
-Statistics (ticker, summary, volume) are computed from `REAL` trades only (`basis: "REAL_TRADES"`).
-`change24hBps` is basis points (500 = +5.00%) between the first trade in the last 24h and the last trade.
+Statistics are computed from `REAL` trades only (`basis: "REAL_TRADES"`).
 
-
-### Cancelling an order
+## Admin (ADMIN role)
 
 | Method | Path | Notes |
 |---|---|---|
-| DELETE | `/orders/:id` | `200 { order, trades }`. Buys get their unused reserve back; sells get their unsold tickets back. Cancelling an already-cancelled order is a no-op. `409 ORDER_NOT_CANCELLABLE` if it is already filled. Works on halted markets. `500 CANCEL_FAILED` means nothing changed |
+| POST | `/admin/categories` | `{ slug, name, description?, maxResaleBps? }` (10000-50000, default 12000) |
+| PATCH | `/admin/categories/:id` | any of `name, description, maxResaleBps` |
+| POST | `/admin/instruments` | `{ code, name, description?, categoryId, faceValuePaise, tickSizePaise?, maxResaleBpsOverride? }` |
+| PATCH | `/admin/instruments/:id` | any of `name, description, maxResaleBpsOverride` (null clears). Face value, code, category and price step are fixed |
+| POST | `/admin/instruments/:id/grant-units` | `{ userId, quantity (1-1000) }` + key. Mints tickets |
+| POST | `/admin/markets/:id/halt` | no body |
+| POST | `/admin/markets/:id/resume` | Runs the consistency checks first. `409 MARKET_INCONSISTENT` if they fail |
+| GET | `/admin/markets/:id/invariants` | `{ ok, problems, stats }` |
+| POST | `/admin/markets/:id/rebuild` | Rebuilds the in-memory book from the database, returns the same report |
+| GET | `/admin/users` | `q, role, status, limit, cursor` |
+| PATCH | `/admin/users/:id/status` | `{ status: ACTIVE or SUSPENDED }`. Suspending also ends their sessions |
+| GET | `/admin/audit-logs` | `action, entityType, actorId, limit, cursor` |
+| GET | `/admin/ledger/integrity` | `{ ok, problems, stats }` (scans the whole ledger) |
+| GET | `/admin/rejected-orders` | `reasonCode, instrumentId, limit, cursor` |
+| GET | `/analytics/rejections` | `from, to` (ISO dates): counts by reason, market and day |
+| GET | `/analytics/volume` | `from, to`: totals, by day, by market (REAL trades only) |
 
-## Admin: market tools
+## System (not under /api/v1)
 
-| Method | Path | Notes |
+| Path | Purpose |
+|---|---|
+| `GET /health` | Liveness |
+| `GET /ready` | Readiness (checks the database) |
+| `GET /internal/metrics` | Process CPU, event loop and memory. Only exists when `BENCH_METRICS=true` (load tests) |
+
+## Error codes
+
+| Code | Status | Meaning |
 |---|---|---|
-| GET | `/admin/markets/:id/invariants` | `{ ok, problems, stats }`: book vs database, locked tickets, trades, settlements |
-| POST | `/admin/markets/:id/rebuild` | Discards the in-memory book, rebuilds it from the database, returns the same report |
-| POST | `/admin/markets/:id/resume` | Now runs the invariants first; `409 MARKET_INCONSISTENT` (with `details.problems`) if they fail |
-
-A market is **halted automatically** (audit action `MARKET_AUTO_HALTED`) if it fails verification at startup
-or has 3 settlement/cancel failures within a minute.
-
-
-### My orders and trades
-
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/orders` | `?view=open\|history\|all (default)&status=&instrumentId=&side=&limit=20&cursor=` → `{ items, nextCursor }`, newest first |
-| GET | `/trades/mine` | `?side=BUY\|SELL&instrumentId=&limit=20&cursor=` → `{ items, nextCursor }`, newest first |
-
-`view=open` = OPEN and PARTIALLY_FILLED; `view=history` = FILLED and CANCELLED. An order item is the order object plus
-`instrument: { id, code, name }` and `filledValuePaise` (total traded value so far; average price = `filledValuePaise / filledQuantity`).
-
-A trade item is seen from the caller's side: `{ id, instrumentId, instrument, sequence, side (mine), role (TAKER|MAKER), orderId (mine),
-pricePaise, quantity, totalPaise, source (REAL|SIMULATED), executedAt }`. The counterparty is never revealed.
-
-## Admin volume analytics
-
-| Method | Path | Notes |
-|---|---|---|
-| GET | `/analytics/volume` | Admin only. `?from=&to=`. Totals, by day, and by market (REAL trades only) |
+| `VALIDATION_ERROR` | 400 | Bad input; see `details` (`location`, `field`, `message`) |
+| `INVALID_JSON`, `PAYLOAD_TOO_LARGE` | 400, 413 | Unreadable or oversized body |
+| `NOT_FOUND`, `*_NOT_FOUND` | 404 | Unknown route or record (`ORDER_NOT_FOUND`, `INSTRUMENT_NOT_FOUND`, `USER_NOT_FOUND`, `CATEGORY_NOT_FOUND`) |
+| `AUTH_REQUIRED`, `INVALID_TOKEN`, `TOKEN_EXPIRED`, `SESSION_REVOKED` | 401 | Not signed in, or the session ended |
+| `INVALID_CREDENTIALS` | 401 | Wrong email or password (the message does not say which) |
+| `FORBIDDEN`, `ACCOUNT_SUSPENDED` | 403 | Not allowed |
+| `EMAIL_TAKEN`, `USERNAME_TAKEN`, `CATEGORY_SLUG_TAKEN`, `INSTRUMENT_CODE_TAKEN` | 409 | Already exists |
+| `IDEMPOTENCY_KEY_REQUIRED`, `IDEMPOTENCY_KEY_INVALID` | 400 | Missing or malformed key |
+| `IDEMPOTENCY_KEY_REUSED` | 422 | The key was used for a different request |
+| `INSUFFICIENT_FUNDS`, `INSUFFICIENT_UNITS` | 422 | Not enough money or free tickets |
+| `PRICE_ABOVE_COLLAR`, `PRICE_BELOW_MINIMUM`, `INVALID_PRICE_TICK` | 422 | The price breaks the market's rules (the message states the limit) |
+| `UNITS_UNAVAILABLE`, `MARKET_HALTED`, `ORDER_NOT_CANCELLABLE`, `MARKET_INCONSISTENT` | 409 | State conflict |
+| `CANNOT_MODIFY_SELF` | 422 | An admin cannot change their own status |
+| `RATE_LIMITED` | 429 | Too many requests (see `Retry-After`) |
+| `MARKET_BUSY` | 503 | Too many orders waiting for this market |
+| `ORDER_PROCESSING_FAILED`, `CANCEL_FAILED` | 500 | Nothing was changed. Safe to retry |
+| `INTERNAL_ERROR` | 500 | Unexpected. Quote the `requestId` |

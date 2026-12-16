@@ -1,125 +1,202 @@
 # The Darkhold Exchange
 
-High-frequency secondary marketplace and order book for limited-edition festival passes, event tickets, and collectibles, with double-entry ledger settlement and price-collar enforcement.
+A secondary marketplace for limited-edition festival passes, event tickets and collectibles, built like a small stock
+exchange: a **custom in-memory matching engine**, a **double-entry ledger**, **anti-scalping price collars**, and a **live
+order book**.
+
+![CI](https://github.com/<your-username>/darkhold-exchange/actions/workflows/ci.yml/badge.svg)
+
+> A portfolio project by <Your Name> and <Friend's Name>. Money and tickets are simulated. No real payments are made.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Trading dashboard with live order book and depth chart" width="900">
+</p>
+
+| | |
+|---|---|
+| <img src="docs/screenshots/order-confirmation.png" alt="Order form with confirmation dialog"> | <img src="docs/screenshots/marketplace.png" alt="Marketplace"> |
+| <img src="docs/screenshots/wallet.png" alt="Wallet"> | <img src="docs/screenshots/admin-pricing.png" alt="Admin: price collars"> |
+
+## What it does
+
+- **Trade like an exchange.** Limit and market orders, price-time priority (best price first, then first come first
+  served), partial fills, cancellation, and self-trade prevention.
+- **Fair resale prices.** Every item has a maximum resale price: face value × a multiplier, set per category or per item by
+  an admin and enforced by the server on every order. Rejected attempts are recorded for analytics.
+- **Money you can audit.** Integer paise (no floating point), a double-entry ledger where debits always equal credits,
+  atomic settlement with MongoDB transactions, idempotency keys, and audit logs.
+- **Live market.** Socket.IO rooms per market with order-book updates, executed trades, ticker and personal order
+  notifications, plus a self-healing sync protocol.
+- **Fails safely.** Orders in flight when a server crashes are cancelled and refunded on restart, order books are rebuilt
+  from the database, and markets that fail consistency checks are halted automatically.
+- **Full web app.** Landing page, sign-up and login, trading dashboard, marketplace, asset trading page, wallet,
+  portfolio, order and transaction history, and an admin dashboard.
+- **Measured performance.** A benchmark suite (engine, HTTP with k6, WebSockets, database) whose results are written to
+  [PERFORMANCE.md](PERFORMANCE.md).
+
+## Tech stack
+
+| Area | Technology |
+|---|---|
+| Backend | Node.js, Express 5, MongoDB (replica set) with Mongoose, Socket.IO, Zod, JWT, bcryptjs, Pino, helmet, express-rate-limit |
+| Frontend | React, Vite, Tailwind CSS, React Router, Axios, Recharts, socket.io-client |
+| Testing | Vitest, Supertest, Testing Library |
+| Load testing | k6, Node `perf_hooks`, worker threads |
+| Infrastructure | Docker (MongoDB), GitHub Actions |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    UI["React app"]
+  end
+  subgraph API["Node.js process"]
+    REST["Express routes and middleware"]
+    SVC["Services"]
+    Q["Per-market queue"]
+    ENG["Matching engine (in memory)"]
+    BUS["Event bus"]
+    WS["Socket.IO"]
+  end
+  DB[("MongoDB replica set")]
+
+  UI -->|REST| REST
+  REST --> SVC
+  SVC --> Q
+  Q --> ENG
+  ENG -->|trades| SVC
+  SVC <-->|transactions| DB
+  SVC -->|after commit| BUS
+  BUS --> WS
+  WS -->|live updates| UI
+```
+
+The matching engine is pure JavaScript with no database or web code. **MongoDB is the source of truth**: the in-memory
+order books are a cache that can always be rebuilt from it. More detail: [docs/architecture.md](docs/architecture.md).
+
+## Quick start
+
+**You need:** Node.js 20 or newer (22 recommended), Docker, and Git.
+
+```bash
+git clone https://github.com/<your-username>/darkhold-exchange.git
+cd darkhold-exchange
+
+# 1. MongoDB as a single-node replica set (transactions need a replica set). Wait about 15 seconds.
+docker compose up -d
+
+# 2. Backend
+cd backend
+cp .env.example .env            # then put a real secret in JWT_SECRET:  openssl rand -hex 48
+npm install
+npm run seed                    # demo markets, demo traders and demo funds (clearly labelled "Demo")
+npm run create-admin -- --email admin@example.com --username admin --fullName "Site Admin" --password 'ChangeMe123'
+npm run dev                     # API and WebSockets on http://localhost:4000
+
+# 3. Frontend (a second terminal)
+cd frontend
+npm install
+npm run dev                     # the app on http://localhost:5173
+```
+
+**Demo accounts** (created by the seed script, development only): `demo.trader1@darkhold.local` to
+`demo.trader4@darkhold.local`, password `DemoTrader#2027`. The admin is the account you created above.
+
+## A two-minute demo
+
+1. Sign in as `demo.trader1` in one window and `demo.trader2` in a private window. Open **Dashboard** in both and pick the
+   same market.
+2. Trader 1 sells 2 tickets at ₹2,300. Both windows show the new offer in the order book instantly.
+3. Try a price above the cap. The server refuses it and explains the limit.
+4. Trader 2 clicks the ₹2,300 price, buys 1, and confirms. A trade appears, both traders get a notification, and both
+   wallets and portfolios change.
+5. As admin, change the category multiplier and watch the price cap change. Halt the market and watch trading stop live.
+6. Run the **ledger check** in the admin overview: debits equal credits.
+
+## Testing
+
+```bash
+cd backend  && npm test     # unit, integration, concurrency, stress and failure tests (needs the MongoDB container running)
+cd frontend && npm test     # component, hook and utility tests
+```
+The backend tests include random workloads that check every invariant (no ticket sold twice, no money created, the book
+always matches the database), failure injection, and simulated restarts. They run against a separate `darkhold_test`
+database.
+
+## Benchmarking
+
+See [docs/benchmarking.md](docs/benchmarking.md) for how to run the benchmarks and [PERFORMANCE.md](PERFORMANCE.md) for
+the measured results, the hardware they were measured on, and what was learned from them.
 
 ## Documentation
 
-- [REST API Reference](docs/api.md) — auth, wallet, catalog, orders, market data, and admin endpoints
-- [Real-time API (Socket.IO)](docs/realtime.md) — socket authentication, rooms, events, book sync, and client quote synchronization
-- Postman collections: `docs/postman/`
+| Document | Contents |
+|---|---|
+| [docs/architecture.md](docs/architecture.md) | Components, order lifecycle, concurrency, failure handling, security |
+| [docs/matching-engine.md](docs/matching-engine.md) | Data structures, rules, complexity, invariants |
+| [docs/database.md](docs/database.md) | Collections, indexes, ER diagram, ledger |
+| [docs/api.md](docs/api.md) | Every REST endpoint and error code |
+| [docs/realtime.md](docs/realtime.md) | WebSocket events and the order-book sync algorithm |
+| [docs/benchmarking.md](docs/benchmarking.md) | Benchmark method and commands |
+| [docs/interview-guide.md](docs/interview-guide.md) | Talking points and likely questions |
 
-## Trading UI (Milestone 9)
+## Project structure
 
-### Pages & Navigation
+```
+darkhold-exchange/
+├── docker-compose.yml        MongoDB replica set
+├── PERFORMANCE.md            measured results (generated from backend/benchmarks/results)
+├── docs/                     documentation and screenshots
+├── backend/
+│   ├── src/modules/          auth, users, wallet, ledger, assets, orders, matching-engine,
+│   │                         market-data, websocket, analytics, admin, audit, idempotency, metrics
+│   ├── tests/                unit, integration, stress
+│   ├── benchmarks/           benchmark suite (not shipped with the server)
+│   └── scripts/              seed, create-admin, verify-invariants
+└── frontend/src/             pages, components, hooks, context, api
+```
 
-- **Trading Dashboard (`/dashboard`)**: Two-column trading terminal with a market selector on the left, the active `MarketWorkspace` in the center/right, and `OrdersPanel` below. Selecting a market updates `?market=<id>`.
-- **Marketplace (`/marketplace`)**: Catalog grid inside the authenticated app with debounced search (name or code), category filter, trading status filter (`ACTIVE` / `HALTED`), cursor pagination (`Load more`), and dedicated loading, empty, and retryable error states.
-- **Market Detail Page (`/markets/:id`)**: Instrument overview showing category, demo badge, description, face value, effective resale cap and multiplier source, tick step, and listed/total unit supply, paired with a dedicated `MarketWorkspace` and single-market `OrdersPanel`.
+## Key design decisions
 
-### Real-time Market Workspace
+- **A custom matching engine, kept pure.** No web or database code inside it, so it can be tested, benchmarked and
+  reasoned about alone. A test enforces its isolation and its determinism.
+- **The database is the truth.** Orders, trades and the ledger are written in MongoDB transactions. The in-memory books are
+  rebuilt from the database on restart and after any failure.
+- **One order at a time per market.** A per-market queue serialises processing, so matching never interleaves with itself.
+  Different markets run in parallel.
+- **Integer paise everywhere.** The collar multiplier is stored in basis points (12000 = 1.20×) and computed with exact
+  integer arithmetic.
+- **Instruments vs. tickets.** A market is a fungible instrument ("Arena Cup, Block B"); every ticket is a unique unit
+  with a serial number and one owner. Selling locks specific tickets, so a ticket can never be sold twice.
+- **Events only after commit.** Clients never see a trade that later rolls back. A sequence number and an epoch let them
+  detect gaps and resynchronise.
+- **Idempotency.** Money-moving requests carry a key, and a retry after a network failure cannot happen twice.
 
-- **Order Book (`OrderBook`)**: Level 2 price ladder showing asks (worst-to-best above the spread), live spread, and bids (best-to-worst below). Clicking any price level populates the Limit price input in the order form.
-- **Market Depth Chart (`DepthChart`)**: Cumulative bid/ask step-area chart built from the synchronized order book.
-- **Ticker Bar (`TickerBar`)**: Displays `Last price`, `24h change`, `24h high`, `24h low`, `24h volume` (computed from executed `REAL` trades), `Best bid / ask`, `Spread`, and a `Trading halted` badge when halted.
-- **Recent Trades (`RecentTrades`)**: Live feed of anonymised market executions, prepending new trades deduplicated by sequence.
+## Known limitations
 
-### Orders, Validation & Safe Retries
+- Money and tickets are simulated, and there is no real payment gateway.
+- One API process: the in-memory order books are owned by a single Node.js process. Running several processes needs each
+  market assigned to exactly one of them.
+- MongoDB runs as a single-node replica set, which gives transaction semantics but no high availability.
+- The access token is kept in `localStorage`; a refresh token in an httpOnly cookie would be safer.
+- No email verification or password reset. Notifications are live only, not stored.
+- Lowering a collar does not cancel orders already waiting above the new cap.
+- Benchmarks run the load generator, API and database on one machine, so they understate separate-machine capacity.
 
-- **Limit & Market Orders (`OrderForm`)**:
-  - Client-side and server-side validation for price collars, tick size increments, available wallet balance (Buy), and free owned tickets (Sell).
-  - Real-time order preview: reserved amount or minimum proceeds for Limit orders, and worst-case collar reserve (`Reserved (at most)`) for Market buys.
-  - Confirmation modal (`ConfirmDialog`) before submitting any order.
-  - Market halts (`market:status` = `HALTED`) disable new order submission in the UI while still allowing open orders to be cancelled.
-- **Safe Idempotent Retries**: Each confirmation generates a UUID `Idempotency-Key`. On ambiguous transport failures (`NETWORK_ERROR` or `TIMEOUT`), the confirmation dialog stays open and reuses the same key on retry so the server replays the original result (`Idempotent-Replayed: true`) without creating duplicate orders.
-- **Open Orders & History (`OrdersPanel`)**: Cursor-paginated `Open orders` and `Order history` tabs (refreshing automatically on `order:update`), with confirmation-gated cancellation (`DELETE /orders/:id`) that releases unused funds or locked tickets.
+## Roadmap
 
-### Real-time Connectivity & Synchronization
+Not implemented yet (planned as Phase 2): **Dutch auctions**, **Redis Streams** for order events, partitioning markets
+across processes, and before-and-after performance optimisations. Smaller ideas: price-history charts, a notification
+inbox, refresh-token sessions, end-to-end browser tests.
 
-- **Socket.IO Auth & Status (`SocketContext`, `ConnectionBadge`)**: Connects with the user's JWT over WebSocket, displays connection status (`Live` / `Offline`), and surfaces private `notification` events (such as trade fills) as toast alerts.
-- **Reconnection & Book Resync (`useMarketFeed`)**: Follows the sync algorithm in [Real-time API](docs/realtime.md). On initial load, reconnect, sequence gap, or epoch change, the client rejoins the market room (`market:join`), replays buffered `book:update`s, and reloads recent trades.
-- **Live Ticker Quote Sync**: `useMarketFeed` derives `bestBidPaise`, `bestAskPaise`, and `spreadPaise` directly from the synchronized live book ladder on snapshots, non-trade `book:update`s (resting order placements/cancellations), and incoming `ticker:update`s. Missing bids or asks and unavailable spreads are displayed as `—`, while all 24h trade statistics are preserved.
+## Working on it together
 
-## Local Setup & Demo Trading
+Work on feature branches and merge through pull requests: `git switch -c feature/<name>`, push, open a PR, review each
+other's changes.
 
-### Prerequisites
+## License
 
-- Node.js 22.12+ (tested with v24.19.0) and npm
-- Docker (for the MongoDB single-node replica set required by transactions)
-
-### Start Services
-
-1. From the repository root, start MongoDB (replica set):
-
-   ```bash
-   docker compose up -d
-   ```
-
-2. Configure, seed, and start the backend (port `4000`):
-
-   ```bash
-   cd backend
-   cp .env.example .env
-   npm install
-   npm run seed
-   npm run dev
-   ```
-
-3. In a separate terminal from the repository root, configure and start the frontend (port `5173`, proxying `/api` and `/socket.io` to `http://localhost:4000`):
-
-   ```bash
-   cd frontend
-   cp .env.example .env
-   npm install
-   npm run dev
-   ```
-
-4. Open `http://localhost:5173` in your browser.
-
-### Demo Trading Accounts
-
-`npm run seed` provisions fictional demo trader accounts (`demo.trader1@darkhold.local` through `demo.trader4@darkhold.local`, default password `DemoTrader#2027`) funded with ₹1,00,000.00 and seeded tickets. In development, `/login` also includes a one-click autofill button for `demo.trader1@darkhold.local`.
-
-These accounts are intended for local development and demonstration only.
-
-To test live two-party trading locally:
-
-1. Open two isolated browser sessions (for example, a normal window and an incognito/separate profile window) at `http://localhost:5173/login`.
-2. Sign in as `demo.trader1@darkhold.local` in Session 1 and `demo.trader2@darkhold.local` in Session 2.
-3. Select a seeded market such as **Arena Cup Final 2027: Block B Ticket** (`ARENA-27-FINAL-B`, face value ₹2,000.00, 1.20x cap ₹2,400.00).
-4. Place a Limit Sell order from a trader with available tickets.
-5. Place a matching Buy order from the other trader.
-6. Observe live order book, ticker, depth chart, wallet, recent trades, and notification updates across both sessions.
-7. Cancel any remaining test orders after verification.
-
-### Useful Verification Commands
-
-Run each command from the repository root.
-
-- Backend tests: `cd backend && npm test`
-- Frontend tests: `cd frontend && npm test`
-- Frontend production build: `cd frontend && npm run build`
-- Exchange ledger/book invariants check: `cd backend && npm run verify-invariants`
-
-## Milestone 9 Verification Status
-
-- **Automated tests**:
-  - Frontend: **97/97** tests passed across **17** files (including **55** new frontend tests introduced in Milestone 9)
-  - Backend: **341/341** tests passed across **32** files
-  - Combined: **438** automated tests passed
-- **Build & security audits**:
-  - Frontend production build (`npm run build`) succeeded
-  - Both `backend` and `frontend` `npm audit` checks reported **0 vulnerabilities** during regression testing
-- **End-to-end & integrity verification**:
-  - Two-session browser verification passed, covering live order book synchronization, click-to-fill, limit and market order matching, private notifications, cancellation, resale collar rejection, Marketplace search and filters, loading/empty/error handling, backend restart reconnection and resynchronization, idempotent retry on simulated timeout, admin halt/resume UI enforcement, and live non-trade ticker quote synchronization.
-  - Database invariant verification (`npm run verify-invariants`) passed (`ok: true`, `problems: []`).
-  - Temporary test orders were cancelled or filled, and pre-existing orders were preserved.
-
-## Known Limitations
-
-- The Dashboard market list polls `GET /markets/summary` every 20 seconds rather than streaming summary updates for unselected markets.
-- `DepthChart` renders the top 20 price levels per side from the synchronized book ladder.
-- `OrdersPanel` (`Open orders` and `Order history`) is cursor-paginated (20 items per page with `Load more`).
-- The client relies on server-provided sequence numbers and epochs for order book synchronization. Display synchronization does not control server-side settlement.
-- The Vite production build emits a large JavaScript chunk size warning (`> 500 kB`).
-- During backend downtime, if the Dashboard's 20-second summary poll fails, the workspace may temporarily display a `502` error state until the next successful poll or manual retry.
-- A transient initial-load timeout on `/marketplace` was observed once during browser verification and recovered on retry.
+MIT. See [LICENSE](LICENSE).
