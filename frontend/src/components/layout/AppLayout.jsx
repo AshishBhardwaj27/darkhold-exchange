@@ -10,6 +10,10 @@ import { useToast } from '../../context/ToastContext.jsx';
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/marketplace', label: 'Marketplace' },
+  { to: '/portfolio', label: 'Portfolio' },
+  { to: '/wallet', label: 'Wallet' },
+  { to: '/orders', label: 'Orders' },
+  { to: '/transactions', label: 'Transactions' },
   { to: '/admin', label: 'Admin', adminOnly: true },
 ];
 
@@ -24,24 +28,9 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-canvas/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4">
-          <div className="flex items-center gap-6">
-            <Logo to="/dashboard" />
-            <nav className="flex items-center gap-1">
-              {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className={({ isActive }) =>
-                    `rounded-md px-3 py-1.5 text-sm ${isActive ? 'bg-raised text-ink' : 'text-muted hover:text-ink'}`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-          </div>
+          <Logo to="/dashboard" />
           <div className="flex items-center gap-3">
             <ConnectionBadge />
             <span className="hidden text-sm text-muted sm:inline">{user?.username}</span>
@@ -49,6 +38,19 @@ export default function AppLayout() {
             <Button variant="secondary" onClick={onLogout}>Sign out</Button>
           </div>
         </div>
+        <nav aria-label="Main" className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 pb-2">
+          {NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin).map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `whitespace-nowrap rounded-md px-3 py-1.5 text-sm ${isActive ? 'bg-raised text-ink' : 'text-muted hover:text-ink'}`
+              }
+            >
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
