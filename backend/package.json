@@ -14,7 +14,13 @@
     "create-admin": "node scripts/create-admin.js",
     "verify-invariants": "node scripts/verify-invariants.js",
     "seed": "node scripts/seed.js",
-    "watch-market": "node scripts/watch-market.js"
+    "watch-market": "node scripts/watch-market.js",
+    "bench:engine": "node --expose-gc benchmarks/engine.bench.js",
+    "bench:setup": "node benchmarks/setup.js",
+    "bench:ws": "node benchmarks/ws.bench.js",
+    "bench:db": "node benchmarks/db.bench.js",
+    "bench:monitor": "node benchmarks/monitor.js",
+    "bench:report": "node benchmarks/report.js"
   },
   "keywords": [],
   "author": "",
