@@ -8,13 +8,13 @@ import { createOrder, remainingQuantity, toPlainOrder } from './Order.js';
  * Synchronous, in-memory, deterministic, no I/O.
  */
 export class OrderBook {
-  constructor(instrumentId, { lastTradeSequence = 0 } = {}) {
+  constructor(instrumentId, { lastTradeSequence = 0, SideClass = BookSide } = {}) {
     if (typeof instrumentId !== 'string' || instrumentId.length === 0) {
       throw new EngineError(ENGINE_ERROR.INVALID_ORDER, 'instrumentId must be a non-empty string');
     }
     this.instrumentId = instrumentId;
-    this.bids = new BookSide(true);
-    this.asks = new BookSide(false);
+    this.bids = new SideClass(true);
+    this.asks = new SideClass(false);
     this.orders = new Map(); // orderId -> active resting order
     this.lastTradeSequence = lastTradeSequence;
   }

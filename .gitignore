@@ -6,3 +6,7 @@ coverage/
 dist/
 *.log
 .DS_Store
+# Benchmark generated files
+backend/benchmarks/fixtures.json
+backend/benchmarks/results/*.log
+backend/benchmarks/results/.warmup.json

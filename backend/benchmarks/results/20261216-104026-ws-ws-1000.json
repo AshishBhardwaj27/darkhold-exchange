@@ -1,0 +1,99 @@
+{
+  "kind": "ws",
+  "label": "ws-1000",
+  "environment": {
+    "capturedAt": "2026-12-16T10:40:26.547Z",
+    "hardware": {
+      "cpuModel": "13th Gen Intel(R) Core(TM) i7-1355U",
+      "logicalCores": 12,
+      "totalMemoryGB": 15.7,
+      "platform": "win32",
+      "osRelease": "10.0.26300",
+      "arch": "x64"
+    },
+    "software": {
+      "node": "v24.19.0",
+      "v8": "13.6.233.17-node.51"
+    },
+    "git": {
+      "commit": "46c9d70",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "connections": 1000,
+    "workers": 4,
+    "messages": 200,
+    "targetOrdersPerSec": 20,
+    "authenticated": true
+  },
+  "results": {
+    "connections": {
+      "requested": 1000,
+      "connected": 1000,
+      "failed": 0,
+      "failedPercent": 0,
+      "droppedDuringTest": 0
+    },
+    "connectMs": {
+      "count": 1000,
+      "min": 234.48,
+      "max": 1096.91,
+      "mean": 634.42,
+      "p50": 648.42,
+      "p90": 806.42,
+      "p95": 855.45,
+      "p99": 914.5,
+      "p999": 1096.91
+    },
+    "joinMs": {
+      "count": 1000,
+      "min": 523.61,
+      "max": 1668.52,
+      "mean": 951.28,
+      "p50": 959.44,
+      "p90": 1226.86,
+      "p95": 1284.91,
+      "p99": 1382.02,
+      "p999": 1668.52
+    },
+    "publishing": {
+      "ordersAccepted": 200,
+      "ordersRefused": 0,
+      "achievedOrdersPerSec": 8.1,
+      "orderHttpMs": {
+        "count": 200,
+        "min": 90.27,
+        "max": 313,
+        "mean": 122.83,
+        "p50": 116.61,
+        "p90": 147.39,
+        "p95": 155.8,
+        "p99": 186.27,
+        "p999": 313
+      }
+    },
+    "delivery": {
+      "expectedMessages": 200000,
+      "deliveredMessages": 200000,
+      "lossPercent": 0,
+      "latencyMs": {
+        "count": 200000,
+        "min": 28.51,
+        "max": 301.41,
+        "mean": 82.51,
+        "p50": 81.07,
+        "p90": 116.31,
+        "p95": 126.4,
+        "p99": 146.42,
+        "p999": 265.69
+      }
+    },
+    "serverRssMB": {
+      "beforeConnections": 110.6,
+      "afterConnections": 289,
+      "afterMessages": 300.9
+    },
+    "serverMemoryPerConnectionKB": 182.7
+  }
+}
