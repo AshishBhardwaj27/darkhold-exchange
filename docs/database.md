@@ -27,7 +27,7 @@ erDiagram
 | `instruments` | code, name, categoryId, faceValuePaise, tickSizePaise, maxResaleBpsOverride, status, serialCounter | unique code |
 | `asset_units` | instrumentId, serialNumber, ownerId, status (OWNED, LOCKED_ORDER, LOCKED_AUCTION), lockedByOrderId | unique serialNumber; (ownerId, instrumentId, status); partial index on lockedByOrderId |
 | `orders` | userId, instrumentId, side, type, pricePaise, quantity, filledQuantity, status, cancelReason, sequence, reservePricePaise | unique (instrumentId, sequence); (instrumentId, status, sequence); (userId, _id) |
-| `trades` | instrumentId, sequence, pricePaise, quantity, buy/sell order and user ids, unitIds, ledgerTxnId, source (REAL or SIMULATED) | unique (instrumentId, sequence); unique ledgerTxnId; (instrumentId, source, executedAt) |
+| `trades` | instrumentId, sequence, pricePaise, quantity, buy/sell order and user ids, unitIds, ledgerTxnId, source (REAL or SIMULATED) | unique (instrumentId, sequence); unique ledgerTxnId; (instrumentId, _id); (buyerId, _id); (sellerId, _id); buyOrderId; sellOrderId; (instrumentId, source, executedAt) |
 | `ledger_transactions` | type, uniqueRef, actorId | **unique uniqueRef** (a financial operation can happen once) |
 | `ledger_entries` | transactionId, account, direction (DEBIT or CREDIT), amountPaise | (account, _id); (transactionId) |
 | `idempotency_keys` | userId, key, route, requestHash, response | unique (userId, key); expires after 24 hours |
