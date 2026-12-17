@@ -1,0 +1,169 @@
+{
+  "kind": "pipeline",
+  "label": "pipeline-20vu",
+  "environment": {
+    "capturedAt": "2026-12-17T03:48:14.660Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "72dfa63",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "orders": 600,
+    "concurrency": 20,
+    "warmup": 60,
+    "seed": 1,
+    "traced": true
+  },
+  "results": {
+    "orders": 600,
+    "wallSeconds": 21.97,
+    "ordersPerSec": 27.3,
+    "statuses": {
+      "201": 600
+    },
+    "clientMs": {
+      "count": 600,
+      "min": 16.33,
+      "max": 3229.08,
+      "mean": 721.45,
+      "p50": 589.53,
+      "p90": 1576.97,
+      "p95": 1814.96,
+      "p99": 2750.53,
+      "p999": 3229.08
+    },
+    "serverHandlerMs": {
+      "count": 600,
+      "mean": 719.624,
+      "p50": 588.111,
+      "p95": 1812.715,
+      "p99": 2749.154,
+      "max": 3228.626
+    },
+    "stages": {
+      "0 replay check": {
+        "count": 600,
+        "mean": 2.712,
+        "p50": 1.692,
+        "p95": 7.927,
+        "p99": 14.738,
+        "max": 80.278
+      },
+      "1 queue wait": {
+        "count": 600,
+        "mean": 580.769,
+        "p50": 467.897,
+        "p95": 1604.544,
+        "p99": 2503.3,
+        "max": 3128.554
+      },
+      "2 in queue: total": {
+        "count": 600,
+        "mean": 130.508,
+        "p50": 52.303,
+        "p95": 443.422,
+        "p99": 803.45,
+        "max": 2098.367
+      },
+      "2.1 load market": {
+        "count": 600,
+        "mean": 0.279,
+        "p50": 0.248,
+        "p95": 0.568,
+        "p99": 0.98,
+        "max": 11.766
+      },
+      "2.2 transaction A (accept)": {
+        "count": 600,
+        "mean": 26.012,
+        "p50": 17.978,
+        "p95": 60.671,
+        "p99": 186.431,
+        "max": 372.782
+      },
+      "2.3 matching engine": {
+        "count": 600,
+        "mean": 0.05,
+        "p50": 0.041,
+        "p95": 0.104,
+        "p99": 0.207,
+        "max": 0.528
+      },
+      "2.4 transaction B (settle)": {
+        "count": 600,
+        "mean": 99.069,
+        "p50": 11.874,
+        "p95": 394.874,
+        "p99": 769.331,
+        "max": 2036.49
+      },
+      "2.5 publish events": {
+        "count": 600,
+        "mean": 0.159,
+        "p50": 0.125,
+        "p95": 0.363,
+        "p99": 0.763,
+        "max": 1.691
+      },
+      "2.6 build response": {
+        "count": 600,
+        "mean": 4.904,
+        "p50": 3.139,
+        "p95": 11.267,
+        "p99": 24.207,
+        "max": 269.261
+      }
+    },
+    "mongo": {
+      "commands": 13954,
+      "totalMs": 79113,
+      "commandsPerOrder": 23.3,
+      "msPerOrder": 131.9,
+      "byCommand": {
+        "find": {
+          "count": 6432,
+          "failed": 0,
+          "totalMs": 58255
+        },
+        "update": {
+          "count": 3074,
+          "failed": 69,
+          "totalMs": 7958
+        },
+        "insert": {
+          "count": 3000,
+          "failed": 0,
+          "totalMs": 5336
+        },
+        "commitTransaction": {
+          "count": 1200,
+          "failed": 0,
+          "totalMs": 6251
+        },
+        "aggregate": {
+          "count": 179,
+          "failed": 0,
+          "totalMs": 1015
+        },
+        "abortTransaction": {
+          "count": 69,
+          "failed": 69,
+          "totalMs": 298
+        }
+      }
+    }
+  }
+}

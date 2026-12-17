@@ -7,17 +7,19 @@
 ## Environment
 
 <!-- BENCH:ENV:START -->
-- **Machine:** 13th Gen Intel(R) Core(TM) i7-1355U, 12 logical cores, 15.7 GB RAM
-- **OS:** win32 10.0.26300 (x64)
-- **Node.js:** v24.19.0
+- **Machine:** Apple M1, 8 logical cores, 8 GB RAM
+- **OS:** darwin 27.0.0 (arm64)
+- **Node.js:** v22.20.0
 - **MongoDB:** 7.0.50 (single-node replica set, in Docker)
 - **Redis:** not used in Phase 1
-- **Code version:** 46c9d70 (with uncommitted changes)
-- **Measured:** 2026-12-16T09:44:13.823Z
+- **Code version:** 72dfa63 (with uncommitted changes)
+- **Measured:** 2026-12-17T03:48:14.754Z
 - **API settings during load tests:** NODE_ENV=production, log level error, queue limit 5,000 orders per market, rate limit 100,000,000 requests per minute
 <!-- BENCH:ENV:END -->
 
-The load generator, the API, and MongoDB all ran on this one machine and shared its CPU. Results describe this setup only.
+Within each run, the load generator, API, and MongoDB shared one machine and its CPU. Results describe these co-located setups only.
+
+The archived results include earlier Windows / Intel i7-1355U runs and newer macOS / Apple M1 runs. The environment block above describes the newest run. HTTP rows are grouped by machine when matching monitor data is available; compare results within the same machine cohort.
 
 ## What the metrics mean
 
@@ -34,39 +36,39 @@ The load generator, the API, and MongoDB all ran on this one machine and shared 
 ## Matching engine
 
 <!-- BENCH:ENGINE:START -->
-Matching engine only (no HTTP, no database). 7 measured runs after 3 warm-ups, seed 1. Reading the clock costs about 0.1 µs per call and is included in the latency figures.
+Matching engine only (no HTTP, no database). 7 measured runs after 3 warm-ups, seed 1. Reading the clock costs about 0.041 µs per call and is included in the latency figures.
 
 | Price index | Operations | Price levels / side | Submitted orders/s (median) | Range (min – max) | Trades/s | p50 µs | p95 µs | p99 µs | Spread (CV %) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sorted array | 100 | 50 | 576,133 | 406,855 – 612,426 | 159,651 | 0.9 | 2.9 | 5 | 16.5 |
-| heap | 100 | 50 | 691,051 | 420,641 – 762,920 | 191,496 | 1 | 2.8 | 4.3 | 17.5 |
-| sorted array | 1,000 | 50 | 291,672 | 92,989 – 405,395 | 94,456 | 3 | 7.6 | 14.8 | 36.4 |
-| heap | 1,000 | 50 | 212,546 | 176,894 – 256,614 | 68,832 | 2.2 | 5.4 | 10.7 | 13.1 |
-| sorted array | 10,000 | 50 | 205,680 | 153,222 – 271,282 | 69,239 | 2.1 | 4.7 | 8.5 | 18.7 |
-| heap | 10,000 | 50 | 153,623 | 43,414 – 458,651 | 51,715 | 1.9 | 4.6 | 8.7 | 71.4 |
-| sorted array | 100,000 | 50 | 734,602 | 687,918 – 941,349 | 259,155 | 0.9 | 2.5 | 4.3 | 12.2 |
-| heap | 100,000 | 50 | 647,768 | 529,116 – 761,061 | 228,521 | 1.1 | 2.9 | 4.8 | 11 |
-| sorted array | 100 | 5,000 | 684,310 | 556,345 – 1,060,269 | 230,852 | 0.8 | 2.7 | 4.6 | 24.2 |
-| heap | 100 | 5,000 | 634,014 | 430,577 – 747,845 | 213,884 | 1.1 | 3 | 4.6 | 18 |
-| sorted array | 1,000 | 5,000 | 540,931 | 467,075 – 578,108 | 174,535 | 1.1 | 2.4 | 4.4 | 7.7 |
-| heap | 1,000 | 5,000 | 640,782 | 475,859 – 766,012 | 206,753 | 1.2 | 3.3 | 6 | 17.9 |
-| sorted array | 10,000 | 5,000 | 562,801 | 320,457 – 658,431 | 185,210 | 1.8 | 3.9 | 7.2 | 21 |
-| heap | 10,000 | 5,000 | 447,200 | 397,579 – 556,552 | 147,167 | 1.2 | 3 | 5.2 | 11.7 |
-| sorted array | 100,000 | 5,000 | 502,596 | 416,630 – 564,604 | 171,197 | 1.6 | 3.3 | 6.8 | 9.9 |
-| heap | 100,000 | 5,000 | 520,009 | 444,097 – 551,882 | 177,128 | 1.5 | 3.2 | 5 | 7.3 |
+| sorted array | 100 | 50 | 1,292,499 | 1,125,071 – 1,454,519 | 358,163 | 0.58 | 1.08 | 1.46 | 8.3 |
+| heap | 100 | 50 | 1,328,700 | 1,291,519 – 1,357,605 | 368,194 | 0.58 | 1.08 | 1.42 | 1.8 |
+| sorted array | 1,000 | 50 | 1,391,587 | 1,239,664 – 1,451,759 | 450,656 | 0.54 | 1.21 | 1.96 | 5.1 |
+| heap | 1,000 | 50 | 1,320,734 | 1,281,565 – 1,462,563 | 427,711 | 0.54 | 1.29 | 2.25 | 4.7 |
+| sorted array | 10,000 | 50 | 1,401,386 | 1,352,434 – 1,430,405 | 471,759 | 0.54 | 1.25 | 2.17 | 2.1 |
+| heap | 10,000 | 50 | 1,184,428 | 403,870 – 1,337,841 | 398,722 | 0.58 | 1.63 | 3 | 34.9 |
+| sorted array | 100,000 | 50 | 1,906,865 | 1,850,033 – 1,919,300 | 672,709 | 0.33 | 0.79 | 1.5 | 1.3 |
+| heap | 100,000 | 50 | 1,630,820 | 1,415,450 – 1,853,740 | 575,325 | 0.42 | 1 | 1.96 | 10.1 |
+| sorted array | 100 | 5,000 | 1,313,954 | 1,255,962 – 1,359,184 | 443,262 | 0.58 | 1.25 | 2 | 2.7 |
+| heap | 100 | 5,000 | 1,314,860 | 1,223,704 – 1,382,062 | 443,567 | 0.58 | 1.25 | 2.08 | 4.3 |
+| sorted array | 1,000 | 5,000 | 1,165,354 | 1,098,136 – 1,176,098 | 376,010 | 0.63 | 1.38 | 2.75 | 2.3 |
+| heap | 1,000 | 5,000 | 1,238,867 | 1,142,828 – 1,307,750 | 399,729 | 0.58 | 1.33 | 2.5 | 4.3 |
+| sorted array | 10,000 | 5,000 | 1,169,614 | 1,071,781 – 1,250,688 | 384,903 | 0.67 | 1.25 | 2.17 | 5.2 |
+| heap | 10,000 | 5,000 | 1,201,333 | 1,083,768 – 1,236,437 | 395,341 | 0.63 | 1.33 | 2.42 | 4.3 |
+| sorted array | 100,000 | 5,000 | 1,488,936 | 1,156,519 – 1,505,032 | 507,169 | 0.5 | 1.04 | 2.71 | 9.7 |
+| heap | 100,000 | 5,000 | 1,371,642 | 960,177 – 1,440,038 | 467,216 | 0.5 | 1.13 | 2.17 | 14.9 |
 
 **Sorted array vs heap** (throughput ratio, same workload, identical results verified):
 
 | Operations | Price levels / side | Array ÷ heap | Faster |
 | --- | --- | --- | --- |
-| 100 | 50 | 0.83× | heap |
-| 1,000 | 50 | 1.37× | sorted array |
-| 10,000 | 50 | 1.34× | sorted array |
-| 100,000 | 50 | 1.13× | sorted array |
-| 100 | 5,000 | 1.08× | sorted array |
-| 1,000 | 5,000 | 0.84× | heap |
-| 10,000 | 5,000 | 1.26× | sorted array |
-| 100,000 | 5,000 | 0.97× | heap |
+| 100 | 50 | 0.97× | heap |
+| 1,000 | 50 | 1.05× | sorted array |
+| 10,000 | 50 | 1.18× | sorted array |
+| 100,000 | 50 | 1.17× | sorted array |
+| 100 | 5,000 | 1× | heap |
+| 1,000 | 5,000 | 0.94× | heap |
+| 10,000 | 5,000 | 0.97× | heap |
+| 100,000 | 5,000 | 1.09× | sorted array |
 
 _"Submitted orders/s" counts orders handed to the engine. "Trades/s" counts the trades those orders produced. They are different numbers._
 <!-- BENCH:ENGINE:END -->
@@ -80,11 +82,21 @@ End to end through HTTP, authentication, validation, MongoDB transactions and th
 
 | Scenario | Load | Runs | Orders submitted | HTTP requests/s | Accepted (of completed) | Refused by rules (of completed) | Failed (of completed) | Trades executed | p50 ms | p95 ms | p99 ms | Dropped iterations | Interrupted iterations | API CPU % (mean / max) | API RSS max MB |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| s1-100-orders | 100 orders, 10 users | 3 | 100 | 14.9 | 100% | 0% | 0% | 73 | 407 | 1,680.6 | 2,091.7 | 0 | 0 | 43 / 119 | 179 |
-| s2-1000-orders | 1,000 orders, 20 users | 3 | 1,000 | 20.1 | 100% | 0% | 0% | 702 | 722.1 | 2,441.9 | 3,804.2 | 0 | 0 | 58 / 149 | 253 |
-| s3-10000-orders | 10,000 orders, 50 users | 3 | 10,000 | 25.3 | 100% | 0% | 0% | 7,316 | 1,698.8 | 4,631.8 | 6,880.2 | 0 | 0 | 70 / 165 | 324 |
-| s4-concurrent-100vus | 100 users | 3 | 747 | 20.7 | 100% | 0% | 0% | 530 | 3,315.8 | 9,897.5 | 10,770.3 | 0 | 0 | 63 / 145 | 281 |
-| s5-rate-1000-per-sec | 1,000/s | 3 | 1,249 | 20.8 | 100% | 0% | 0% | 876 | 33,520.2 | 52,389.5 | 53,728.4 | 27,533 | 1,218 | 73 / 178 | 399 |
+| s1-100-orders (Windows / Intel i7-1355U) | 100 orders, 10 users | 3 | 100 | 14.9 | 100% | 0% | 0% | 73 | 407 | 1,680.6 | 2,091.7 | 0 | 0 | 43 / 119 | 179 |
+| s2-1000-orders (Windows / Intel i7-1355U) | 1,000 orders, 20 users | 3 | 1,000 | 20.1 | 100% | 0% | 0% | 702 | 722.1 | 2,441.9 | 3,804.2 | 0 | 0 | 58 / 149 | 253 |
+| s3-10000-orders (Windows / Intel i7-1355U) | 10,000 orders, 50 users | 3 | 10,000 | 25.3 | 100% | 0% | 0% | 7,316 | 1,698.8 | 4,631.8 | 6,880.2 | 0 | 0 | 70 / 165 | 324 |
+| s4-concurrent-100vus (Windows / Intel i7-1355U) | 100 users | 3 | 747 | 20.7 | 100% | 0% | 0% | 530 | 3,315.8 | 9,897.5 | 10,770.3 | 0 | 0 | 63 / 145 | 281 |
+| s5-rate-1000-per-sec (Windows / Intel i7-1355U) | 1,000/s | 3 | 1,249 | 20.8 | 100% | 0% | 0% | 876 | 33,520.2 | 52,389.5 | 53,728.4 | 27,533 | 1,218 | 73 / 178 | 399 |
+| s2-1000-orders (macOS / M1) | 1,000 orders, 20 users | 4 | 1,000 | 72.3 | 100% | 0% | 0% | 706 | 182.1 | 741.2 | 1,331.4 | 0 | 0 | 44 / 87 | 192 |
+| s1-100-orders (macOS / M1) | 100 orders, 10 users | 3 | 100 | 52.1 | 100% | 0% | 0% | 73 | 97 | 553.1 | 685.6 | 0 | 0 | 25 / 89 | 142 |
+| s3-10000-orders (macOS / M1) | 10,000 orders, 50 users | 3 | 10,000 | 91.9 | 100% | 0% | 0% | 7,326 | 419.5 | 1,452.9 | 1,879.8 | 0 | 0 | 53 / 93 | 217 |
+| s4-concurrent-100vus (macOS / M1) | 100 users | 3 | 2,316 | 73 | 100% | 0% | 0% | 1,636 | 1,319.7 | 2,837.9 | 3,275.4 | 0 | 0 | 50 / 91 | 186 |
+| s5-rate-1000-per-sec (macOS / M1) | 1,000/s | 3 | 4,348 | 80.1 | 100% | 0% | 0% | 3,125 | 21,898.5 | 26,268.2 | 27,126.8 | 25,652 | 0 | 53 / 141 | 315 |
+| mkts1-2000-orders (macOS / M1) | 2,000 orders, 40 users | 2 | 2,000 | 25.1 | 100% | 0% | 0% | 1,447 | 1,209.3 | 3,815.8 | 4,913.4 | 0 | 0 | 32 / 63 | 109 |
+| mkts2-2000-orders (macOS / M1) | 2,000 orders, 40 users | 2 | 2,000 | 34.9 | 100% | 0% | 0% | 1,451 | 968.6 | 2,747.1 | 3,546.7 | 0 | 0 | 41 / 90 | 154 |
+| mkts4-2000-orders (macOS / M1) | 2,000 orders, 40 users | 2 | 2,000 | 26 | 100% | 0% | 0% | 1,420 | 1,140.1 | 4,482.8 | 6,402.6 | 0 | 0 | 45 / 114 | 142 |
+| mkts8-2000-orders (macOS / M1) | 2,000 orders, 40 users | 2 | 2,000 | 19.2 | 100% | 0% | 0% | 1,423 | 1,177.8 | 7,400.6 | 11,370.8 | 0 | 0 | 40 / 119 | 122 |
+| prof-s2 (macOS / M1) | 1,000 orders, 20 users | 1 | 1,000 | 35.3 | 100% | 0% | 0% | 706 | 344.5 | 1,694.8 | 3,193.9 | 0 | 0 | 47 / 94 | 128 |
 
 _Accepted (of completed) = HTTP 201 divided by recorded completed submissions (`ordersSubmitted`), excluding dropped or interrupted iterations. Refused by rules = HTTP 422 (for example not enough funds or tickets in a random workload): the exchange working correctly. Failed = 5xx, 429, 503 or timeouts. "Dropped iterations" are requests k6 could not start because the target rate was not being met. When k6 did not emit an `interrupted_iterations` metric, interrupted arrival-rate iterations after `gracefulStop` are derived as `scheduled (rate × duration) − completed − dropped`._
 <!-- BENCH:HTTP:END -->
@@ -123,75 +135,104 @@ _Delivery latency runs from sending the order request until a subscriber receive
 ## Database
 
 <!-- BENCH:DB:START -->
-MongoDB 7.0.50. Data in the database: 1,602 orders, 1,104 trades, 5,156 ledger entries, 80,000 tickets. 200 timed runs per query after a warm-up.
+MongoDB 7.0.50. Data in the database: 1,300 orders, 897 trades, 4,252 ledger entries, 80,000 tickets. 200 timed runs per query after a warm-up.
 
 | Query | Uses an index | Collection scan | In-memory sort | Docs examined | Returned | p50 ms | p95 ms | p99 ms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| my open orders | yes | no | **yes** | 3 | 3 | 3.25 | 4.39 | 5.94 |
-| my order history | yes | no | **yes** | 19 | 19 | 3.54 | 4.36 | 6.27 |
-| active orders of a market (book rebuild) | yes | no | no | 55 | 55 | 5.44 | 9.17 | 17.05 |
-| latest order sequence of a market | yes | no | **yes** | 1 | 1 | 2.21 | 2.84 | 3.97 |
-| recent trades of a market | yes | no | **yes** | 31 | 31 | 3.72 | 9.17 | 16.87 |
-| my trades (buyer or seller) | yes | no | no | 21 | 21 | 3.25 | 8.54 | 14.71 |
-| wallet history | yes | no | no | 21 | 21 | 3.17 | 5.96 | 10.85 |
-| tickets to lock for a sell order | yes | no | **yes** | 217 | 5 | 3.19 | 5.08 | 6.17 |
-| wallet balance | yes | no | no | 1 | 1 | 2.69 | 3.64 | 5.42 |
-| 24h ticker statistics (aggregation) | yes | no | no | 259 | 259 | 4 | 5.14 | 5.68 |
+| my open orders | yes | no | **yes** | 2 | 2 | 1.9 | 9.12 | 32.45 |
+| my order history | yes | no | no | 18 | 18 | 1.56 | 3.45 | 5.64 |
+| active orders of a market (book rebuild) | yes | no | no | 52 | 52 | 1.81 | 3.88 | 5.12 |
+| latest order sequence of a market | yes | no | no | 1 | 1 | 0.82 | 1.47 | 2.02 |
+| recent trades of a market | yes | no | no | 31 | 31 | 0.93 | 1.52 | 2.09 |
+| my trades (buyer or seller) | yes | no | no | 21 | 21 | 0.84 | 1.02 | 1.18 |
+| wallet history | yes | no | no | 21 | 21 | 0.76 | 1.25 | 1.74 |
+| tickets to lock for a sell order | yes | no | no | 5 | 5 | 0.63 | 0.71 | 0.81 |
+| wallet balance | yes | no | no | 1 | 1 | 0.54 | 0.63 | 0.71 |
+| 24h ticker statistics (aggregation) | yes | no | no | 227 | 227 | 1.11 | 1.53 | 1.94 |
 
 **Rebuilding one market's order book from the database** (what restart recovery does):
 
 | Active orders in the market | Rebuild ms (median of 5) | Range (ms) |
 | --- | --- | --- |
-| 1,000 | 56.8 | 42.8 – 79.3 |
-| 10,000 | 418.2 | 277.5 – 636.2 |
-| 50,000 | 712.8 | 567.9 – 902.2 |
+| 1,000 | 16 | 13.8 – 21.5 |
+| 10,000 | 100.4 | 97.1 – 108.6 |
+| 50,000 | 573.1 | 529.8 – 624.7 |
 <!-- BENCH:DB:END -->
 
-## Bottlenecks discovered
+## Where the time goes (one order)
 
-### 1. Engine vs. end-to-end HTTP throughput (~10,000×–35,000× gap)
-- In isolation, the production sorted-array `OrderBook` sustained **205,680–734,602** submitted orders/s (peaking at **734,602** orders/s and **p99 4.3 µs** on 100,000 operations with 50 price levels/side).
-- End-to-end `POST /api/v1/orders` throughput across scenarios `s1`–`s5` ranged from **14.9** to **25.3** HTTP requests/s (median), with median p50 latency climbing from **407.0 ms** (`s1`) to **33,520.2 ms** (`s5`). While this ~10,000×–35,000× gap suggests the in-memory matching algorithm itself is unlikely to be the primary bottleneck in the HTTP write path, stage-level server profiling was not performed to measure the exact per-request time breakdown.
+<!-- BENCH:PIPELINE:START -->
+Traced runs: stage timings and MongoDB command counts per order. Tracing adds a little overhead, so read these for proportions, not as throughput figures.
 
-### 2. HTTP throughput plateau (~20–25 req/s) and queueing tail latency
-- Scaling virtual users from `20` (`s2`: **20.1 req/s**) to `50` (`s3`: **25.3 req/s**) to `100` (`s4`: **20.7 req/s**) and up to `2,000` (`s5`: **20.8 req/s**) did not increase throughput beyond **~20–25 req/s**.
-- Instead, extra concurrency accumulated in request queues, driving tail latency sharply higher:
-  - `s1` (10 VUs): p50 **407.0 ms**, p95 **1,680.6 ms**, p99 **2,091.7 ms**
-  - `s2` (20 VUs): p50 **722.1 ms**, p95 **2,441.9 ms**, p99 **3,804.2 ms**
-  - `s3` (50 VUs): p50 **1,698.8 ms**, p95 **4,631.8 ms**, p99 **6,880.2 ms**
-  - `s4` (100 VUs): p50 **3,315.8 ms**, p95 **9,897.5 ms**, p99 **10,770.3 ms**
-  - `s5` (1,000/s target): p50 **33,520.2 ms**, p95 **52,389.5 ms**, p99 **53,728.4 ms** (max **54,911.1 ms** in r1)
+**pipeline-1vu**: 300 orders, 1 at a time, 15 orders/s. Client-side latency p50 29.3 ms, p95 180.2 ms. Server-side handler p50 28.1 ms, p95 179.1 ms. MongoDB commands per order: 22.6; time spent in them per order: 60 ms (summed over commands).
 
-### 3. S5 target rate failure (1,000/s target vs. 20.8/s achieved)
-- Under `s5-rate-1000-per-sec` (`30,000` scheduled iterations over 30 s, `maxVUs: 2000`), only **1,249** iterations completed (median of `1,218`, `1,287`, `1,249`), while **27,533** iterations (median of `27,546`, `27,501`, `27,533`) were **dropped** because all 2,000 VUs saturated. Because `k6` did not emit an explicit `interrupted_iterations` metric, interrupted iterations after `gracefulStop` expired are derived as `30,000 − completed − dropped`: **1,236** (Run 1), **1,212** (Run 2), and **1,218** (Run 3), with a median of **1,218** (range **1,212–1,236**).
-- Although **100.0%** of the `1,249` completed submissions returned HTTP `201` (`0%` `422` / `5xx`), the system met only **~2.1%** of the target arrival rate.
+| Stage (milliseconds) | Count | Mean | p50 | p95 | p99 |
+| --- | --- | --- | --- | --- | --- |
+| 0 replay check | 300 | 1.01 | 0.88 | 1.71 | 2.93 |
+| 1 queue wait | 300 | 0 | 0 | 0.01 | 0.01 |
+| 2 in queue: total | 300 | 61.79 | 23.71 | 175.05 | 297.21 |
+| 2.1 load market | 300 | 0 | 0 | 0.01 | 0.01 |
+| 2.2 transaction A (accept) | 300 | 10.41 | 9.79 | 15.87 | 22.17 |
+| 2.3 matching engine | 300 | 0.04 | 0.04 | 0.07 | 0.11 |
+| 2.4 transaction B (settle) | 300 | 48.58 | 7.26 | 159.01 | 285.03 |
+| 2.5 publish events | 300 | 0.15 | 0.13 | 0.33 | 0.44 |
+| 2.6 build response | 300 | 2.58 | 2.2 | 4.63 | 9.36 |
 
-### 4. Server CPU, event loop, and memory telemetry (from monitor JSONs)
-- **CPU & event-loop utilization (ELU):** Median mean API CPU was **43.0%** (`s1`, peak **118.6%**), **58.1%** (`s2`, peak **149.5%**), **70.4%** (`s3`, peak **164.8%**), **63.5%** (`s4`, peak **145.2%**), and **72.8%** (`s5`, peak **178.0%**); median mean ELU was **39.0%** (`s1`), **55.2%** (`s2`), **70.7%** (`s3`), **58.5%** (`s4`), and **70.1%** (`s5`), reaching **100%** peak ELU in `s3`–`s5`, `reads-300`, and `ws-1000`.
-- **Event-loop delay & memory:** Mean p99 event-loop delay stayed at **16.0–23.2 ms** across `s1`–`s5` (with occasional spikes up to **543.16 ms** in `s3-r3`, **154.27 ms** in `s4-r3`, and **114.56 ms** in `s5-r3`). API RSS peaked at **179.2 MB** (`s1`), **253.4 MB** (`s2`), **324.1 MB** (`s3`), **281.3 MB** (`s4`), and **399.1 MB** (`s5`), with `heapUsed` peaking at **208.7 MB** (`s5-r2`).
-- On average, the API process retained ~**29–45%** idle event-loop utilization (`55.2%–70.7%` mean ELU in `s2`–`s5`) while HTTP write throughput plateaued near **20–25 req/s**. However, ELU did hit **100%** peaks in `s3`–`s5` (alongside p99 delay spikes up to **543.16 ms** in `s3-r3`), and because stage-level profiling has not been performed, average idle ELU alone cannot prove how much time was spent waiting on external I/O versus lock/queue waits or synchronous JS spikes.
+| MongoDB command | Per order | ms per order |
+| --- | --- | --- |
+| find | 10.5 | 44.85 |
+| insert | 4.98 | 3.79 |
+| update | 4.81 | 5.51 |
+| commitTransaction | 2 | 5.05 |
+| aggregate | 0.36 | 0.85 |
 
-### 5. Database query plans: five in-memory sorts & `AssetUnit` scan amplification
-- Across the 10 measured queries in `darkhold_bench` (`1,602` orders, `1,104` trades, `5,156` ledger entries, `80,000` tickets), there were **0 collection scans** (`COLLSCAN`), **but 5 queries triggered an in-memory `SORT` stage**:
-  1. `my open orders` (p99 **5.94 ms**): `SORT, FETCH, IXSCAN, LIMIT`
-  2. `my order history` (p99 **6.27 ms**): `LIMIT, FETCH, IXSCAN, SORT`
-  3. `latest order sequence of a market` (p99 **3.97 ms**): `LIMIT, PROJECTION_SIMPLE, FETCH, IXSCAN, SORT`
-  4. `recent trades of a market` (p99 **16.87 ms**): `LIMIT, FETCH, IXSCAN, SORT`
-  5. `tickets to lock for a sell order` (p99 **6.17 ms**): `SORT, FETCH, IXSCAN, LIMIT`
-- In particular, **ticket locking for sell orders** (`AssetUnit.find({ ownerId, instrumentId, status: 'OWNED' }).sort({ _id: 1 }).limit(5)`) examined **217 documents** to return **5** because the `{ ownerId: 1, instrumentId: 1, status: 1 }` index does not trail with `_id`, forcing MongoDB to read and sort every owned unit for that user/instrument pair.
+**pipeline-20vu**: 600 orders, 20 at a time, 27.3 orders/s. Client-side latency p50 589.5 ms, p95 1,815 ms. Server-side handler p50 588.1 ms, p95 1,812.7 ms. MongoDB commands per order: 23.3; time spent in them per order: 131.9 ms (summed over commands).
 
-### 6. Read-endpoint saturation (`reads-300`)
-- At a configured `constant-arrival-rate` of 300 req/s (`reads-300`), the API achieved **140.69 req/s** (`5,627` requests completed, `0.00%` failed rate) with overall p50 **3,952.33 ms**, p95 **12,047.95 ms**, and p99 **13,961.54 ms** (API CPU **67.0%** mean / **178.4%** peak, ELU **64.7%** mean / **100%** peak, delay p99 mean **35.9 ms** / peak **146.5 ms**, RSS max **377.6 MB**).
-- **`instruments` (`GET /api/v1/instruments?limit=12`) recorded the highest latency** of all six endpoints (avg **9,266.52 ms**, p50 **10,452.39 ms**, p95 **14,353.32 ms**, p99 **15,021.71 ms**, max **15,313.49 ms**), followed by `my_open_orders` (p99 **12,403.34 ms**), `ticker` (p99 **8,423.34 ms**), `wallet` (p99 **8,420.82 ms**), `summary` (p99 **4,337.64 ms**), and `book` (p99 **4,291.93 ms**).
+| Stage (milliseconds) | Count | Mean | p50 | p95 | p99 |
+| --- | --- | --- | --- | --- | --- |
+| 0 replay check | 600 | 2.71 | 1.69 | 7.93 | 14.74 |
+| 1 queue wait | 600 | 580.77 | 467.9 | 1,604.54 | 2,503.3 |
+| 2 in queue: total | 600 | 130.51 | 52.3 | 443.42 | 803.45 |
+| 2.1 load market | 600 | 0.28 | 0.25 | 0.57 | 0.98 |
+| 2.2 transaction A (accept) | 600 | 26.01 | 17.98 | 60.67 | 186.43 |
+| 2.3 matching engine | 600 | 0.05 | 0.04 | 0.1 | 0.21 |
+| 2.4 transaction B (settle) | 600 | 99.07 | 11.87 | 394.87 | 769.33 |
+| 2.5 publish events | 600 | 0.16 | 0.13 | 0.36 | 0.76 |
+| 2.6 build response | 600 | 4.9 | 3.14 | 11.27 | 24.21 |
 
-### 7. WebSocket fan-out (`ws-1000`)
-- All **1,000** authenticated Socket.IO connections succeeded (`0.00%` failed, `0` dropped during test; connect p99 **914.5 ms**, `market:join` p99 **1,382.0 ms**), delivering **200,000 of 200,000** `book:update` messages (**0.000% loss**) at **p50 81.1 ms / p95 126.4 ms / p99 146.4 ms** delivery latency and **182.7 KB** server RSS per connection (peak CPU **202.2%**, ELU mean **70.2%**, RSS max **303.0 MB**).
-- While the target publishing rate was **20 orders/s**, the benchmark client achieved **8.1 orders/s** (`orderHttpMs` mean **122.83 ms**, p99 **186.27 ms**), because `ws.bench.js` awaits each `POST /api/v1/orders` response sequentially before pacing the next order.
+| MongoDB command | Per order | ms per order |
+| --- | --- | --- |
+| find | 10.72 | 97.09 |
+| update | 5.12 | 13.26 |
+| insert | 5 | 8.89 |
+| commitTransaction | 2 | 10.42 |
+| aggregate | 0.3 | 1.69 |
+| abortTransaction | 0.12 | 0.5 |
+<!-- BENCH:PIPELINE:END -->
 
-### 8. Hypotheses for the ~20–25 req/s HTTP write ceiling (unverified; no stage-level profiling performed)
-- **Hypothesis A — Two sequential MongoDB replica-set transactions per order:** `placeOrder` runs two separate ACID transactions (`acceptOrder` and `settleResult`) across `Order`, `Wallet`, `LedgerTransaction`, `LedgerEntry`, `AssetUnit`, `Trade`, and `IdempotencyRecord`, plus journal operations inside single-node Docker MongoDB 7.0.50. Database transaction round-trips and write-conflict/lock waits could explain why throughput stalls near ~20–25 req/s while average ELU stays below 100%, though this has not been confirmed by MongoDB or application profiling.
-- **Hypothesis B — Per-market `orderQueue` serialization across 4 instruments:** Requests for the same `instrumentId` execute sequentially through `orderQueue`; if each queued task awaits two DB transactions across only 4 benchmark markets, queue serialization could cap concurrent write progress and turn higher VU counts into queue wait time. This remains an unverified hypothesis because per-stage queue wait time was not instrumented.
-- **Hypothesis C — Shared single-host CPU/Docker contention:** Running `k6`, Node.js, and Docker MongoDB on one 12-logical-processor laptop may amplify tail latency under saturation in both `s5` and `reads-300` (where `instruments` multi-collection lookups showed the highest p99 latency). Stage-level server tracing and MongoDB profiling are needed to separate and quantify each factor.
+## Findings from diagnostics
+
+### Order placement: database work and queueing dominate the matching engine
+
+- In the traced 1-at-a-time run, the matching engine averaged **0.05 ms** per order, while transaction A averaged **12.18 ms** and transaction B averaged **52.79 ms**. MongoDB commands totaled **65.8 ms per order** when their individual durations are summed.
+- At concurrency 20, mean queue wait rose to **580.77 ms** (p95 **1,604.54 ms**). Transaction B averaged **99.07 ms**, and MongoDB command time summed to **131.9 ms per order**. The 600 requests all returned HTTP 201, while the trace recorded 69 failed MongoDB update commands and 69 transaction aborts; the workload completed, but the source of these transient command failures merits follow-up. The engine still averaged **0.06 ms**.
+- This identifies MongoDB work and per-market queueing as the main measured contributors in these traced runs. Mongo command durations are summed across commands and are not a separate wall-clock total; the traced runs also have only one sample at each concurrency and add measurement overhead.
+
+### CPU profile
+
+The 1,000-order, 20-VU profile recorded about **22.3 seconds of busy sampled CPU time**. Largest groups were `mongodb` (**21.5%**), Node.js internals (**20.5%**), V8/native code (**16.1%**), Mongoose (**15.8%**), BSON (**6.7%**) and `bcryptjs` (**6.0%**). The matching-engine module accounted for about **0.2%**. This profile is evidence about this local run, not a production CPU allocation forecast.
+
+### Database query plans and order-book rebuild
+
+The ten measured query plans had **no collection scans**. `my open orders` was the only query with a blocking in-memory `SORT`; it examined **2** documents and returned **2**. Sell-ticket selection used the index without an in-memory sort and examined exactly **5** documents to return **5**, after adding the `_id` index suffix. Rebuilding a book took a median **16 ms** for 1,000 active orders, **100.4 ms** for 10,000, and **573.1 ms** for 50,000.
+
+### Market-count scaling
+
+Each run submitted 2,000 orders with 40 VUs; both repeats at each market count accepted all orders with no failed, limited, dropped, or interrupted iterations. Median achieved request rates were **25.1/s** (1 market), **34.9/s** (2), **26.0/s** (4), and **19.2/s** (8). Median p95 latency was **3.82 s**, **2.75 s**, **4.48 s**, and **7.40 s**, respectively. The repeats varied, so these runs show a performance decline at 8 markets on this shared laptop, not a reliable capacity curve.
+
+### Existing saturation and read/WebSocket results
+
+The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** and recorded substantial dropped iterations. The `reads-300` test achieved **140.69 requests/s** with p95 **12.05 s**. The `ws-1000` test delivered all **200,000** book updates with p99 delivery latency **146.4 ms**. These are single-machine benchmark results with the load generator, API, and MongoDB sharing resources.
 
 ## Optimizations performed (before and after)
 
@@ -214,19 +255,19 @@ MongoDB 7.0.50. Data in the database: 1,602 orders, 1,104 trades, 5,156 ledger e
 
 ## Resume summary
 
-Measured statements derived strictly from the saved benchmark results above:
+Measured statements derived from the saved benchmark results above:
 
-- Built a deterministic price-time-priority matching engine in Node.js sustaining a median **734,602** submitted orders/sec (**259,155** trades/sec) with **p99 4.3 µs** per order in isolated single-process benchmarks (100,000-operation seeded workload, 50 price levels/side; not end-to-end HTTP capacity).
-- Load-tested the order API end to end (Express, Zod validation, MongoDB replica-set transactions, double-entry ledger settlement): **25.3** HTTP requests/sec median throughput at **p95 4,631.8 ms / p99 6,880.2 ms** with **0.00%** failed requests across 10,000 orders (50 VUs, scenario 3), and **20.8** HTTP requests/sec (**p95 52,389.5 ms / p99 53,728.4 ms**, **0.00%** failed among 1,249 completed requests, **27,533** dropped and **1,218** derived interrupted iterations [range 1,212–1,236]) under a 1,000 orders/sec target arrival rate (scenario 5) on an Intel Core i7-1355U (12 logical processors, 15.7 GB RAM, Windows, Docker MongoDB 7.0.50).
-- Delivered live order-book updates over authenticated Socket.IO to **1,000** concurrent WebSocket clients (**0.00%** connection failures, **0** dropped connections) with **200,000 of 200,000** updates delivered (**0.000%** observed message loss) and **p99 146.42 ms** delivery latency (200 sequential limit orders placed at **8.1** orders/sec achieved vs. 20/sec target).
-- Benchmarked MongoDB query plans and crash-recovery order-book reconstruction, rebuilding a **50,000**-active-order book from the database in a median **712.8 ms** (range **567.9–902.2 ms**).
+- Built a deterministic price-time-priority matching engine in Node.js. On the Apple M1 benchmark run, the sorted-array implementation reached **1.91 million** submitted orders/sec with **p99 1.5 µs** on a 100,000-operation, 50-price-level workload; this is isolated engine throughput, not HTTP capacity.
+- Traced order placement on the Apple M1: the engine averaged about **0.05 ms** per order, while MongoDB command durations summed to **60 ms** at concurrency 1. At concurrency 20, mean queue wait was **580.8 ms**, transaction B averaged **99.1 ms**, and the 600 submitted requests all returned HTTP 201.
+- Compared market counts on the Apple M1 with 40 VUs and 2,000 orders per run: the two-run median was **34.9 HTTP requests/sec** at 2 markets and **19.2 requests/sec** at 8 markets, with all orders accepted. Results are local to this workload and laptop.
+- Earlier Windows / Intel i7-1355U WebSocket results delivered **200,000 of 200,000** book updates to 1,000 clients with **p99 146.4 ms** delivery latency. This is a separate machine cohort from the newer macOS measurements.
 
 ## Known limitations
 
-- **Single-machine contention:** The load generator (`k6` / Node.js workers), Node.js API server, and Docker MongoDB replica set all ran on the same 12-logical-processor laptop (`15.7 GB` RAM), competing for CPU, memory, and disk I/O. Results characterize this co-located setup only and cannot verify what separate hosts would achieve.
-- **Uncommitted working tree at measurement time:** All 36 result files record git commit `46c9d70 (with uncommitted changes)` because Milestone 11 benchmark scripts and tests were unmerged in the working tree during execution.
-- **Synthetic seeded workloads:** Order placement, read mixes, and WebSocket tests use deterministic pseudo-random distributions (`seed 1`), pre-generated JWT tokens (skipping `POST /auth/login` bcrypt hashing), and uniform trader/instrument selection across 4 markets, which do not model real production bursts or skewed hot markets.
-- **Limited repetitions and run-to-run variability:** HTTP scenarios ran **3** repetitions each, while `reads-300`, `ws-1000`, and `db` ran **1** pass each; smaller engine runs showed up to **36.4%–71.4% CV**, and `s3-r3` experienced an event-loop delay spike (**543.16 ms**) relative to `r1`/`r2`.
-- **Interrupted iterations in `s5`:** `k6` v2.4.0 did not emit an explicit `interrupted_iterations` metric in `rawMetrics`, so interrupted iterations after `gracefulStop` are derived from `scheduled (30,000) − completed − dropped`: **1,236** (Run 1), **1,212** (Run 2), and **1,218** (Run 3), median **1,218** (range **1,212–1,236**).
+- **Different machine cohorts:** The saved archive includes Windows / Intel i7-1355U / Node.js 24 baseline data and macOS / Apple M1 / Node.js 22 diagnostics. The environment block shows the newest run; rows include a machine suffix where monitor data identifies the cohort.
+- **Shared-machine contention:** The load generator, API, and Docker MongoDB shared the host during each run, competing for CPU, memory, and disk I/O. Results characterize those co-located setups and cannot establish performance on separate hosts.
+- **Uncommitted working tree at measurement time:** The latest results record commit `72dfa63` with uncommitted changes; diagnostics were run before these edits were committed.
+- **Synthetic seeded workloads:** Orders use deterministic pseudo-random distributions and pre-generated JWT tokens. Market-count tests used 100 traders, 200 units per trader per market, and uniform market selection; they do not represent production bursts or hot-market skew.
+- **Limited repetitions:** The market-count scenarios have two repeats per market count. The traced pipeline runs and CPU profile are single runs; database timings and the older reads/WebSocket scenarios also have limited repeats. Treat small differences as directional.
+- **Interrupted iterations in the Windows `s5` cohort:** k6 did not emit an explicit `interrupted_iterations` metric in `rawMetrics`, so interrupted iterations after `gracefulStop` are derived from scheduled minus completed and dropped iterations.
 - **Benchmark-specific server settings:** `benchmarks/bench.env` raised `RATE_LIMIT_MAX` and `AUTH_RATE_LIMIT_MAX` to `100,000,000`, set `LOG_LEVEL=error`, and enabled `BENCH_METRICS=true` so rate limiters and info logging would not obscure transaction/engine behavior.
-- **Single Node.js process:** One Node.js process with per-market `orderQueue` serialization; horizontal scaling and Redis Streams fan-out are Phase 2 topics.

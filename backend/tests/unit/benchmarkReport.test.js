@@ -35,7 +35,7 @@ describe('PERFORMANCE.md generation', () => {
 
   it('with no results, every section says "not measured yet" and invents nothing', () => {
     const sections = buildSections([]);
-    expect(Object.keys(sections)).toEqual(['ENV', 'ENGINE', 'HTTP', 'READS', 'WS', 'DB']);
+    expect(Object.keys(sections)).toEqual(['ENV', 'ENGINE', 'HTTP', 'READS', 'WS', 'DB', 'PIPELINE']);
     for (const [name, content] of Object.entries(sections)) {
       expect(content, name).toContain('Not measured yet');
     }
@@ -88,6 +88,22 @@ describe('PERFORMANCE.md generation', () => {
     };
     const satText = renderHttp([saturated]);
     expect(satText).toContain('| 27,533 | 1,218 |');
+  });
+
+  it('keeps same-named HTTP scenarios from different machine cohorts separate', () => {
+    const windows = { ...httpRun('s5-r1'), file: '20261216-155105-http-s5-r1.json' };
+    const mac = { ...httpRun('s5-r1'), file: '20261216-180301-http-s5-r1.json' };
+    const monitors = [
+      { kind: 'monitor', label: 's5-r1', file: '20261216-155105-monitor-s5-r1.json', environment: { hardware: { platform: 'win32', cpuModel: '13th Gen Intel(R) Core(TM) i7-1355U' } }, summary: { cpuPercent: { mean: 50, max: 80 }, rssMB: { max: 100 } } },
+      { kind: 'monitor', label: 's5-r1', file: '20261216-180301-monitor-s5-r1.json', environment: { hardware: { platform: 'darwin', cpuModel: 'Apple M1' } }, summary: { cpuPercent: { mean: 40, max: 70 }, rssMB: { max: 90 } } },
+    ];
+    const groups = groupHttpRuns([windows, mac], monitors);
+    expect([...groups.keys()]).toEqual(['s5 (Windows / Intel i7-1355U)', 's5 (macOS / M1)']);
+    expect(groups.get('s5 (Windows / Intel i7-1355U)')).toHaveLength(1);
+    expect(groups.get('s5 (macOS / M1)')).toHaveLength(1);
+    const text = renderHttp([windows, mac], monitors);
+    expect(text).toContain('Windows / Intel i7-1355U');
+    expect(text).toContain('macOS / M1');
   });
 
   it('joins server CPU and memory from the monitor with the same label', () => {
