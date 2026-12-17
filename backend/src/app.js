@@ -10,12 +10,15 @@ import { globalRateLimiter } from './middleware/rateLimiter.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import { apiRouter } from './routes/index.js';
 import { createMetricsRouter } from './modules/metrics/metrics.routes.js';
+import { pipelineStats } from './modules/metrics/pipelineStats.js';
 const allowedOrigins = env.CORS_ORIGIN.split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
 export function createApp() {
   const app = express();
+  // Handler time per route (traced benchmark runs only)
+  if (pipelineStats.enabled) app.use(pipelineStats.httpTimer());
   app.disable('x-powered-by');
 
   app.use(

@@ -1,0 +1,75 @@
+{
+  "kind": "mongo-floor",
+  "label": "mongo-floor",
+  "environment": {
+    "capturedAt": "2026-12-17T03:22:13.863Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "72dfa63",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "iterations": 200,
+    "database": "darkhold_bench"
+  },
+  "results": [
+    {
+      "key": "ping",
+      "name": "ping (one round trip, no data)",
+      "p50": 0.55,
+      "p95": 0.92,
+      "p99": 1.44
+    },
+    {
+      "key": "find",
+      "name": "find one document by _id",
+      "p50": 0.63,
+      "p95": 1.16,
+      "p99": 1.68
+    },
+    {
+      "key": "insert",
+      "name": "insert one document (no transaction)",
+      "p50": 2.31,
+      "p95": 3.9,
+      "p99": 4.84
+    },
+    {
+      "key": "tx1",
+      "name": "transaction: 1 insert, commit",
+      "p50": 3.44,
+      "p95": 6.04,
+      "p99": 6.81
+    },
+    {
+      "key": "tx10",
+      "name": "transaction: 10 inserts one after another, commit",
+      "p50": 6.55,
+      "p95": 10.07,
+      "p99": 14.85
+    },
+    {
+      "key": "txMany",
+      "name": "transaction: ONE insertMany of 10, commit",
+      "p50": 2.25,
+      "p95": 3.56,
+      "p99": 4.31
+    }
+  ],
+  "derived": {
+    "perStatementMs": 0.35,
+    "fixedTransactionMs": 3.09
+  }
+}

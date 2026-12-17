@@ -36,7 +36,7 @@ echo "==> fresh benchmark database"
 node benchmarks/setup.js --traders="${TRADERS:-100}" --instruments="${INSTRUMENTS:-4}" --units="${UNITS:-200}" --seed="${SEED:-1}"
 
 echo "==> starting the API"
-node src/server.js > "$RESULTS/$TS-server-$LABEL.log" 2>&1 &
+node ${NODE_FLAGS:-} src/server.js > "$RESULTS/$TS-server-$LABEL.log" 2>&1 &
 SERVER_PID=$!
 READY=""
 for _ in $(seq 1 80); do

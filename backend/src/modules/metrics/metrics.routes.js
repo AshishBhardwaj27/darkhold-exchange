@@ -2,6 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { monitorEventLoopDelay, performance } from 'node:perf_hooks';
 import { env } from '../../config/env.js';
+import { pipelineStats } from './pipelineStats.js';
 
 const toMB = (bytes) => Math.round((bytes / 1_048_576) * 10) / 10;
 const toMs = (nanoseconds) => (Number.isFinite(nanoseconds) ? nanoseconds / 1e6 : null);
@@ -64,6 +65,12 @@ export function createMetricsRouter() {
 
     delay.reset();
     res.json(body);
+  });
+
+  router.get('/metrics/pipeline', (req, res) => res.json(pipelineStats.snapshot()));
+  router.post('/metrics/pipeline/reset', (req, res) => {
+    pipelineStats.reset();
+    res.status(204).end();
   });
 
   return router;

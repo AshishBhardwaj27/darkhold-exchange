@@ -20,7 +20,9 @@
     "bench:ws": "node benchmarks/ws.bench.js",
     "bench:db": "node benchmarks/db.bench.js",
     "bench:monitor": "node benchmarks/monitor.js",
-    "bench:report": "node benchmarks/report.js"
+    "bench:report": "node benchmarks/report.js",
+    "bench:floor": "node benchmarks/mongo-floor.bench.js",
+    "bench:profile": "node benchmarks/profile-summary.js"
   },
   "keywords": [],
   "author": "",

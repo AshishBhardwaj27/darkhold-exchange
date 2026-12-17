@@ -39,6 +39,12 @@ function collectStages(node, found = new Set()) {
   return found;
 }
 
+/** Stage names of the plan MongoDB actually chose (not rejected candidates). */
+function winningStages(explain) {
+  const planner = explain.queryPlanner ?? explain.stages?.[0]?.$cursor?.queryPlanner;
+  return [...collectStages(planner?.winningPlan ?? explain)];
+}
+
 async function timeIt(run) {
   for (let i = 0; i < Math.min(20, iterations); i += 1) await run(); // warm-up
   const samples = [];
@@ -87,7 +93,7 @@ async function benchmarkQueries() {
   for (const query of queries) {
     const explain = await query.build().explain('executionStats');
     const stats = explain.executionStats ?? explain.stages?.[0]?.$cursor?.executionStats ?? {};
-    const stages = [...collectStages(explain)];
+    const stages = winningStages(explain);
     const timing = await timeIt(async () => (query.aggregate ? query.build() : query.build().lean()));
     results.push({
       name: query.name,

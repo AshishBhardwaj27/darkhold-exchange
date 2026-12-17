@@ -88,11 +88,28 @@ export function renderEngine(result) {
 
 // ---------- HTTP ----------
 
-/** Groups runs of one scenario ("s3-10000-orders-r1", "-r2", ...) under their common name. */
-export function groupHttpRuns(httpResults) {
+function runMonitor(run, monitors) {
+  const stamp = (file) => /^(\d{8}-\d{6})/.exec(file ?? '')?.[1];
+  const exact = monitors.find((monitor) => monitor.label === run.label && stamp(monitor.file) && stamp(monitor.file) === stamp(run.file));
+  if (exact) return exact;
+  const candidates = monitors.filter((monitor) => monitor.label === run.label);
+  return candidates.length === 1 ? candidates[0] : null;
+}
+
+function machineLabel(monitor) {
+  const hardware = monitor?.environment?.hardware;
+  if (!hardware) return '';
+  const os = hardware.platform === 'win32' ? 'Windows' : hardware.platform === 'darwin' ? 'macOS' : hardware.platform;
+  const cpu = hardware.cpuModel?.includes('i7-1355U') ? 'Intel i7-1355U' : hardware.cpuModel?.replace('Apple ', '');
+  return ` (${os}${cpu ? ` / ${cpu}` : ''})`;
+}
+
+/** Groups repeated scenario runs, keeping measurements from different machine cohorts separate. */
+export function groupHttpRuns(httpResults, monitorResults = []) {
   const groups = new Map();
   for (const result of httpResults) {
-    const name = String(result.label).replace(/-r\d+$/, '');
+    const baseName = String(result.label).replace(/-r\d+$/, '');
+    const name = `${baseName}${machineLabel(runMonitor(result, monitorResults))}`;
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(result);
   }
@@ -126,13 +143,12 @@ function interruptedOf(run) {
 
 export function renderHttp(httpResults, monitorResults = []) {
   if (httpResults.length === 0) return notMeasured('benchmarks/run-scenarios.ps1');
-  const monitors = new Map(monitorResults.map((m) => [m.label, m]));
   const rows = [];
 
-  for (const [name, runs] of groupHttpRuns(httpResults)) {
+  for (const [name, runs] of groupHttpRuns(httpResults, monitorResults)) {
     const med = (pick) => median(runs.map(pick).filter((v) => v !== null && v !== undefined));
     const sums = runs.map((r) => r.summary);
-    const mons = runs.map((r) => monitors.get(r.label)).filter(Boolean);
+    const mons = runs.map((r) => runMonitor(r, monitorResults)).filter(Boolean);
     const scenario = runs[0].config.scenario;
     const target = scenario.executor === 'constant-arrival-rate' ? `${fmt(scenario.rate, 0)}/s` : scenario.executor === 'constant-vus' ? `${fmt(scenario.vus, 0)} users` : `${fmt(scenario.iterations, 0)} orders, ${fmt(scenario.vus, 0)} users`;
     rows.push([
@@ -266,6 +282,39 @@ export function renderDb(result) {
   ].join('\n');
 }
 
+// ---------- where the time goes ----------
+
+export function renderPipeline(runs) {
+  if (!runs || runs.length === 0) {
+    return notMeasured('BENCH_TRACE=true RUNNER="node benchmarks/pipeline.bench.js" benchmarks/scenario.sh pipeline-1vu');
+  }
+  const blocks = runs.map((run) => {
+    const r = run.results;
+    const stageRows = Object.entries(r.stages).map(([name, s]) => [name, fmt(s.count, 0), fmt(s.mean, 2), fmt(s.p50, 2), fmt(s.p95, 2), fmt(s.p99, 2)]);
+    const commandRows = Object.entries(r.mongo.byCommand).map(([name, c]) => [name, fmt(c.count / r.orders, 2), fmt(c.totalMs / r.orders, 2)]);
+    return [
+      `**${run.label}**: ${fmt(r.orders, 0)} orders, ${fmt(run.config.concurrency, 0)} at a time, ${fmt(r.ordersPerSec, 1)} orders/s. ` +
+        `Client-side latency p50 ${fmt(r.clientMs.p50, 1)} ms, p95 ${fmt(r.clientMs.p95, 1)} ms. ` +
+        `Server-side handler p50 ${fmt(r.serverHandlerMs?.p50, 1)} ms, p95 ${fmt(r.serverHandlerMs?.p95, 1)} ms. ` +
+        `MongoDB commands per order: ${fmt(r.mongo.commandsPerOrder, 1)}; time spent in them per order: ${fmt(r.mongo.msPerOrder, 1)} ms (summed over commands).`,
+      '',
+      table(['Stage (milliseconds)', 'Count', 'Mean', 'p50', 'p95', 'p99'], stageRows),
+      '',
+      table(['MongoDB command', 'Per order', 'ms per order'], commandRows),
+    ].join('\n');
+  });
+  return [
+    'Traced runs: stage timings and MongoDB command counts per order. Tracing adds a little overhead, so read these for proportions, not as throughput figures.',
+    '',
+    blocks.join('\n\n'),
+  ].join('\n');
+}
+
+function newestPerLabel(results) {
+  const byLabel = new Map();
+  for (const result of results) byLabel.set(result.label, result);
+  return [...byLabel.values()];
+}
 // ---------- everything ----------
 
 const newest = (results, kind) => results.filter((r) => r.kind === kind).at(-1) ?? null;
@@ -273,7 +322,7 @@ const newest = (results, kind) => results.filter((r) => r.kind === kind).at(-1) 
 export function buildSections(results) {
   const engine = newest(results, 'engine');
   const monitor = newest(results, 'monitor');
-  const withEnvironment = [engine, newest(results, 'db'), newest(results, 'ws'), monitor].find((r) => r?.environment);
+  const withEnvironment = results.filter((r) => r?.environment).sort((a, b) => Date.parse(a.environment.capturedAt) - Date.parse(b.environment.capturedAt)).at(-1);
   const db = newest(results, 'db');
   const server = monitor?.server ? { ...monitor.server, mongoVersion: monitor.server.mongoVersion ?? db?.mongoVersion } : db ? { mongoVersion: db.mongoVersion } : null;
   const monitors = results.filter((r) => r.kind === 'monitor');
@@ -285,5 +334,6 @@ export function buildSections(results) {
     READS: renderReads(newest(results, 'reads'), monitors),
     WS: renderWs(newest(results, 'ws')),
     DB: renderDb(db),
+    PIPELINE: renderPipeline(newestPerLabel(results.filter((r) => r.kind === 'pipeline'))),
   };
 }

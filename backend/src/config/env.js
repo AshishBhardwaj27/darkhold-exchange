@@ -22,6 +22,9 @@ const envSchema = z.object({
 
   // Exposes resource metrics for load tests. Never enable on a public server.
   BENCH_METRICS: z.string().default('false').transform((value) => value === 'true' || value === '1'),
+  // Per-stage timings, MongoDB command counts and per-route handler times. Slows the server a little, so it is
+  // separate from BENCH_METRICS and only switched on for diagnostic runs.
+  BENCH_TRACE: z.string().default('false').transform((value) => value === 'true' || value === '1'),
   // Rate limits (per IP). NOTE: load tests must raise RATE_LIMIT_MAX, otherwise
   // the limiter itself will show up as "failed requests" in the results.
   RATE_LIMIT_WINDOW_SECONDS: z.coerce.number().int().positive().default(60),
