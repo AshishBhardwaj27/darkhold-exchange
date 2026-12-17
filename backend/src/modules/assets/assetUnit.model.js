@@ -16,6 +16,7 @@ const assetUnitSchema = new mongoose.Schema(
 );
 
 assetUnitSchema.index({ ownerId: 1, instrumentId: 1, status: 1 });
+assetUnitSchema.index({ ownerId: 1, instrumentId: 1, status: 1, _id: 1 }); // supports oldest free ticket selection
 assetUnitSchema.index({ instrumentId: 1, status: 1 });
 assetUnitSchema.index({ ownerId: 1, _id: -1 });
 

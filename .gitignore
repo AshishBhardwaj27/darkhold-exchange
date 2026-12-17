@@ -10,3 +10,5 @@ dist/
 backend/benchmarks/fixtures.json
 backend/benchmarks/results/*.log
 backend/benchmarks/results/.warmup.json
+PERFORMANCE copy.md
+backend/benchmarks/results/profiles/
