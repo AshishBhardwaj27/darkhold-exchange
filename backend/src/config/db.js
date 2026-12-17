@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
 import { logger } from './logger.js';
+import { pipelineStats } from '../modules/metrics/pipelineStats.js';
 
 export async function connectDb() {
   mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
@@ -8,7 +9,9 @@ export async function connectDb() {
 
   await mongoose.connect(env.MONGODB_URI, {
     serverSelectionTimeoutMS: 5000, // give up after 5s instead of hanging
+    monitorCommands: env.BENCH_TRACE, // count MongoDB commands in traced runs
   });
+  pipelineStats.installCommandMonitor(mongoose.connection.getClient());
 
   // Our wallet and settlement code needs transactions, which require a replica set.
   // Check now so we fail loudly at startup instead of mysteriously in Milestone 3.

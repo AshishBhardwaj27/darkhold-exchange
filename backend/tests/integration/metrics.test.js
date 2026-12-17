@@ -18,6 +18,19 @@ describe('benchmark metrics endpoint', () => {
     expect(res.body.server.config).toHaveProperty('orderQueueMaxDepth');
   });
 
+  it('exposes pipeline diagnostics and reset under the internal metrics path', async () => {
+    const app = express();
+    app.use('/internal', createMetricsRouter());
+
+    const snapshot = await request(app).get('/internal/metrics/pipeline');
+    expect(snapshot.status).toBe(200);
+    expect(snapshot.body).toHaveProperty('enabled');
+    expect(snapshot.body).toHaveProperty('mongo.commands');
+
+    const reset = await request(app).post('/internal/metrics/pipeline/reset');
+    expect(reset.status).toBe(204);
+  });
+
   it('is not exposed by the real application unless BENCH_METRICS is switched on', async () => {
     const res = await request(createApp()).get('/internal/metrics');
     expect(res.status).toBe(404);

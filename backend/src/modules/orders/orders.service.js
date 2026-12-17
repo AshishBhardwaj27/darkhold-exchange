@@ -1,4 +1,5 @@
 import { publishCommit } from '../market-data/marketEvents.js';
+import { performance } from 'node:perf_hooks';
 import mongoose from 'mongoose';
 import { env } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
@@ -27,6 +28,7 @@ import { Wallet } from '../wallet/wallet.model.js';
 import { ensureWallet, reserveFunds, settleTrade } from '../wallet/wallet.service.js';
 import { IdempotencyRecord } from '../idempotency/idempotency.model.js';
 import { recordRejectedOrder } from '../analytics/analytics.service.js';
+import { pipelineStats } from '../metrics/pipelineStats.js';
 
 // ---------- views ----------
 
@@ -267,11 +269,15 @@ async function settleResult({ accepted, result }, session) {
 
 async function matchAndSettle(accepted, state) {
   // Runs once and is NOT repeated if the transaction below retries: the engine result is just data.
-  const result = state.book.submit(toEngineOrder(accepted));
-  const tradeDocs = await runInTransaction((session) => settleResult({ accepted, result }, session));
+  const result = pipelineStats.timeSync('2.3 matching engine', () => state.book.submit(toEngineOrder(accepted)));
+  const tradeDocs = await pipelineStats.time('2.4 transaction B (settle)', () =>
+    runInTransaction((session) => settleResult({ accepted, result }, session))
+  );
 
   // Only now, after the commit, can anyone hear about it.
-  publishCommit({ state, instrumentId: accepted.instrumentId, result, tradeDocs });
+  pipelineStats.timeSync('2.5 publish events', () =>
+    publishCommit({ state, instrumentId: accepted.instrumentId, result, tradeDocs })
+  );
 }
 
 async function handleSettlementFailure(accepted, err) {
@@ -306,13 +312,15 @@ async function recordRejection(err, userId, body) {
 }
 
 async function processOrder({ userId, body, idempotency }) {
-  const state = await getMarketState(body.instrumentId);
+  const state = await pipelineStats.time('2.1 load market', () => getMarketState(body.instrumentId));
   const orderId = new mongoose.Types.ObjectId();
   const sequence = state.nextOrderSequence++; // gaps are fine; only uniqueness and order matter
 
   let accepted;
   try {
-    accepted = await acceptOrder({ userId, orderId, sequence, body, idempotency });
+    accepted = await pipelineStats.time('2.2 transaction A (accept)', () =>
+      acceptOrder({ userId, orderId, sequence, body, idempotency })
+    );
   } catch (err) {
     // Two identical requests raced and the other one won: answer with its result.
     if (err?.code === 11000 && err.keyPattern && 'key' in err.keyPattern) {
@@ -334,15 +342,23 @@ async function processOrder({ userId, body, idempotency }) {
     );
   }
 
-  return { status: 201, body: await buildOrderResponse(orderId), replayed: false };
+  return {
+    status: 201,
+    body: await pipelineStats.time('2.6 build response', () => buildOrderResponse(orderId)),
+    replayed: false,
+  };
 }
 
 export async function placeOrder({ userId, body, idempotency }) {
-  const replay = await findReplay(userId, idempotency);
+  const replay = await pipelineStats.time('0 replay check', () => findReplay(userId, idempotency));
   if (replay) return replay;
 
   if (orderQueue.depth(body.instrumentId) >= env.ORDER_QUEUE_MAX_DEPTH) {
     throw new AppError(503, 'MARKET_BUSY', 'This market is handling too many orders right now. Please try again shortly.');
   }
-  return orderQueue.run(body.instrumentId, () => processOrder({ userId, body, idempotency }));
+  const queuedAt = performance.now();
+  return orderQueue.run(body.instrumentId, () => {
+    pipelineStats.record('1 queue wait', performance.now() - queuedAt);
+    return pipelineStats.time('2 in queue: total', () => processOrder({ userId, body, idempotency }));
+  });
 }
