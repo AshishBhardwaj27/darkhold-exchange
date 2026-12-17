@@ -22,21 +22,27 @@ describe('pipeline stats', () => {
     expect(stages.manual).toMatchObject({ count: 1, mean: 10, p50: 10, max: 10 });
   });
 
-  it('counts MongoDB commands, ignores housekeeping, and resets', () => {
+  it('counts MongoDB commands per collection, tallies error names, ignores housekeeping, and resets', () => {
     const stats = createPipelineStats({ enabled: true });
     const client = new EventEmitter();
     stats.installCommandMonitor(client);
-    client.emit('commandSucceeded', { commandName: 'insert', duration: 2 });
-    client.emit('commandSucceeded', { commandName: 'insert', duration: 4 });
-    client.emit('commandSucceeded', { commandName: 'hello', duration: 1 });
-    client.emit('commandFailed', { commandName: 'commitTransaction', duration: 3 });
+    client.emit('commandStarted', { requestId: 1, commandName: 'find', command: { find: 'wallets' } });
+    client.emit('commandSucceeded', { requestId: 1, commandName: 'find', duration: 2 });
+    client.emit('commandStarted', { requestId: 2, commandName: 'update', command: { update: 'wallets' } });
+    client.emit('commandFailed', { requestId: 2, commandName: 'update', duration: 4, failure: { codeName: 'WriteConflict' } });
+    client.emit('commandStarted', { requestId: 3, commandName: 'hello', command: { hello: 1 } });
+    client.emit('commandSucceeded', { requestId: 3, commandName: 'hello', duration: 1 });
+    client.emit('commandFailed', { requestId: 4, commandName: 'commitTransaction', duration: 3, failure: { name: 'MongoServerError', code: 112 } });
     const { mongo } = stats.snapshot();
     expect(mongo.commands).toBe(3);
     expect(mongo.totalMs).toBe(9);
-    expect(mongo.byCommand.insert).toMatchObject({ count: 2, totalMs: 6 });
+    expect(mongo.byCommand['find wallets']).toMatchObject({ count: 1, totalMs: 2 });
+    expect(mongo.byCommand['update wallets']).toMatchObject({ count: 1, failed: 1 });
     expect(mongo.byCommand.commitTransaction).toMatchObject({ count: 1, failed: 1 });
+    expect(mongo.failures).toEqual({ WriteConflict: 1, MongoServerError: 1 });
     stats.reset();
     expect(stats.snapshot().mongo.commands).toBe(0);
+    expect(stats.snapshot().mongo.failures).toEqual({});
   });
 
   it('times requests by route', () => {
@@ -57,12 +63,14 @@ describe('pipeline report section', () => {
       results: {
         orders: 100, ordersPerSec: 9.5, clientMs: { p50: 100, p95: 150 }, serverHandlerMs: { p50: 98, p95: 140 },
         stages: { '2.2 transaction A (accept)': { count: 100, mean: 30, p50: 29, p95: 40, p99: 45 } },
-        mongo: { commandsPerOrder: 20, msPerOrder: 55, byCommand: { insert: { count: 600, totalMs: 1500 } } },
+        mongo: { commandsPerOrder: 20, msPerOrder: 55, byCommand: { 'insert trades': { count: 600, totalMs: 1500, failed: 0 } }, failures: { WriteConflict: 2 } },
       },
     };
     const text = renderPipeline([run]);
     expect(text).toContain('pipeline-1vu');
     expect(text).toContain('2.2 transaction A (accept)');
-    expect(text).toContain('| insert | 6 | 15 |');
+    expect(text).toContain('| insert trades | 6 | 15 | 0 |');
+    expect(text).toContain('WriteConflict ×2');
+    expect(text).toContain('sub-stage counts can exceed the order count');
   });
 });
