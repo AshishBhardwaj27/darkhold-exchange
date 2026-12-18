@@ -331,6 +331,27 @@ The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** o
 
 **Production decision:** No production code optimizations were implemented in Milestone 11; the existing sorted-array `BookSide` remains the production price index. `BookSideHeap` (`backend/benchmarks/lib/BookSideHeap.js`) was built and benchmarked strictly as an alternative candidate.
 
+### Plain indexes for the "tickets held by this order / auction" lookups
+
+**How it was found:** a traced auction run showed `find asset_units` averaging 43.9 ms against about 2 ms for every other
+command (50.5% of database time). `explain` showed a full scan of 80,000 tickets: MongoDB could not use the partial indexes for
+equality lookups by id.
+
+**Change:** two ordinary indexes (`{ lockedByOrderId, status }` and `{ lockedByAuctionId, status }`) replaced the partial ones.
+
+| Measure (Apple M1, median of 3 runs unless noted) | Before | After |
+|---|---|---|
+| Sequential sales per second | 10.7 | 24.9 |
+| Buy p50, sequential | 78.9 ms | 20.0 ms |
+| Sales per second, 10 and 40 at once | 52.2 and 43.3 | 131.8 and 107 |
+| MongoDB time per sale (one traced run) | 174.1 ms | 65.9 ms |
+| Aborted transactions per sale (one traced run) | 0.70 | 0.15 |
+| Auction expiry delay p95 (300 ending at once) | 10.2 s | 2.3 s |
+| Orders per second, 20 at once (one traced run each) | (from the corrected orders table) | 156.6 |
+
+**Not claimed:** one machine, load generator sharing the CPU, three runs per scenario. The Windows results predate the fix and are
+labelled as such.
+
 ### Sorted array vs. heap price-index comparison (measured)
 - Across the 8 `(size, priceLevels)` configurations (7 measured runs after 3 warm-ups each), the **sorted array won 5 of 8 configurations** (`1,000`, `10,000`, `100,000` ops at `50` levels/side: **1.37×**, **1.34×**, **1.13×**; `100` and `10,000` ops at `5,000` levels/side: **1.08×**, **1.26×**).
 - On the largest **100,000-operation** workloads:

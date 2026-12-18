@@ -68,6 +68,8 @@ for (const [scenario, group] of groupByScenario(after)) {
 console.table(rows);
 
 // Orders: the oldest and newest result file with the same label (for example pipeline-20vu).
+// Orders: the newest result before the fix against the newest result overall, per label.
+const fixTime = Math.min(...after.map((result) => Date.parse(result.environment.capturedAt)));
 const byLabel = new Map();
 for (const result of loadResults().filter((r) => r.kind === 'pipeline')) {
   if (!byLabel.has(result.label)) byLabel.set(result.label, []);
@@ -75,15 +77,16 @@ for (const result of loadResults().filter((r) => r.kind === 'pipeline')) {
 }
 const orderRows = [];
 for (const [label, runs] of byLabel) {
-  if (runs.length < 2) continue;
-  const [old, latest] = [runs[0], runs[runs.length - 1]];
+  const old = runs.filter((r) => Date.parse(r.environment.capturedAt) < fixTime).pop();
+  const latest = runs[runs.length - 1];
+  if (!old || old === latest) continue; // nothing to compare (for example 1 VU was not re-run)
   const metrics = [
     ['orders per second', (r) => r.results.ordersPerSec],
     ['client p50 (ms)', (r) => r.results.clientMs.p50],
     ['client p95 (ms)', (r) => r.results.clientMs.p95],
     ['MongoDB commands per order', (r) => r.results.mongo.commandsPerOrder],
     ['MongoDB time per order (ms)', (r) => r.results.mongo.msPerOrder],
-    ['write conflicts', (r) => r.results.mongo.failures?.WriteConflict ?? 0],
+    ['write conflicts', (r) => (r.results.mongo.failures ? (r.results.mongo.failures.WriteConflict ?? 0) : null)], // null: that run did not record error codes
   ];
   for (const [metric, pick] of metrics) {
     orderRows.push({ run: label, metric, before: round(pick(old), 2), after: round(pick(latest), 2), change: change(pick(old), pick(latest)) });
