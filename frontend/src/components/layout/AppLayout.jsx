@@ -10,6 +10,7 @@ import { useToast } from '../../context/ToastContext.jsx';
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard' },
   { to: '/marketplace', label: 'Marketplace' },
+  { to: '/auctions', label: 'Auctions' },
   { to: '/portfolio', label: 'Portfolio' },
   { to: '/wallet', label: 'Wallet' },
   { to: '/orders', label: 'Orders' },

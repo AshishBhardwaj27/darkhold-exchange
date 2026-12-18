@@ -10,6 +10,7 @@ import Register from './pages/Register.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Marketplace from './pages/Marketplace.jsx';
 import MarketPage from './pages/MarketPage.jsx';
+import Auctions from './pages/Auctions.jsx';
 import Portfolio from './pages/Portfolio.jsx';
 import Wallet from './pages/Wallet.jsx';
 import OrdersPage from './pages/OrdersPage.jsx';
@@ -39,6 +40,7 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/marketplace" element={<Marketplace />} />
+          <Route path="/auctions" element={<Auctions />} />
           <Route path="/markets/:id" element={<MarketPage />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/wallet" element={<Wallet />} />
