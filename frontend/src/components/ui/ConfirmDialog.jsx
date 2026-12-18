@@ -10,6 +10,7 @@ export function ConfirmDialog({
   cancelLabel = 'Cancel',
   tone = 'primary',
   loading = false,
+  confirmDisabled = false,
   onConfirm,
   onCancel,
 }) {
@@ -36,7 +37,7 @@ export function ConfirmDialog({
         <div className="text-sm text-muted">{children}</div>
         <div className="flex justify-end gap-2">
           <Button ref={cancelRef} variant="secondary" onClick={onCancel} disabled={loading}>{cancelLabel}</Button>
-          <Button variant={tone} onClick={onConfirm} loading={loading}>{confirmLabel}</Button>
+          <Button variant={tone} onClick={onConfirm} loading={loading} disabled={confirmDisabled}>{confirmLabel}</Button>
         </div>
       </div>
     </div>

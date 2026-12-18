@@ -10,7 +10,6 @@ import { findAuthUserById } from '../users/users.service.js';
 import { USER_STATUS } from '../users/user.constants.js';
 import { getBookSnapshot, getTicker } from '../market-data/marketData.service.js';
 import { registerBroadcasts } from './websocket.broadcast.js';
-import { marketRoom, userRoom } from './rooms.js';
 import { marketRoom, userRoom, AUCTIONS_ROOM } from './rooms.js';
 export const MAX_MARKETS_PER_SOCKET = 10;
 const EVENT_LIMIT = 30; // client events allowed ...

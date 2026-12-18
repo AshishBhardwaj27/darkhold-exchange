@@ -18,6 +18,7 @@ order book**.
 |---|---|
 | <img src="docs/screenshots/order-confirmation.png" alt="Order form with confirmation dialog"> | <img src="docs/screenshots/marketplace.png" alt="Marketplace"> |
 | <img src="docs/screenshots/wallet.png" alt="Wallet"> | <img src="docs/screenshots/admin-pricing.png" alt="Admin: price collars"> |
+| <img src="docs/screenshots/auctions.png" alt="Dutch auctions"> | |
 
 ## What it does
 
@@ -25,6 +26,8 @@ order book**.
   served), partial fills, cancellation, and self-trade prevention.
 - **Fair resale prices.** Every item has a maximum resale price: face value × a multiplier, set per category or per item by
   an admin and enforced by the server on every order. Rejected attempts are recorded for analytics.
+- **Dutch auctions.** A seller starts a falling-price auction. The first buyer to accept pays the price at that moment. Exactly one
+  buyer can win (a per-auction queue plus an atomic claim), money moves through the same ledger, and everything updates live.
 - **Money you can audit.** Integer paise (no floating point), a double-entry ledger where debits always equal credits,
   atomic settlement with MongoDB transactions, idempotency keys, and audit logs.
 - **Live market.** Socket.IO rooms per market with order-book updates, executed trades, ticker and personal order
@@ -190,7 +193,7 @@ darkhold-exchange/
 
 ## Roadmap
 
-Not implemented yet (planned as Phase 2): **Dutch auctions**, **Redis Streams** for order events, partitioning markets
+Not implemented yet (planned as Phase 2): **Redis Streams** for order events, partitioning markets
 across processes, and before-and-after performance optimisations. Dutch auction design: [docs/auctions.md](docs/auctions.md). Performance follow-ups: [docs/performance-backlog.md](docs/performance-backlog.md). Smaller ideas: price-history charts, a notification
 inbox, refresh-token sessions, end-to-end browser tests.
 
