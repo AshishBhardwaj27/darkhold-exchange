@@ -1,7 +1,7 @@
 # Dutch auctions
 
-> **Status:** Milestone 13a is built: creating, accepting, cancelling and expiring auctions, and the public and personal
-> lists. Real-time events, admin cancel, extra invariants and Postman arrive in 13b, and the page in 13c.
+> **Status:** built through Milestone 13b: creating, accepting, cancelling (seller or admin) and expiring auctions, the public
+> and personal lists, real-time events and notifications, and the invariant checks. The React page arrives in 13c.
 
 ## What it is
 

@@ -52,3 +52,25 @@ A snapshot is `{ epoch, seq, bids, asks, ... }`. Updates carry the same `epoch` 
 ## Client quote synchronization
 
 `ticker:update` is emitted (throttled) when trades execute, not on resting-order placements or cancellations that do not match. To prevent stale quotes, the frontend derives `bestBidPaise`, `bestAskPaise`, and `spreadPaise` directly from the synchronized book ladder on initial/reconnect snapshots, every `book:update`, and incoming `ticker:update` events (using `null` for a missing bid or ask, and `null` for the spread when either side is empty), while preserving all server-computed trade statistics (`lastPricePaise`, 24h high/low/volume/change).
+
+
+## Auctions
+
+Join the shared room, **then** fetch `GET /auctions?status=ACTIVE`. Events are state changes, applied by auction id, so
+anything that happens between the join and the fetch is not lost.
+
+| Client sends | Reply |
+|---|---|
+| `auctions:join` (no payload) | `{ ok: true, serverTime }`. Joining twice is harmless |
+| `auctions:leave` | `{ ok: true }` |
+
+| Server event | Room | Payload |
+|---|---|---|
+| `auction:created` | `auctions` | `{ auction }` (the public auction, with `instrument`) |
+| `auction:closed` | `auctions` | `{ auction }` with `status` SOLD, EXPIRED or CANCELLED |
+| `notification` | `user:<id>` | Private. Types: `AUCTION_SOLD` and `AUCTION_PURCHASED` (a sale), `AUCTION_EXPIRED` (seller), `AUCTION_CANCELLED` (seller, only when an admin cancelled) |
+
+The current price is **not** pushed. Compute it from `startPricePaise`, `decrementPaise`, `intervalSeconds` and the auction's
+`startsAt`, using the server clock: take `serverTime` from any REST response, remember `serverTime - Date.now()`, and
+apply that offset. Events are published only after the database commit, and never when a request is an idempotent replay.
+Public auction events never contain user ids.

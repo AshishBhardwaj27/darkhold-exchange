@@ -151,6 +151,8 @@ New error codes: `AUCTION_NOT_FOUND` (404), `AUCTION_ALREADY_SOLD`, `AUCTION_CAN
 | GET | `/admin/rejected-orders` | `reasonCode, instrumentId, limit, cursor` |
 | GET | `/analytics/rejections` | `from, to` (ISO dates): counts by reason, market and day |
 | GET | `/analytics/volume` | `from, to`: totals, by day, by market (REAL trades only) |
+| POST | `/admin/auctions/:id/cancel` | Cancels any active auction and returns its tickets. The seller is notified |
+| GET | `/admin/auctions/invariants` | `{ ok, problems, stats }`: tickets, locks and ledger entries of every auction |
 
 ## System (not under /api/v1)
 
