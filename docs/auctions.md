@@ -1,7 +1,7 @@
 # Dutch auctions
 
-> **Status:** built through Milestone 13b: creating, accepting, cancelling (seller or admin) and expiring auctions, the public
-> and personal lists, real-time events and notifications, and the invariant checks. The React page arrives in 13c.
+> **Status:** complete. Backend (13a, 13b) and the React page (13c): live auctions with a falling price, buy and cancel with
+> confirmation, a start-an-auction form with a schedule preview, and "my auctions". Seed data does not include demo auctions yet.
 
 ## What it is
 
@@ -75,3 +75,14 @@ The current price is not pushed. Clients compute it from the terms and the serve
 ## Not in v1
 
 Scheduled starts, partial lots, hidden reserve prices, auction fees, and feeding auction sales into the market ticker.
+
+## The page (`/auctions`)
+
+- **Live auctions:** the list is loaded over REST after joining the `auctions` room, then kept current by `auction:created` and
+  `auction:closed`. A closed auction stays on screen for a few seconds so you can see it was sold.
+- **The price:** computed in the browser from the terms and the server's clock (`serverTime` from each response), using the same
+  maths as the server. The server charges the price at the moment it processes the purchase, which is never higher than what
+  you saw.
+- **Buying:** a review dialog shows the total and your balance. The request carries an idempotency key, and a network retry reuses it.
+- **Starting an auction:** the form checks the market's rules as you type (price step, cap, minimum, ticket count) and previews the
+  schedule. The server re-checks everything.
