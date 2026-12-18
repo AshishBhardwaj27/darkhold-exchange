@@ -331,6 +331,27 @@ The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** o
 
 **Production decision:** No production code optimizations were implemented in Milestone 11; the existing sorted-array `BookSide` remains the production price index. `BookSideHeap` (`backend/benchmarks/lib/BookSideHeap.js`) was built and benchmarked strictly as an alternative candidate.
 
+### Plain indexes for the "tickets held by this order / auction" lookups
+
+**How it was found:** a traced auction run showed `find asset_units` averaging 43.9 ms against about 2 ms for every other
+command (50.5% of database time). `explain` showed a full scan of 80,000 tickets: MongoDB could not use the partial indexes for
+equality lookups by id.
+
+**Change:** two ordinary indexes (`{ lockedByOrderId, status }` and `{ lockedByAuctionId, status }`) replaced the partial ones.
+
+| Measure (Apple M1, median of 3 runs unless noted) | Before | After |
+|---|---|---|
+| Sequential sales per second | 10.7 | 24.9 |
+| Buy p50, sequential | 78.9 ms | 20.0 ms |
+| Sales per second, 10 and 40 at once | 52.2 and 43.3 | 131.8 and 107 |
+| MongoDB time per sale (one traced run) | 174.1 ms | 65.9 ms |
+| Aborted transactions per sale (one traced run) | 0.70 | 0.15 |
+| Auction expiry delay p95 (300 ending at once) | 10.2 s | 2.3 s |
+| Orders per second, 20 at once (one traced run each) | (from the corrected orders table) | 156.6 |
+
+**Not claimed:** one machine, load generator sharing the CPU, three runs per scenario. The Windows results predate the fix and are
+labelled as such.
+
 ### Sorted array vs. heap price-index comparison (measured)
 - Across the 8 `(size, priceLevels)` configurations (7 measured runs after 3 warm-ups each), the **sorted array won 5 of 8 configurations** (`1,000`, `10,000`, `100,000` ops at `50` levels/side: **1.37×**, **1.34×**, **1.13×**; `100` and `10,000` ops at `5,000` levels/side: **1.08×**, **1.26×**).
 - On the largest **100,000-operation** workloads:
@@ -340,6 +361,38 @@ The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** o
 
 ### Candidate Phase 2 optimizations (not yet implemented)
 See [docs/performance-backlog.md](docs/performance-backlog.md).
+
+
+## Dutch auctions
+
+<!-- BENCH:AUCTIONS:START -->
+End to end through HTTP, authentication, MongoDB transactions and the ledger. Each scenario ran on a fresh database and a fresh API process; values are medians over the runs shown. The load generator, the API and MongoDB shared one machine.
+
+**Race: many buyers, one auction.** Every buyer sends their purchase at the same moment.
+
+| Scenario | Machine | Buyers per round | Runs | Rounds with exactly one winner | Unexpected responses | Round time p50 / p95 (ms) | Losing buyer p50 / p95 (ms) | Exchange invariants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a1-race-10-buyers | Apple M1, darwin | 10 | 3 | 90 of 90 | 0 | 59.5 / 74.5 | 42 / 64.4 | healthy |
+| a2-race-50-buyers | Apple M1, darwin | 50 | 3 | 90 of 90 | 0 | 215.1 / 378 | 132.8 / 304.6 | healthy |
+
+**Sales: start an auction, then a different trader buys it.** A "sale" is both requests.
+
+| Scenario | Machine | Sales in progress at once | Runs | Sales completed | Sales/s (median) | Create p50 / p95 / p99 (ms) | Buy p50 / p95 / p99 (ms) | Failed requests | MongoDB commands per sale (traced only) | Write conflicts (traced only) | Exchange invariants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a3-sales-1-at-a-time | Apple M1, darwin | 1 | 3 | 200 | 24.9 | 11.9 / 24.3 / 32.3 | 20 / 43.6 / 62 | 0 | — | — | healthy |
+| a4-sales-10-at-a-time | Apple M1, darwin | 10 | 3 | 300 | 131.8 | 24.7 / 41 / 58.4 | 45.1 / 79.1 / 97.4 | 0 | — | — | healthy |
+| a5-sales-40-at-a-time | Apple M1, darwin | 40 | 3 | 300 | 107 | 84 / 147.8 / 176.8 | 186.9 / 603.6 / 1,066.2 | 0 | — | — | healthy |
+| a7-sales-10-at-a-time-traced | Apple M1, darwin | 10 | 1 | 300 | 133.3 | 25 / 33.6 / 39.3 | 44.4 / 76 / 96.8 | 0 | 32.1 | 45 | healthy |
+
+**Expiry: many auctions end at about the same moment.** The API server's own sweeper (it runs every second and closes up to 100 per sweep) does the closing.
+
+| Scenario | Machine | Auctions | Runs | Closed by the server | Spread of end times (s) | First end until last closed (s) | Closing delay p50 / p95 / max (s) | Exchange invariants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a6-expiry-300 | Apple M1, darwin | 300 | 3 | 900 of 900 | 0.9 | 3.4 | 1.32 / 2.28 / 2.53 | healthy |
+
+_Rounds with exactly one winner is the correctness result: every other number is performance. Failed requests are anything other than a success or the expected "already sold" answer. "Traced" runs record MongoDB command counts and add a little overhead, so use them for proportions, not speed._
+<!-- BENCH:AUCTIONS:END -->
+
 
 ## Known limitations
 

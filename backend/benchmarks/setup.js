@@ -60,6 +60,7 @@ try {
 
   console.log(`Preparing "${mongoose.connection.name}" (wiping it first)...`);
   for (const collection of await mongoose.connection.db.collections()) await collection.deleteMany({});
+  for (const name of mongoose.modelNames()) await mongoose.model(name).syncIndexes(); // exactly the indexes the models define
 
   const category = await Category.create({ slug: 'bench', name: 'Benchmark', maxResaleBps: 12_000 });
   const instruments = [];

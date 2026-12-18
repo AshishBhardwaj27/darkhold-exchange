@@ -1,0 +1,883 @@
+{
+  "kind": "monitor",
+  "label": "a3-sales-1-at-a-time-r3",
+  "environment": {
+    "capturedAt": "2026-12-18T12:08:36.784Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "a0bf2de",
+      "uncommittedChanges": true
+    }
+  },
+  "server": {
+    "nodeVersion": "v22.20.0",
+    "platform": "darwin",
+    "mongoVersion": "7.0.50",
+    "config": {
+      "nodeEnv": "production",
+      "logLevel": "error",
+      "orderQueueMaxDepth": 5000,
+      "rateLimitMax": 100000000
+    }
+  },
+  "summary": {
+    "samples": 91,
+    "cpuPercent": {
+      "mean": 27.3,
+      "p95": 40.51,
+      "max": 59.07
+    },
+    "eventLoopUtilization": {
+      "mean": 22.73,
+      "p95": 29.18,
+      "max": 32.57
+    },
+    "eventLoopDelayP99Ms": {
+      "mean": 12.19,
+      "p95": 12.72,
+      "max": 38.24
+    },
+    "rssMB": {
+      "mean": 116.49,
+      "p95": 126.5,
+      "max": 127.5
+    },
+    "heapUsedMB": {
+      "mean": 44.18,
+      "p95": 50.9,
+      "max": 52
+    }
+  },
+  "samples": [
+    {
+      "t": 1797595694377,
+      "cpuPercent": 1.131924882629108,
+      "eventLoopUtilization": 1.2699671891220625,
+      "eventLoopDelayP99Ms": 11.051007,
+      "eventLoopDelayMaxMs": 11.051007,
+      "rssMB": 95.9,
+      "heapUsedMB": 34.8
+    },
+    {
+      "t": 1797595694627,
+      "cpuPercent": 2.5364,
+      "eventLoopUtilization": 2.555185092266544,
+      "eventLoopDelayP99Ms": 11.935743,
+      "eventLoopDelayMaxMs": 11.935743,
+      "rssMB": 96.3,
+      "heapUsedMB": 35
+    },
+    {
+      "t": 1797595694878,
+      "cpuPercent": 0.6812749003984064,
+      "eventLoopUtilization": 0.7151232471789946,
+      "eventLoopDelayP99Ms": 11.091967,
+      "eventLoopDelayMaxMs": 11.091967,
+      "rssMB": 96.3,
+      "heapUsedMB": 35.1
+    },
+    {
+      "t": 1797595695129,
+      "cpuPercent": 9.40199203187251,
+      "eventLoopUtilization": 10.277746950737845,
+      "eventLoopDelayP99Ms": 15.507455,
+      "eventLoopDelayMaxMs": 15.507455,
+      "rssMB": 100.3,
+      "heapUsedMB": 37.6
+    },
+    {
+      "t": 1797595695379,
+      "cpuPercent": 27.0756,
+      "eventLoopUtilization": 28.80149402689229,
+      "eventLoopDelayP99Ms": 38.240255,
+      "eventLoopDelayMaxMs": 38.240255,
+      "rssMB": 111.3,
+      "heapUsedMB": 42.3
+    },
+    {
+      "t": 1797595695629,
+      "cpuPercent": 22.6392,
+      "eventLoopUtilization": 19.286589001485083,
+      "eventLoopDelayP99Ms": 11.075583,
+      "eventLoopDelayMaxMs": 11.075583,
+      "rssMB": 118.2,
+      "heapUsedMB": 40.3
+    },
+    {
+      "t": 1797595695879,
+      "cpuPercent": 33.1532,
+      "eventLoopUtilization": 22.908081743833677,
+      "eventLoopDelayP99Ms": 12.926975,
+      "eventLoopDelayMaxMs": 12.926975,
+      "rssMB": 118.5,
+      "heapUsedMB": 46.6
+    },
+    {
+      "t": 1797595696129,
+      "cpuPercent": 35.87200000000001,
+      "eventLoopUtilization": 32.57371962138401,
+      "eventLoopDelayP99Ms": 11.878399,
+      "eventLoopDelayMaxMs": 11.878399,
+      "rssMB": 120.9,
+      "heapUsedMB": 42.2
+    },
+    {
+      "t": 1797595696381,
+      "cpuPercent": 26.20793650793651,
+      "eventLoopUtilization": 23.22734311017359,
+      "eventLoopDelayP99Ms": 11.493375,
+      "eventLoopDelayMaxMs": 11.493375,
+      "rssMB": 121.8,
+      "heapUsedMB": 47.7
+    },
+    {
+      "t": 1797595696631,
+      "cpuPercent": 40.9976,
+      "eventLoopUtilization": 25.26745998381536,
+      "eventLoopDelayP99Ms": 12.525567,
+      "eventLoopDelayMaxMs": 12.525567,
+      "rssMB": 119.2,
+      "heapUsedMB": 42.8
+    },
+    {
+      "t": 1797595696880,
+      "cpuPercent": 40.208835341365464,
+      "eventLoopUtilization": 29.101707821840815,
+      "eventLoopDelayP99Ms": 11.083775,
+      "eventLoopDelayMaxMs": 11.083775,
+      "rssMB": 120.1,
+      "heapUsedMB": 37.7
+    },
+    {
+      "t": 1797595697133,
+      "cpuPercent": 28.66086956521739,
+      "eventLoopUtilization": 23.87482062844903,
+      "eventLoopDelayP99Ms": 11.403263,
+      "eventLoopDelayMaxMs": 11.403263,
+      "rssMB": 120.6,
+      "heapUsedMB": 42.9
+    },
+    {
+      "t": 1797595697382,
+      "cpuPercent": 32.03132530120482,
+      "eventLoopUtilization": 29.550022243753553,
+      "eventLoopDelayP99Ms": 11.329535,
+      "eventLoopDelayMaxMs": 11.329535,
+      "rssMB": 120.9,
+      "heapUsedMB": 49.6
+    },
+    {
+      "t": 1797595697632,
+      "cpuPercent": 39.762,
+      "eventLoopUtilization": 25.444276135128803,
+      "eventLoopDelayP99Ms": 11.665407,
+      "eventLoopDelayMaxMs": 11.665407,
+      "rssMB": 121.6,
+      "heapUsedMB": 44.6
+    },
+    {
+      "t": 1797595697883,
+      "cpuPercent": 32.46573705179283,
+      "eventLoopUtilization": 26.849081224349202,
+      "eventLoopDelayP99Ms": 11.296767,
+      "eventLoopDelayMaxMs": 11.296767,
+      "rssMB": 121.8,
+      "heapUsedMB": 50
+    },
+    {
+      "t": 1797595698134,
+      "cpuPercent": 30.096414342629487,
+      "eventLoopUtilization": 25.023379693265156,
+      "eventLoopDelayP99Ms": 11.862015,
+      "eventLoopDelayMaxMs": 11.862015,
+      "rssMB": 122.4,
+      "heapUsedMB": 44.2
+    },
+    {
+      "t": 1797595698383,
+      "cpuPercent": 29.212851405622487,
+      "eventLoopUtilization": 31.1338215273146,
+      "eventLoopDelayP99Ms": 12.296191,
+      "eventLoopDelayMaxMs": 12.296191,
+      "rssMB": 122.5,
+      "heapUsedMB": 51.2
+    },
+    {
+      "t": 1797595698634,
+      "cpuPercent": 31.78964143426295,
+      "eventLoopUtilization": 19.929586955535232,
+      "eventLoopDelayP99Ms": 12.156927,
+      "eventLoopDelayMaxMs": 12.156927,
+      "rssMB": 121.3,
+      "heapUsedMB": 45.9
+    },
+    {
+      "t": 1797595698885,
+      "cpuPercent": 20.686852589641433,
+      "eventLoopUtilization": 21.771676439701157,
+      "eventLoopDelayP99Ms": 12.296191,
+      "eventLoopDelayMaxMs": 12.296191,
+      "rssMB": 109.8,
+      "heapUsedMB": 50.8
+    },
+    {
+      "t": 1797595699133,
+      "cpuPercent": 50.843951612903226,
+      "eventLoopUtilization": 27.431062351231816,
+      "eventLoopDelayP99Ms": 11.878399,
+      "eventLoopDelayMaxMs": 11.878399,
+      "rssMB": 121.6,
+      "heapUsedMB": 35.5
+    },
+    {
+      "t": 1797595699384,
+      "cpuPercent": 27.848605577689245,
+      "eventLoopUtilization": 19.50949436822672,
+      "eventLoopDelayP99Ms": 11.730943,
+      "eventLoopDelayMaxMs": 11.730943,
+      "rssMB": 121.6,
+      "heapUsedMB": 42.5
+    },
+    {
+      "t": 1797595699637,
+      "cpuPercent": 29.566798418972333,
+      "eventLoopUtilization": 22.883744744086407,
+      "eventLoopDelayP99Ms": 12.328959,
+      "eventLoopDelayMaxMs": 12.328959,
+      "rssMB": 121.7,
+      "heapUsedMB": 35.9
+    },
+    {
+      "t": 1797595699887,
+      "cpuPercent": 32.8692,
+      "eventLoopUtilization": 25.305219970402543,
+      "eventLoopDelayP99Ms": 11.427839,
+      "eventLoopDelayMaxMs": 11.427839,
+      "rssMB": 123.7,
+      "heapUsedMB": 42.6
+    },
+    {
+      "t": 1797595700137,
+      "cpuPercent": 40.0476,
+      "eventLoopUtilization": 27.974907706735735,
+      "eventLoopDelayP99Ms": 11.272191,
+      "eventLoopDelayMaxMs": 11.272191,
+      "rssMB": 123.8,
+      "heapUsedMB": 37.3
+    },
+    {
+      "t": 1797595700387,
+      "cpuPercent": 29.6436,
+      "eventLoopUtilization": 25.3016365589877,
+      "eventLoopDelayP99Ms": 12.263423,
+      "eventLoopDelayMaxMs": 12.263423,
+      "rssMB": 123.8,
+      "heapUsedMB": 43.5
+    },
+    {
+      "t": 1797595700639,
+      "cpuPercent": 26.930952380952384,
+      "eventLoopUtilization": 17.951419526587653,
+      "eventLoopDelayP99Ms": 11.657215,
+      "eventLoopDelayMaxMs": 11.657215,
+      "rssMB": 115.4,
+      "heapUsedMB": 36.9
+    },
+    {
+      "t": 1797595700889,
+      "cpuPercent": 25.4888,
+      "eventLoopUtilization": 23.733818512112446,
+      "eventLoopDelayP99Ms": 11.796479,
+      "eventLoopDelayMaxMs": 11.796479,
+      "rssMB": 113.4,
+      "heapUsedMB": 43.5
+    },
+    {
+      "t": 1797595701139,
+      "cpuPercent": 33.288799999999995,
+      "eventLoopUtilization": 29.183262308413948,
+      "eventLoopDelayP99Ms": 12.722175,
+      "eventLoopDelayMaxMs": 12.722175,
+      "rssMB": 112.7,
+      "heapUsedMB": 38.1
+    },
+    {
+      "t": 1797595701390,
+      "cpuPercent": 22.986852589641433,
+      "eventLoopUtilization": 22.554576658082155,
+      "eventLoopDelayP99Ms": 11.108351,
+      "eventLoopDelayMaxMs": 11.108351,
+      "rssMB": 112.8,
+      "heapUsedMB": 43.3
+    },
+    {
+      "t": 1797595701641,
+      "cpuPercent": 24.038645418326695,
+      "eventLoopUtilization": 20.11153089992223,
+      "eventLoopDelayP99Ms": 11.771903,
+      "eventLoopDelayMaxMs": 11.771903,
+      "rssMB": 112.7,
+      "heapUsedMB": 49.5
+    },
+    {
+      "t": 1797595701891,
+      "cpuPercent": 31.395200000000003,
+      "eventLoopUtilization": 29.757693314429467,
+      "eventLoopDelayP99Ms": 11.829247,
+      "eventLoopDelayMaxMs": 11.829247,
+      "rssMB": 112.8,
+      "heapUsedMB": 44.1
+    },
+    {
+      "t": 1797595702142,
+      "cpuPercent": 26.107569721115535,
+      "eventLoopUtilization": 26.285356278510953,
+      "eventLoopDelayP99Ms": 11.493375,
+      "eventLoopDelayMaxMs": 11.493375,
+      "rssMB": 112.9,
+      "heapUsedMB": 50.9
+    },
+    {
+      "t": 1797595702392,
+      "cpuPercent": 25.9912,
+      "eventLoopUtilization": 22.929350559008427,
+      "eventLoopDelayP99Ms": 12.017663,
+      "eventLoopDelayMaxMs": 12.017663,
+      "rssMB": 113.2,
+      "heapUsedMB": 45.4
+    },
+    {
+      "t": 1797595702642,
+      "cpuPercent": 23.389599999999998,
+      "eventLoopUtilization": 22.139553894255027,
+      "eventLoopDelayP99Ms": 11.821055,
+      "eventLoopDelayMaxMs": 11.821055,
+      "rssMB": 113.5,
+      "heapUsedMB": 50.9
+    },
+    {
+      "t": 1797595702892,
+      "cpuPercent": 29.115600000000004,
+      "eventLoopUtilization": 23.30405017617827,
+      "eventLoopDelayP99Ms": 11.337727,
+      "eventLoopDelayMaxMs": 11.337727,
+      "rssMB": 114.8,
+      "heapUsedMB": 44.7
+    },
+    {
+      "t": 1797595703142,
+      "cpuPercent": 35.36240000000001,
+      "eventLoopUtilization": 27.22010247672859,
+      "eventLoopDelayP99Ms": 11.075583,
+      "eventLoopDelayMaxMs": 11.075583,
+      "rssMB": 115.3,
+      "heapUsedMB": 51.5
+    },
+    {
+      "t": 1797595703392,
+      "cpuPercent": 40.5072,
+      "eventLoopUtilization": 27.152631971321302,
+      "eventLoopDelayP99Ms": 11.108351,
+      "eventLoopDelayMaxMs": 11.108351,
+      "rssMB": 116.2,
+      "heapUsedMB": 46.1
+    },
+    {
+      "t": 1797595703642,
+      "cpuPercent": 28.277199999999997,
+      "eventLoopUtilization": 24.882465460307017,
+      "eventLoopDelayP99Ms": 11.411455,
+      "eventLoopDelayMaxMs": 11.411455,
+      "rssMB": 116.4,
+      "heapUsedMB": 52
+    },
+    {
+      "t": 1797595703894,
+      "cpuPercent": 27.836904761904762,
+      "eventLoopUtilization": 21.978751565375962,
+      "eventLoopDelayP99Ms": 11.919359,
+      "eventLoopDelayMaxMs": 11.919359,
+      "rssMB": 117.8,
+      "heapUsedMB": 45.6
+    },
+    {
+      "t": 1797595704143,
+      "cpuPercent": 59.071887550200806,
+      "eventLoopUtilization": 24.808147815695385,
+      "eventLoopDelayP99Ms": 12.132351,
+      "eventLoopDelayMaxMs": 12.132351,
+      "rssMB": 126.5,
+      "heapUsedMB": 40.5
+    },
+    {
+      "t": 1797595704394,
+      "cpuPercent": 25.731872509960162,
+      "eventLoopUtilization": 21.256390104953564,
+      "eventLoopDelayP99Ms": 11.714559,
+      "eventLoopDelayMaxMs": 11.714559,
+      "rssMB": 116.5,
+      "heapUsedMB": 45.1
+    },
+    {
+      "t": 1797595704643,
+      "cpuPercent": 29.356224899598395,
+      "eventLoopUtilization": 20.24873129175709,
+      "eventLoopDelayP99Ms": 11.132927,
+      "eventLoopDelayMaxMs": 11.132927,
+      "rssMB": 116.8,
+      "heapUsedMB": 37.3
+    },
+    {
+      "t": 1797595704895,
+      "cpuPercent": 28.87420634920635,
+      "eventLoopUtilization": 27.92099804301519,
+      "eventLoopDelayP99Ms": 12.255231,
+      "eventLoopDelayMaxMs": 12.255231,
+      "rssMB": 115.3,
+      "heapUsedMB": 41.9
+    },
+    {
+      "t": 1797595705146,
+      "cpuPercent": 33.430677290836655,
+      "eventLoopUtilization": 28.984093462538098,
+      "eventLoopDelayP99Ms": 11.567103,
+      "eventLoopDelayMaxMs": 11.567103,
+      "rssMB": 115.3,
+      "heapUsedMB": 36.4
+    },
+    {
+      "t": 1797595705396,
+      "cpuPercent": 23.5904,
+      "eventLoopUtilization": 20.778754273323425,
+      "eventLoopDelayP99Ms": 11.132927,
+      "eventLoopDelayMaxMs": 11.132927,
+      "rssMB": 114.8,
+      "heapUsedMB": 41.5
+    },
+    {
+      "t": 1797595705647,
+      "cpuPercent": 33.01354581673307,
+      "eventLoopUtilization": 19.45707220615287,
+      "eventLoopDelayP99Ms": 11.771903,
+      "eventLoopDelayMaxMs": 11.771903,
+      "rssMB": 116.7,
+      "heapUsedMB": 48.1
+    },
+    {
+      "t": 1797595705896,
+      "cpuPercent": 26.276305220883533,
+      "eventLoopUtilization": 22.60829306078555,
+      "eventLoopDelayP99Ms": 11.362303,
+      "eventLoopDelayMaxMs": 11.362303,
+      "rssMB": 113.9,
+      "heapUsedMB": 42.5
+    },
+    {
+      "t": 1797595706148,
+      "cpuPercent": 26.598412698412698,
+      "eventLoopUtilization": 22.473973768812368,
+      "eventLoopDelayP99Ms": 11.059199,
+      "eventLoopDelayMaxMs": 11.059199,
+      "rssMB": 115.5,
+      "heapUsedMB": 49.2
+    },
+    {
+      "t": 1797595706398,
+      "cpuPercent": 29.172000000000004,
+      "eventLoopUtilization": 23.97553274437287,
+      "eventLoopDelayP99Ms": 11.190271,
+      "eventLoopDelayMaxMs": 11.190271,
+      "rssMB": 116,
+      "heapUsedMB": 43.7
+    },
+    {
+      "t": 1797595706648,
+      "cpuPercent": 27.3536,
+      "eventLoopUtilization": 23.125291789848472,
+      "eventLoopDelayP99Ms": 11.730943,
+      "eventLoopDelayMaxMs": 11.730943,
+      "rssMB": 116.1,
+      "heapUsedMB": 49.7
+    },
+    {
+      "t": 1797595706901,
+      "cpuPercent": 24.211462450592887,
+      "eventLoopUtilization": 21.75745282427505,
+      "eventLoopDelayP99Ms": 11.288575,
+      "eventLoopDelayMaxMs": 11.288575,
+      "rssMB": 115.2,
+      "heapUsedMB": 42.8
+    },
+    {
+      "t": 1797595707151,
+      "cpuPercent": 26.2884,
+      "eventLoopUtilization": 20.591269311019918,
+      "eventLoopDelayP99Ms": 11.771903,
+      "eventLoopDelayMaxMs": 11.771903,
+      "rssMB": 115.4,
+      "heapUsedMB": 49.3
+    },
+    {
+      "t": 1797595707402,
+      "cpuPercent": 27.406772908366534,
+      "eventLoopUtilization": 27.76010855011458,
+      "eventLoopDelayP99Ms": 11.460607,
+      "eventLoopDelayMaxMs": 11.460607,
+      "rssMB": 115.5,
+      "heapUsedMB": 43.7
+    },
+    {
+      "t": 1797595707652,
+      "cpuPercent": 31.313200000000002,
+      "eventLoopUtilization": 26.520028346897988,
+      "eventLoopDelayP99Ms": 11.198463,
+      "eventLoopDelayMaxMs": 11.198463,
+      "rssMB": 115.4,
+      "heapUsedMB": 50.4
+    },
+    {
+      "t": 1797595707902,
+      "cpuPercent": 23.79,
+      "eventLoopUtilization": 24.220180573251014,
+      "eventLoopDelayP99Ms": 11.321343,
+      "eventLoopDelayMaxMs": 11.321343,
+      "rssMB": 115.5,
+      "heapUsedMB": 43.1
+    },
+    {
+      "t": 1797595708153,
+      "cpuPercent": 26.448605577689243,
+      "eventLoopUtilization": 22.977509772401163,
+      "eventLoopDelayP99Ms": 11.567103,
+      "eventLoopDelayMaxMs": 11.567103,
+      "rssMB": 115.8,
+      "heapUsedMB": 49.3
+    },
+    {
+      "t": 1797595708403,
+      "cpuPercent": 29.871199999999998,
+      "eventLoopUtilization": 23.302899730909413,
+      "eventLoopDelayP99Ms": 12.083199,
+      "eventLoopDelayMaxMs": 12.083199,
+      "rssMB": 116.3,
+      "heapUsedMB": 43.7
+    },
+    {
+      "t": 1797595708653,
+      "cpuPercent": 35.168400000000005,
+      "eventLoopUtilization": 26.678531543151866,
+      "eventLoopDelayP99Ms": 11.411455,
+      "eventLoopDelayMaxMs": 11.411455,
+      "rssMB": 117.2,
+      "heapUsedMB": 50.5
+    },
+    {
+      "t": 1797595708903,
+      "cpuPercent": 41.8168,
+      "eventLoopUtilization": 26.16577366808756,
+      "eventLoopDelayP99Ms": 11.780095,
+      "eventLoopDelayMaxMs": 11.780095,
+      "rssMB": 127.2,
+      "heapUsedMB": 35.2
+    },
+    {
+      "t": 1797595709155,
+      "cpuPercent": 26.807539682539684,
+      "eventLoopUtilization": 21.53149731505176,
+      "eventLoopDelayP99Ms": 11.501567,
+      "eventLoopDelayMaxMs": 11.501567,
+      "rssMB": 127.3,
+      "heapUsedMB": 40.8
+    },
+    {
+      "t": 1797595709407,
+      "cpuPercent": 23.209126984126986,
+      "eventLoopUtilization": 17.907253002017416,
+      "eventLoopDelayP99Ms": 11.362303,
+      "eventLoopDelayMaxMs": 11.362303,
+      "rssMB": 127.5,
+      "heapUsedMB": 44.9
+    },
+    {
+      "t": 1797595709656,
+      "cpuPercent": 29.77871485943775,
+      "eventLoopUtilization": 25.72850410275956,
+      "eventLoopDelayP99Ms": 11.788287,
+      "eventLoopDelayMaxMs": 11.788287,
+      "rssMB": 127.4,
+      "heapUsedMB": 39.1
+    },
+    {
+      "t": 1797595709907,
+      "cpuPercent": 22.866533864541832,
+      "eventLoopUtilization": 24.592964629785442,
+      "eventLoopDelayP99Ms": 11.223039,
+      "eventLoopDelayMaxMs": 11.223039,
+      "rssMB": 118,
+      "heapUsedMB": 44.6
+    },
+    {
+      "t": 1797595710158,
+      "cpuPercent": 24.88964143426295,
+      "eventLoopUtilization": 19.668215390982773,
+      "eventLoopDelayP99Ms": 11.534335,
+      "eventLoopDelayMaxMs": 11.534335,
+      "rssMB": 114.9,
+      "heapUsedMB": 38
+    },
+    {
+      "t": 1797595710408,
+      "cpuPercent": 26.514,
+      "eventLoopUtilization": 25.02297251917898,
+      "eventLoopDelayP99Ms": 11.714559,
+      "eventLoopDelayMaxMs": 11.714559,
+      "rssMB": 115.8,
+      "heapUsedMB": 44.4
+    },
+    {
+      "t": 1797595710658,
+      "cpuPercent": 22.03,
+      "eventLoopUtilization": 17.428352724272173,
+      "eventLoopDelayP99Ms": 11.476991,
+      "eventLoopDelayMaxMs": 11.476991,
+      "rssMB": 112.7,
+      "heapUsedMB": 49.4
+    },
+    {
+      "t": 1797595710909,
+      "cpuPercent": 25.25219123505976,
+      "eventLoopUtilization": 21.592441592634334,
+      "eventLoopDelayP99Ms": 11.280383,
+      "eventLoopDelayMaxMs": 11.280383,
+      "rssMB": 112.9,
+      "heapUsedMB": 43.4
+    },
+    {
+      "t": 1797595711159,
+      "cpuPercent": 24.622,
+      "eventLoopUtilization": 24.82830168535354,
+      "eventLoopDelayP99Ms": 11.804671,
+      "eventLoopDelayMaxMs": 11.804671,
+      "rssMB": 113,
+      "heapUsedMB": 49.9
+    },
+    {
+      "t": 1797595711409,
+      "cpuPercent": 30.718,
+      "eventLoopUtilization": 25.67381279827694,
+      "eventLoopDelayP99Ms": 11.640831,
+      "eventLoopDelayMaxMs": 11.640831,
+      "rssMB": 113.1,
+      "heapUsedMB": 44.3
+    },
+    {
+      "t": 1797595711659,
+      "cpuPercent": 26.056,
+      "eventLoopUtilization": 24.11292357477047,
+      "eventLoopDelayP99Ms": 11.386879,
+      "eventLoopDelayMaxMs": 11.386879,
+      "rssMB": 113.2,
+      "heapUsedMB": 50.2
+    },
+    {
+      "t": 1797595711910,
+      "cpuPercent": 22.150996015936254,
+      "eventLoopUtilization": 21.405432323852338,
+      "eventLoopDelayP99Ms": 12.075007,
+      "eventLoopDelayMaxMs": 12.075007,
+      "rssMB": 113.4,
+      "heapUsedMB": 43.6
+    },
+    {
+      "t": 1797595712162,
+      "cpuPercent": 24.785714285714285,
+      "eventLoopUtilization": 21.844792976748312,
+      "eventLoopDelayP99Ms": 11.411455,
+      "eventLoopDelayMaxMs": 11.411455,
+      "rssMB": 113.5,
+      "heapUsedMB": 49.7
+    },
+    {
+      "t": 1797595712411,
+      "cpuPercent": 27.283132530120486,
+      "eventLoopUtilization": 26.11046682600231,
+      "eventLoopDelayP99Ms": 11.280383,
+      "eventLoopDelayMaxMs": 11.280383,
+      "rssMB": 113.9,
+      "heapUsedMB": 44
+    },
+    {
+      "t": 1797595712662,
+      "cpuPercent": 26.514741035856577,
+      "eventLoopUtilization": 25.874830675218263,
+      "eventLoopDelayP99Ms": 11.902975,
+      "eventLoopDelayMaxMs": 11.902975,
+      "rssMB": 114,
+      "heapUsedMB": 50.6
+    },
+    {
+      "t": 1797595712912,
+      "cpuPercent": 27.7708,
+      "eventLoopUtilization": 26.636724519327615,
+      "eventLoopDelayP99Ms": 11.075583,
+      "eventLoopDelayMaxMs": 11.075583,
+      "rssMB": 114.3,
+      "heapUsedMB": 45
+    },
+    {
+      "t": 1797595713163,
+      "cpuPercent": 25.087250996015936,
+      "eventLoopUtilization": 22.57677583206305,
+      "eventLoopDelayP99Ms": 12.271615,
+      "eventLoopDelayMaxMs": 12.271615,
+      "rssMB": 114.5,
+      "heapUsedMB": 50.1
+    },
+    {
+      "t": 1797595713413,
+      "cpuPercent": 20.834,
+      "eventLoopUtilization": 20.273050069133003,
+      "eventLoopDelayP99Ms": 11.616255,
+      "eventLoopDelayMaxMs": 11.616255,
+      "rssMB": 114.8,
+      "heapUsedMB": 44
+    },
+    {
+      "t": 1797595713664,
+      "cpuPercent": 23.573705179282868,
+      "eventLoopUtilization": 24.839784162652784,
+      "eventLoopDelayP99Ms": 11.059199,
+      "eventLoopDelayMaxMs": 11.059199,
+      "rssMB": 114.9,
+      "heapUsedMB": 50.4
+    },
+    {
+      "t": 1797595713914,
+      "cpuPercent": 26.5044,
+      "eventLoopUtilization": 23.946638159644092,
+      "eventLoopDelayP99Ms": 11.902975,
+      "eventLoopDelayMaxMs": 11.902975,
+      "rssMB": 115.7,
+      "heapUsedMB": 44.8
+    },
+    {
+      "t": 1797595714165,
+      "cpuPercent": 23.323904382470122,
+      "eventLoopUtilization": 23.67249762488729,
+      "eventLoopDelayP99Ms": 11.624447,
+      "eventLoopDelayMaxMs": 11.624447,
+      "rssMB": 116,
+      "heapUsedMB": 51.4
+    },
+    {
+      "t": 1797595714416,
+      "cpuPercent": 34.407968127490044,
+      "eventLoopUtilization": 21.854905898273724,
+      "eventLoopDelayP99Ms": 11.468799,
+      "eventLoopDelayMaxMs": 11.468799,
+      "rssMB": 125.6,
+      "heapUsedMB": 38.7
+    },
+    {
+      "t": 1797595714665,
+      "cpuPercent": 28.08232931726907,
+      "eventLoopUtilization": 28.359073253856405,
+      "eventLoopDelayP99Ms": 11.067391,
+      "eventLoopDelayMaxMs": 11.067391,
+      "rssMB": 125.5,
+      "heapUsedMB": 45.3
+    },
+    {
+      "t": 1797595714915,
+      "cpuPercent": 23.178,
+      "eventLoopUtilization": 22.43619172068798,
+      "eventLoopDelayP99Ms": 11.075583,
+      "eventLoopDelayMaxMs": 11.075583,
+      "rssMB": 125.5,
+      "heapUsedMB": 37.9
+    },
+    {
+      "t": 1797595715167,
+      "cpuPercent": 30.578968253968252,
+      "eventLoopUtilization": 21.354918105569695,
+      "eventLoopDelayP99Ms": 12.230655,
+      "eventLoopDelayMaxMs": 12.230655,
+      "rssMB": 125.8,
+      "heapUsedMB": 43.8
+    },
+    {
+      "t": 1797595715419,
+      "cpuPercent": 24.868650793650794,
+      "eventLoopUtilization": 24.31145525148808,
+      "eventLoopDelayP99Ms": 11.173887,
+      "eventLoopDelayMaxMs": 11.173887,
+      "rssMB": 125.7,
+      "heapUsedMB": 38.3
+    },
+    {
+      "t": 1797595715667,
+      "cpuPercent": 21.830645161290324,
+      "eventLoopUtilization": 22.47290166664705,
+      "eventLoopDelayP99Ms": 11.878399,
+      "eventLoopDelayMaxMs": 11.878399,
+      "rssMB": 125.6,
+      "heapUsedMB": 44.2
+    },
+    {
+      "t": 1797595715920,
+      "cpuPercent": 18.990513833992097,
+      "eventLoopUtilization": 15.499599463690176,
+      "eventLoopDelayP99Ms": 11.108351,
+      "eventLoopDelayMaxMs": 11.108351,
+      "rssMB": 115.9,
+      "heapUsedMB": 49.2
+    },
+    {
+      "t": 1797595716170,
+      "cpuPercent": 26.851600000000005,
+      "eventLoopUtilization": 25.029621060053923,
+      "eventLoopDelayP99Ms": 11.616255,
+      "eventLoopDelayMaxMs": 11.616255,
+      "rssMB": 116,
+      "heapUsedMB": 43.6
+    },
+    {
+      "t": 1797595716420,
+      "cpuPercent": 28.2948,
+      "eventLoopUtilization": 27.938631560409455,
+      "eventLoopDelayP99Ms": 11.558911,
+      "eventLoopDelayMaxMs": 11.558911,
+      "rssMB": 115.8,
+      "heapUsedMB": 50.1
+    },
+    {
+      "t": 1797595716670,
+      "cpuPercent": 10.3248,
+      "eventLoopUtilization": 10.29152086392178,
+      "eventLoopDelayP99Ms": 33.783807,
+      "eventLoopDelayMaxMs": 33.783807,
+      "rssMB": 103.8,
+      "heapUsedMB": 40.6
+    },
+    {
+      "t": 1797595716783,
+      "cpuPercent": 1.145132743362832,
+      "eventLoopUtilization": 1.2503312899858294,
+      "eventLoopDelayP99Ms": 11.059199,
+      "eventLoopDelayMaxMs": 11.059199,
+      "rssMB": 102.2,
+      "heapUsedMB": 40.7
+    }
+  ]
+}

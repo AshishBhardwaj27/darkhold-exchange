@@ -140,3 +140,24 @@ npm run bench:report
 - Warm-up runs are discarded; every figure is a median over repeated runs, with the spread shown.
 - The two engine price indexes must produce identical trades and final books before either is timed.
 - k6 reports `dropped_iterations` when the target rate cannot be met, so an unmet target is visible, not hidden. When `k6` exits `gracefulStop` on an arrival-rate run without emitting `interrupted_iterations`, the report derives interrupted iterations as `scheduled − completed − dropped`.
+
+
+## Auction scenarios
+
+```bash
+REPEATS=1 benchmarks/run-auction-scenarios.sh   # about 10 minutes; use the default of 3 repeats for real numbers
+npm run bench:auctions-report                   # writes the "Dutch auctions" section of PERFORMANCE.md
+```
+Each scenario runs on a fresh database and API process (via `scenario.sh`) and ends with the whole-exchange invariant check.
+
+| Scenario | What it does |
+|---|---|
+| `a1`, `a2` race | One seller starts an auction, then 10 or 50 buyers accept at the same instant. Expected: exactly one 201 and everyone else `409 AUCTION_ALREADY_SOLD` |
+| `a3` to `a5` sales | Seller starts an auction and a different trader buys it, with 1, 10 or 40 sales in progress at once |
+| `a6` expiry | 300 ten-second auctions are created together. The API server's own sweeper closes them; the benchmark reads each `closedAt` from the database and reports how late it was |
+| `a7` traced sales | The same as `a4` with `BENCH_TRACE=true`: adds MongoDB commands per sale and write-conflict counts |
+
+Run one scenario by hand, for example:
+```bash
+RUNNER="node benchmarks/auctions.bench.js --mode=race --rounds=10 --buyers=10 --warmup=3" benchmarks/scenario.sh a-try-race
+```

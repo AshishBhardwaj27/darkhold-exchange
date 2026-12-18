@@ -115,7 +115,7 @@ async function closeIfOverdue(auctionId) {
     const claimed = await Auction.findOneAndUpdate(
       { _id: auctionId, status: AUCTION_STATUS.ACTIVE, endsAt: { $lte: at } },
       { $set: { status: AUCTION_STATUS.EXPIRED, closedAt: at } },
-      { session, new: true } // 13b: the updated document, for the announcement
+      { session, returnDocument: 'after' } // 13b: the updated document, for the announcement
     ).lean();
     if (!claimed) return null; // not due, or someone else closed it first
 

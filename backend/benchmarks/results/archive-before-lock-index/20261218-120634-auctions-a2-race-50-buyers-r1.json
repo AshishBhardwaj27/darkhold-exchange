@@ -1,0 +1,80 @@
+{
+  "kind": "auctions",
+  "label": "a2-race-50-buyers-r1",
+  "environment": {
+    "capturedAt": "2026-12-18T12:06:34.591Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "a0bf2de",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "mode": "race",
+    "rounds": 30,
+    "buyers": 50,
+    "auctions": 300,
+    "concurrency": 10,
+    "warmup": 3,
+    "seed": 1,
+    "traders": 100,
+    "instruments": 4
+  },
+  "results": {
+    "race": {
+      "rounds": 30,
+      "exactlyOneWinner": 30,
+      "anomalies": [],
+      "unexpected": {},
+      "roundMs": {
+        "count": 30,
+        "min": 241.53770899999972,
+        "max": 433.0059170000004,
+        "mean": 284.48138203333326,
+        "p50": 274.31229200000007,
+        "p90": 323.2601249999989,
+        "p95": 340.31612499999983,
+        "p99": 433.0059170000004,
+        "p999": 433.0059170000004
+      },
+      "winnerMs": {
+        "count": 30,
+        "min": 79.65925000000061,
+        "max": 235.6192500000002,
+        "mean": 93.75311673333334,
+        "p50": 87.60008300000027,
+        "p90": 98.08812499999999,
+        "p95": 106.10949999999866,
+        "p99": 235.6192500000002,
+        "p999": 235.6192500000002
+      },
+      "loserMs": {
+        "count": 1470,
+        "min": 84.46741699999984,
+        "max": 431.80375000000004,
+        "mean": 189.95489694557816,
+        "p50": 186.3158340000009,
+        "p90": 267.8725830000003,
+        "p95": 288.2954580000005,
+        "p99": 371.7718749999999,
+        "p999": 426.9499579999997
+      }
+    },
+    "trace": null,
+    "invariants": {
+      "ok": true,
+      "problems": []
+    }
+  }
+}

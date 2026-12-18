@@ -21,15 +21,9 @@ assetUnitSchema.index({ instrumentId: 1, status: 1 });
 assetUnitSchema.index({ ownerId: 1, _id: -1 });
 
 // Finds "the tickets held by this order" quickly (only indexes tickets that are locked).
-assetUnitSchema.index(
-  { lockedByOrderId: 1 },
-  { partialFilterExpression: { lockedByOrderId: { $type: 'objectId' } } }
-);
-
-// Finds "the tickets held by this auction" quickly (only indexes tickets that are locked by one).
-assetUnitSchema.index(
-  { lockedByAuctionId: 1 },
-  { partialFilterExpression: { lockedByAuctionId: { $type: 'objectId' } } }
-);
+// "Which tickets does this order / auction hold?" Ordinary indexes on purpose: MongoDB only uses a partial index
+// when it can prove the query matches the index's filter, and these lookups must never scan every ticket.
+assetUnitSchema.index({ lockedByOrderId: 1, status: 1 });
+assetUnitSchema.index({ lockedByAuctionId: 1, status: 1 });
 
 export const AssetUnit = mongoose.model('AssetUnit', assetUnitSchema);
