@@ -1,3 +1,4 @@
+import { logger } from '../../config/logger.js'; // 13b
 import { AppError } from '../../utils/AppError.js';
 import { mulPaise } from '../../utils/money.js';
 import { runInTransaction } from '../../utils/transaction.js';
@@ -6,6 +7,7 @@ import { INSTRUMENT_STATUS } from '../assets/assets.constants.js';
 import { getPricingContext } from '../assets/catalog.service.js';
 import { runIdempotent } from '../idempotency/idempotency.service.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { emitSafely, EVENTS } from '../websocket/eventBus.js'; // 13b
 import { settleAuctionSale } from '../wallet/wallet.service.js';
 import { Auction } from './auction.model.js';
 import { AUCTION_STATUS } from './auctions.constants.js';
@@ -28,10 +30,27 @@ function closedError(status) {
 
 const now = () => new Date();
 
+// 13b: tell the world, only AFTER the database transaction committed. Never throws, never delays the response.
+async function announceClosed({ reason, auction, buyerId = null, purchase = null, byAdmin = false }) {
+  try {
+    const instruments = await instrumentsById([auction]);
+    emitSafely(EVENTS.AUCTION_CLOSED, {
+      reason,
+      byAdmin,
+      sellerId: String(auction.sellerId), // private: the websocket module uses these for notifications only
+      buyerId: buyerId === null ? null : String(buyerId),
+      purchase,
+      auction: toPublicAuction(auction, { instrument: instruments.get(String(auction.instrumentId)) }),
+    });
+  } catch (err) {
+    logger.error({ err }, 'Could not announce a closed auction');
+  }
+}
+
 // ---------------------------------------------------------------- create
 
-export function createAuction({ userId, body, idempotency, context }) {
-  return runIdempotent({ userId, ...idempotency }, async (session) => {
+export async function createAuction({ userId, body, idempotency, context }) {
+  const outcome = await runIdempotent({ userId, ...idempotency }, async (session) => {
     const { instrument, pricing } = await getPricingContext(body.instrumentId, session);
     assertMarketOpen(instrument);
 
@@ -82,6 +101,9 @@ export function createAuction({ userId, body, idempotency, context }) {
       body: { auction: toPublicAuction(auction.toObject(), { instrument, nowMs: startsAt.getTime() }), serverTime: startsAt.toISOString() },
     };
   });
+
+  if (!outcome.replayed) emitSafely(EVENTS.AUCTION_CREATED, { auction: outcome.body.auction }); // 13b
+  return outcome;
 }
 
 // ---------------------------------------------------------------- expire (used by accept and by the sweeper)
@@ -89,23 +111,25 @@ export function createAuction({ userId, body, idempotency, context }) {
 /** Closes the auction if (and only if) it is still active and past its end. Safe to call many times, from anywhere. */
 async function closeIfOverdue(auctionId) {
   const at = now();
-  return runInTransaction(async (session) => {
+  const closed = await runInTransaction(async (session) => {
     const claimed = await Auction.findOneAndUpdate(
       { _id: auctionId, status: AUCTION_STATUS.ACTIVE, endsAt: { $lte: at } },
       { $set: { status: AUCTION_STATUS.EXPIRED, closedAt: at } },
-      { session }
-    )
-      .select('quantity')
-      .lean();
-    if (!claimed) return false; // not due, or someone else closed it first
+      { session, new: true } // 13b: the updated document, for the announcement
+    ).lean();
+    if (!claimed) return null; // not due, or someone else closed it first
 
     await releaseAuctionUnits({ auctionId, quantity: claimed.quantity }, session);
     await recordAudit(
       { actorId: null, action: 'AUCTION_EXPIRED', entityType: 'Auction', entityId: auctionId, meta: { quantity: claimed.quantity } },
       session
     );
-    return true;
+    return claimed;
   });
+
+  if (!closed) return false;
+  void announceClosed({ reason: AUCTION_STATUS.EXPIRED, auction: closed }); // 13b
+  return true;
 }
 
 /** Queued version for the sweeper. (Never call this from inside the auction's own queue: it would wait for itself.) */
@@ -120,7 +144,7 @@ export function acceptAuction({ userId, auctionId, idempotency, context }) {
     // An overdue auction that the sweeper has not reached yet is closed here, then refused.
     if (await closeIfOverdue(auctionId)) throw closedError(AUCTION_STATUS.EXPIRED);
 
-    return runIdempotent({ userId, ...idempotency }, async (session) => {
+    const outcome = await runIdempotent({ userId, ...idempotency }, async (session) => {
       const nowMs = Date.now();
       const auction = await Auction.findById(auctionId).session(session).lean();
       if (!auction) throw AppError.notFound('Auction not found', 'AUCTION_NOT_FOUND');
@@ -168,23 +192,26 @@ export function acceptAuction({ userId, auctionId, idempotency, context }) {
       );
 
       const sold = await Auction.findById(auction._id).session(session).lean();
+      const purchase = { pricePaise, quantity: auction.quantity, totalPaise };
       return {
         status: 201,
-        body: {
-          auction: toPublicAuction(sold, { instrument, nowMs }),
-          purchase: { pricePaise, quantity: auction.quantity, totalPaise },
-          serverTime: new Date(nowMs).toISOString(),
-        },
+        body: { auction: toPublicAuction(sold, { instrument, nowMs }), purchase, serverTime: new Date(nowMs).toISOString() },
+        // 13b: extra keys are not saved with the idempotency record and are never sent to the client
+        sold,
+        purchase,
       };
     });
+
+    if (!outcome.replayed) void announceClosed({ reason: AUCTION_STATUS.SOLD, auction: outcome.sold, buyerId: userId, purchase: outcome.purchase }); // 13b
+    return outcome;
   });
 }
 
 // ---------------------------------------------------------------- cancel
 
-/** The seller (or, from 13b, an admin) cancels an active auction. Cancelling twice is harmless. */
-export function cancelAuction({ userId, auctionId, isAdmin = false, context }) {
-  return auctionQueue.run(String(auctionId), () =>
+/** The seller (or an admin) cancels an active auction. Cancelling twice is harmless. */
+export async function cancelAuction({ userId, auctionId, isAdmin = false, context }) {
+  const { body, closed } = await auctionQueue.run(String(auctionId), () =>
     runInTransaction(async (session) => {
       const auction = await Auction.findById(auctionId).session(session).lean();
       // Someone else's auction looks exactly like a missing one.
@@ -192,7 +219,7 @@ export function cancelAuction({ userId, auctionId, isAdmin = false, context }) {
         throw AppError.notFound('Auction not found', 'AUCTION_NOT_FOUND');
       }
       if (auction.status === AUCTION_STATUS.CANCELLED) {
-        return { auction: toPublicAuction(auction), serverTime: now().toISOString() };
+        return { body: { auction: toPublicAuction(auction), serverTime: now().toISOString() }, closed: null };
       }
       if (auction.status !== AUCTION_STATUS.ACTIVE) {
         throw AppError.conflict(`This auction is already ${auction.status.toLowerCase()} and cannot be cancelled`, 'AUCTION_NOT_CANCELLABLE');
@@ -221,9 +248,15 @@ export function cancelAuction({ userId, auctionId, isAdmin = false, context }) {
       );
 
       const after = await Auction.findById(auction._id).session(session).lean();
-      return { auction: toPublicAuction(after, { nowMs: closedAt.getTime() }), serverTime: closedAt.toISOString() };
+      return {
+        body: { auction: toPublicAuction(after, { nowMs: closedAt.getTime() }), serverTime: closedAt.toISOString() },
+        closed: after,
+      };
     })
   );
+
+  if (closed) void announceClosed({ reason: AUCTION_STATUS.CANCELLED, auction: closed, byAdmin: isAdmin }); // 13b
+  return body;
 }
 
 // ---------------------------------------------------------------- read
