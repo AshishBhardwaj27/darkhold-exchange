@@ -19,6 +19,8 @@ import {
   listRejectedQuerySchema,
 } from './admin.validator.js';
 import * as controller from './admin.controller.js';
+import { cancelAuction, auctionInvariants } from '../auctions/auctions.admin.js';
+
 
 const router = Router();
 
@@ -61,5 +63,8 @@ router.patch(
 router.get('/audit-logs', validate({ query: listAuditQuerySchema }), controller.listAuditLogs);
 router.get('/ledger/integrity', controller.ledgerIntegrity);
 router.get('/rejected-orders', validate({ query: listRejectedQuerySchema }), controller.listRejectedOrders);
+
+router.post('/auctions/:id/cancel', validate({ params: idParamsSchema }), cancelAuction);
+router.get('/auctions/invariants', auctionInvariants);
 
 export default router;

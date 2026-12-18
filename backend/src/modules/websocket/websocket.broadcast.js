@@ -1,8 +1,10 @@
+
 import { eventBus, EVENTS } from './eventBus.js';
-import { marketRoom, userRoom } from './rooms.js';
+import { marketRoom, userRoom, AUCTIONS_ROOM } from './rooms.js';
 import { logger } from '../../config/logger.js';
 import { formatPaise } from '../../utils/money.js';
 import { getTicker } from '../market-data/marketData.service.js';
+import { auctionNotifications } from './auction.notifications.js';
 
 const TICKER_THROTTLE_MS = 250;
 
@@ -104,14 +106,30 @@ export function registerBroadcasts(io) {
     io.in(userRoom(userId)).disconnectSockets(true);
   };
 
+  const onAuctionCreated = ({ auction }) => {
+    io.to(AUCTIONS_ROOM).emit('auction:created', { auction });
+  };
+
+  const onAuctionClosed = (event) => {
+    io.to(AUCTIONS_ROOM).emit('auction:closed', { auction: event.auction });
+    // Private: only the people involved.
+    for (const { userId, notification } of auctionNotifications(event)) {
+      io.to(userRoom(userId)).emit('notification', notification);
+    }
+  };
+
   eventBus.on(EVENTS.MARKET_COMMIT, onCommit);
   eventBus.on(EVENTS.MARKET_STATUS, onStatus);
   eventBus.on(EVENTS.USER_SESSIONS_REVOKED, onSessionsRevoked);
+  eventBus.on(EVENTS.AUCTION_CREATED, onAuctionCreated);
+  eventBus.on(EVENTS.AUCTION_CLOSED, onAuctionClosed);
 
   return () => {
     eventBus.off(EVENTS.MARKET_COMMIT, onCommit);
     eventBus.off(EVENTS.MARKET_STATUS, onStatus);
     eventBus.off(EVENTS.USER_SESSIONS_REVOKED, onSessionsRevoked);
+    eventBus.off(EVENTS.AUCTION_CREATED, onAuctionCreated);
+    eventBus.off(EVENTS.AUCTION_CLOSED, onAuctionClosed);
     for (const timer of tickerTimers.values()) clearTimeout(timer);
     tickerTimers.clear();
   };

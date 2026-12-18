@@ -1,3 +1,4 @@
+
 import { Order } from './order.model.js';
 import { Trade } from './trade.model.js';
 import { AssetUnit } from '../assets/assetUnit.model.js';
@@ -8,6 +9,7 @@ import { verifyLedgerIntegrity } from '../ledger/ledger.integrity.js';
 import { orderQueue } from '../../utils/keyedQueue.js';
 import { getMarketState } from './marketState.js';
 import { ORDER_STATUS, ACTIVE_STATUSES, SIDE } from './orders.constants.js';
+import { verifyAuctionInvariants } from '../auctions/auctions.invariants.js';
 
 const remainingOf = (order) => order.quantity - order.filledQuantity;
 const isActive = (order) => ACTIVE_STATUSES.includes(order.status);
@@ -158,5 +160,17 @@ export async function verifyExchangeInvariants() {
   }
 
   problems.push(...(await verifyLockedFunds()).map((p) => `funds: ${p}`));
-  return { ok: problems.length === 0, problems, stats: { ledger: ledger.stats, markets } };
+
+  const auctions = await verifyAuctionInvariants();
+  problems.push(...auctions.problems.map((p) => `auctions: ${p}`));
+
+  return {
+    ok: problems.length === 0,
+    problems,
+    stats: {
+      ledger: ledger.stats,
+      markets,
+      auctions: auctions.stats,
+    },
+  };
 }
