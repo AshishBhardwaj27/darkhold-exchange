@@ -22,7 +22,8 @@
     "bench:monitor": "node benchmarks/monitor.js",
     "bench:report": "node benchmarks/report.js",
     "bench:floor": "node benchmarks/mongo-floor.bench.js",
-    "bench:profile": "node benchmarks/profile-summary.js"
+    "bench:profile": "node benchmarks/profile-summary.js",
+    "watch-auctions": "node scripts/watch-auctions.js"
   },
   "keywords": [],
   "author": "",

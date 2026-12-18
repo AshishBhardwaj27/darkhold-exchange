@@ -12,8 +12,8 @@
 - **Node.js:** v22.20.0
 - **MongoDB:** 7.0.50 (single-node replica set, in Docker)
 - **Redis:** not used in Phase 1
-- **Code version:** 72dfa63 (with uncommitted changes)
-- **Measured:** 2026-12-17T03:48:14.754Z
+- **Code version:** c233701 (with uncommitted changes)
+- **Measured:** 2026-12-17T04:25:04.641Z
 - **API settings during load tests:** NODE_ENV=production, log level error, queue limit 5,000 orders per market, rate limit 100,000,000 requests per minute
 <!-- BENCH:ENV:END -->
 
@@ -162,77 +162,170 @@ MongoDB 7.0.50. Data in the database: 1,300 orders, 897 trades, 4,252 ledger ent
 ## Where the time goes (one order)
 
 <!-- BENCH:PIPELINE:START -->
-Traced runs: stage timings and MongoDB command counts per order. Tracing adds a little overhead, so read these for proportions, not as throughput figures.
+Traced runs: stage timings and MongoDB command counts per order. Tracing adds a little overhead, so read these for proportions, not as throughput figures. Per-trade/per-order sub-stage counts can exceed the order count when orders create multiple trades or a transaction retries.
 
-**pipeline-1vu**: 300 orders, 1 at a time, 15 orders/s. Client-side latency p50 29.3 ms, p95 180.2 ms. Server-side handler p50 28.1 ms, p95 179.1 ms. MongoDB commands per order: 22.6; time spent in them per order: 60 ms (summed over commands).
+**pipeline-1vu**: 300 orders, 1 at a time, 16.4 orders/s. Client-side latency p50 27.3 ms, p95 177.4 ms. Server-side handler p50 26.4 ms, p95 176.2 ms. MongoDB commands per order: 22.6; time spent in them per order: 53.8 ms (summed over commands).
 
 | Stage (milliseconds) | Count | Mean | p50 | p95 | p99 |
 | --- | --- | --- | --- | --- | --- |
-| 0 replay check | 300 | 1.01 | 0.88 | 1.71 | 2.93 |
-| 1 queue wait | 300 | 0 | 0 | 0.01 | 0.01 |
-| 2 in queue: total | 300 | 61.79 | 23.71 | 175.05 | 297.21 |
+| 0 replay check | 300 | 0.88 | 0.77 | 1.42 | 2.22 |
+| 1 queue wait | 300 | 0 | 0 | 0 | 0.01 |
+| 2 in queue: total | 300 | 56.67 | 21.44 | 173.71 | 198.6 |
 | 2.1 load market | 300 | 0 | 0 | 0.01 | 0.01 |
-| 2.2 transaction A (accept) | 300 | 10.41 | 9.79 | 15.87 | 22.17 |
-| 2.3 matching engine | 300 | 0.04 | 0.04 | 0.07 | 0.11 |
-| 2.4 transaction B (settle) | 300 | 48.58 | 7.26 | 159.01 | 285.03 |
-| 2.5 publish events | 300 | 0.15 | 0.13 | 0.33 | 0.44 |
-| 2.6 build response | 300 | 2.58 | 2.2 | 4.63 | 9.36 |
+| 2.2 transaction A (accept) | 300 | 9.37 | 8.76 | 13.62 | 20.55 |
+| 2.3 matching engine | 300 | 0.04 | 0.03 | 0.07 | 0.1 |
+| 2.4 transaction B (1 trade) | 86 | 67.35 | 60.31 | 107.48 | 133 |
+| 2.4 transaction B (2+ trades) | 58 | 122.57 | 121.93 | 191.59 | 279.93 |
+| 2.4 transaction B (no trades) | 156 | 3.84 | 2.96 | 6.38 | 48.55 |
+| 2.4a look up makers | 144 | 1.08 | 0.93 | 1.79 | 3.53 |
+| 2.4b move tickets (per trade) | 209 | 49.74 | 47.7 | 89.09 | 116.19 |
+| 2.4c settle money (per trade) | 209 | 5.89 | 5.59 | 8.91 | 12.3 |
+| 2.4d insert trades | 144 | 1.55 | 1.51 | 2.52 | 3.29 |
+| 2.4e update orders (per order) | 509 | 1.13 | 0.98 | 1.95 | 3.73 |
+| 2.4f release holdings | 8 | 18.86 | 3.57 | 48.14 | 48.14 |
+| 2.5 publish events | 300 | 0.15 | 0.1 | 0.35 | 0.42 |
+| 2.6 build response | 300 | 2.1 | 1.88 | 3.29 | 6.74 |
 
-| MongoDB command | Per order | ms per order |
-| --- | --- | --- |
-| find | 10.5 | 44.85 |
-| insert | 4.98 | 3.79 |
-| update | 4.81 | 5.51 |
-| commitTransaction | 2 | 5.05 |
-| aggregate | 0.36 | 0.85 |
+| MongoDB command / collection | Per order | ms per order | Failed |
+| --- | --- | --- | --- |
+| find asset_units | 1.16 | 33.4 | 0 |
+| commitTransaction | 2 | 4.62 | 0 |
+| find trades | 1.69 | 1.92 | 0 |
+| update asset_units | 1.17 | 1.9 | 0 |
+| update wallets | 1.95 | 1.44 | 0 |
+| update orders | 1.7 | 1.28 | 0 |
+| find orders | 1.48 | 1.05 | 0 |
+| find instruments | 1.35 | 0.98 | 0 |
+| find ledger_transactions | 1.25 | 0.92 | 0 |
+| find users | 1 | 0.9 | 0 |
+| insert ledger_transactions | 1.25 | 0.82 | 0 |
+| insert ledger_entries | 1.25 | 0.81 | 0 |
+| find idempotency_keys | 1 | 0.67 | 0 |
+| aggregate trades | 0.35 | 0.65 | 0 |
+| insert orders | 1 | 0.61 | 0 |
+| insert idempotency_keys | 1 | 0.55 | 0 |
+| find categories | 1 | 0.49 | 0 |
+| insert trades | 0.48 | 0.4 | 0 |
+| find wallets | 0.54 | 0.38 | 0 |
 
-**pipeline-20vu**: 600 orders, 20 at a time, 27.3 orders/s. Client-side latency p50 589.5 ms, p95 1,815 ms. Server-side handler p50 588.1 ms, p95 1,812.7 ms. MongoDB commands per order: 23.3; time spent in them per order: 131.9 ms (summed over commands).
+**pipeline-20vu**: 600 orders, 20 at a time, 32.4 orders/s. Client-side latency p50 461.5 ms, p95 1,588.5 ms. Server-side handler p50 455.7 ms, p95 1,586 ms. MongoDB commands per order: 22.7; time spent in them per order: 103.1 ms (summed over commands). Failed MongoDB commands: WriteConflict ×42, NoSuchTransaction ×42.
 
 | Stage (milliseconds) | Count | Mean | p50 | p95 | p99 |
 | --- | --- | --- | --- | --- | --- |
-| 0 replay check | 600 | 2.71 | 1.69 | 7.93 | 14.74 |
-| 1 queue wait | 600 | 580.77 | 467.9 | 1,604.54 | 2,503.3 |
-| 2 in queue: total | 600 | 130.51 | 52.3 | 443.42 | 803.45 |
-| 2.1 load market | 600 | 0.28 | 0.25 | 0.57 | 0.98 |
-| 2.2 transaction A (accept) | 600 | 26.01 | 17.98 | 60.67 | 186.43 |
-| 2.3 matching engine | 600 | 0.05 | 0.04 | 0.1 | 0.21 |
-| 2.4 transaction B (settle) | 600 | 99.07 | 11.87 | 394.87 | 769.33 |
-| 2.5 publish events | 600 | 0.16 | 0.13 | 0.36 | 0.76 |
-| 2.6 build response | 600 | 4.9 | 3.14 | 11.27 | 24.21 |
+| 0 replay check | 600 | 2.01 | 1.48 | 5.04 | 10.15 |
+| 1 queue wait | 600 | 496.43 | 357.03 | 1,460.19 | 2,297.48 |
+| 2 in queue: total | 600 | 103.39 | 49.93 | 333.97 | 553.12 |
+| 2.1 load market | 600 | 0.23 | 0.24 | 0.5 | 0.91 |
+| 2.2 transaction A (accept) | 600 | 19.7 | 15.98 | 43.39 | 68.03 |
+| 2.3 matching engine | 600 | 0.05 | 0.04 | 0.09 | 0.19 |
+| 2.4 transaction B (1 trade) | 164 | 125.89 | 98.32 | 285.52 | 582.74 |
+| 2.4 transaction B (2+ trades) | 113 | 223.33 | 184.26 | 420.22 | 1,025.26 |
+| 2.4 transaction B (no trades) | 323 | 5.97 | 4.57 | 12.4 | 31.98 |
+| 2.4a look up makers | 314 | 2.03 | 1.49 | 5.15 | 7.74 |
+| 2.4b move tickets (per trade) | 458 | 81.19 | 68.19 | 186.53 | 330.79 |
+| 2.4c settle money (per trade) | 458 | 9.07 | 7.13 | 20.75 | 41.08 |
+| 2.4d insert trades | 277 | 2.27 | 1.85 | 4.99 | 10.72 |
+| 2.4e update orders (per order) | 1,013 | 1.91 | 1.48 | 4.36 | 7.86 |
+| 2.4f release holdings | 16 | 29.16 | 16.3 | 77.02 | 77.02 |
+| 2.5 publish events | 600 | 0.14 | 0.11 | 0.33 | 0.53 |
+| 2.6 build response | 600 | 3.55 | 2.87 | 7.68 | 13.72 |
 
-| MongoDB command | Per order | ms per order |
-| --- | --- | --- |
-| find | 10.72 | 97.09 |
-| update | 5.12 | 13.26 |
-| insert | 5 | 8.89 |
-| commitTransaction | 2 | 10.42 |
-| aggregate | 0.3 | 1.69 |
-| abortTransaction | 0.12 | 0.5 |
+| MongoDB command / collection | Per order | ms per order | Failed |
+| --- | --- | --- | --- |
+| find asset_units | 1.24 | 60.32 | 0 |
+| commitTransaction | 2 | 7.71 | 0 |
+| update asset_units | 1.25 | 3.49 | 0 |
+| find trades | 1.54 | 3.37 | 0 |
+| update wallets | 2.04 | 3.27 | 42 |
+| find instruments | 1.28 | 3.03 | 0 |
+| update orders | 1.69 | 2.74 | 0 |
+| find orders | 1.52 | 2.23 | 0 |
+| find users | 1 | 2.1 | 0 |
+| find ledger_transactions | 1.31 | 2.01 | 0 |
+| insert ledger_transactions | 1.24 | 1.9 | 0 |
+| insert ledger_entries | 1.24 | 1.79 | 0 |
+| find categories | 1.01 | 1.77 | 0 |
+| find idempotency_keys | 1 | 1.74 | 0 |
+| insert orders | 1 | 1.35 | 0 |
+| insert idempotency_keys | 1 | 1.32 | 0 |
+| aggregate trades | 0.27 | 1.09 | 0 |
+| find wallets | 0.53 | 0.83 | 0 |
+| insert trades | 0.46 | 0.71 | 0 |
+| abortTransaction | 0.07 | 0.33 | 42 |
+
+**pipeline-20vu-partitioned**: 600 orders, 20 at a time, 49.6 orders/s. Client-side latency p50 254.7 ms, p95 1,203.9 ms. Server-side handler p50 253.4 ms, p95 1,202 ms. MongoDB commands per order: 21.4; time spent in them per order: 68.7 ms (summed over commands).
+
+| Stage (milliseconds) | Count | Mean | p50 | p95 | p99 |
+| --- | --- | --- | --- | --- | --- |
+| 0 replay check | 600 | 1.7 | 1.34 | 4.2 | 6.64 |
+| 1 queue wait | 600 | 318.15 | 164.53 | 1,123.6 | 1,353.41 |
+| 2 in queue: total | 600 | 69.07 | 35.14 | 218.72 | 329.14 |
+| 2.1 load market | 600 | 0.21 | 0.24 | 0.4 | 0.54 |
+| 2.2 transaction A (accept) | 600 | 16.48 | 14.45 | 29.16 | 44.18 |
+| 2.3 matching engine | 600 | 0.04 | 0.03 | 0.07 | 0.09 |
+| 2.4 transaction B (1 trade) | 165 | 79.86 | 71.87 | 178.93 | 307.43 |
+| 2.4 transaction B (2+ trades) | 98 | 145.32 | 122.74 | 321.57 | 391.66 |
+| 2.4 transaction B (no trades) | 337 | 6.27 | 4.5 | 12.14 | 62.2 |
+| 2.4a look up makers | 263 | 1.5 | 1.28 | 2.73 | 5.29 |
+| 2.4b move tickets (per trade) | 378 | 55.93 | 47.04 | 129.81 | 155.65 |
+| 2.4c settle money (per trade) | 378 | 6.87 | 6.29 | 11.11 | 17.93 |
+| 2.4d insert trades | 263 | 1.74 | 1.54 | 3.08 | 4.74 |
+| 2.4e update orders (per order) | 978 | 1.51 | 1.32 | 2.83 | 5.52 |
+| 2.4f release holdings | 23 | 36.32 | 46.17 | 89.73 | 115.22 |
+| 2.5 publish events | 600 | 0.12 | 0.09 | 0.25 | 0.38 |
+| 2.6 build response | 600 | 2.98 | 2.57 | 5.39 | 9.95 |
+
+| MongoDB command / collection | Per order | ms per order | Failed |
+| --- | --- | --- | --- |
+| find asset_units | 1.11 | 34.5 | 0 |
+| commitTransaction | 2 | 8.01 | 0 |
+| update asset_units | 1.13 | 3.06 | 0 |
+| find trades | 1.41 | 2.43 | 0 |
+| find instruments | 1.2 | 2.17 | 0 |
+| update wallets | 1.8 | 2.15 | 0 |
+| update orders | 1.63 | 2.07 | 0 |
+| find users | 1 | 1.8 | 0 |
+| find orders | 1.44 | 1.66 | 0 |
+| find categories | 1 | 1.51 | 0 |
+| find idempotency_keys | 1 | 1.39 | 0 |
+| find ledger_transactions | 1.17 | 1.38 | 0 |
+| insert ledger_entries | 1.17 | 1.25 | 0 |
+| insert ledger_transactions | 1.17 | 1.25 | 0 |
+| insert orders | 1 | 1.14 | 0 |
+| insert idempotency_keys | 1 | 1.08 | 0 |
+| find wallets | 0.52 | 0.73 | 0 |
+| aggregate trades | 0.2 | 0.66 | 0 |
+| insert trades | 0.44 | 0.5 | 0 |
 <!-- BENCH:PIPELINE:END -->
 
 ## Findings from diagnostics
 
-### Order placement: database work and queueing dominate the matching engine
+### Order settlement and wallet contention check (Apple M1, Docker Desktop)
 
-- In the traced 1-at-a-time run, the matching engine averaged **0.05 ms** per order, while transaction A averaged **12.18 ms** and transaction B averaged **52.79 ms**. MongoDB commands totaled **65.8 ms per order** when their individual durations are summed.
-- At concurrency 20, mean queue wait rose to **580.77 ms** (p95 **1,604.54 ms**). Transaction B averaged **99.07 ms**, and MongoDB command time summed to **131.9 ms per order**. The 600 requests all returned HTTP 201, while the trace recorded 69 failed MongoDB update commands and 69 transaction aborts; the workload completed, but the source of these transient command failures merits follow-up. The engine still averaged **0.06 ms**.
-- This identifies MongoDB work and per-market queueing as the main measured contributors in these traced runs. Mongo command durations are summed across commands and are not a separate wall-clock total; the traced runs also have only one sample at each concurrency and add measurement overhead.
+- At concurrency 1, 300/300 orders returned HTTP 201. The matching engine averaged **0.035 ms**. `transaction B` averaged **3.84 ms** for no-trade orders (156 samples), **67.35 ms** for one-trade orders (86), and **122.57 ms** for orders with 2+ trades (58). The `move tickets` sub-stage averaged **49.74 ms per trade**; `find asset_units` command time summed to **33.4 ms per order**.
+- At concurrency 20 with traders shared across markets, 600/600 orders returned HTTP 201 at **32.4 orders/s**. The trace recorded **42 failed `update wallets` commands with `WriteConflict`**, followed by **42 `abortTransaction` failures named `NoSuchTransaction`**. Mean queue wait was **496.43 ms**; `transaction B` averaged **125.89 ms** for one-trade orders and **223.33 ms** for 2+ trades.
+- In the partitioned 20-VU run, each trader was assigned to one market. All 600 orders returned HTTP 201, throughput was **49.6 orders/s**, p95 latency was **1,203.87 ms**, and no MongoDB command failures were recorded. This is directional evidence that cross-market wallet contention causes the observed write conflicts; it is one run per variant, so repeat before treating the throughput difference as a stable gain.
+- The engine stayed near **0.04–0.05 ms**. Ticket movement and wallet write conflicts are the stronger leads for the next optimization. MongoDB command durations are summed across commands and are not wall-clock latency.
+
+### Docker resource observations
+
+Docker Desktop reported **8 CPUs** and **3.826 GiB** available to containers. During the three traced scenarios, 37 two-to-three-second samples of `darkhold-mongo` ranged from **0.85% to 361.96% CPU** and **1.52 to 1.68 GiB memory** (limit **3.826 GiB**). MongoDB did not approach the configured CPU or memory ceiling in these samples; `docker stats` does not include the host-run Node API or k6 load generator.
 
 ### CPU profile
 
-The 1,000-order, 20-VU profile recorded about **22.3 seconds of busy sampled CPU time**. Largest groups were `mongodb` (**21.5%**), Node.js internals (**20.5%**), V8/native code (**16.1%**), Mongoose (**15.8%**), BSON (**6.7%**) and `bcryptjs` (**6.0%**). The matching-engine module accounted for about **0.2%**. This profile is evidence about this local run, not a production CPU allocation forecast.
+The CPU profile covers process startup, warm-up and the measured orders. MongoDB driver, Node.js internals, V8/native code, Mongoose and BSON made up most busy samples. The **6% bcryptjs** share includes setup/warm-up and should not be attributed to steady-state order placement. The matching-engine module accounted for about **0.2%**. Use the profile for broad proportions, not as a clean per-request CPU breakdown.
 
 ### Database query plans and order-book rebuild
 
-The ten measured query plans had **no collection scans**. `my open orders` was the only query with a blocking in-memory `SORT`; it examined **2** documents and returned **2**. Sell-ticket selection used the index without an in-memory sort and examined exactly **5** documents to return **5**, after adding the `_id` index suffix. Rebuilding a book took a median **16 ms** for 1,000 active orders, **100.4 ms** for 10,000, and **573.1 ms** for 50,000.
+The ten measured query plans had no collection scans. `my open orders` was the only query with a blocking in-memory `SORT`; it examined **2** documents and returned **2**. Sell-ticket selection now examines **5** documents to return **5**, compared with the prior **217 examined for 5 returned**. Rebuilding a book took a median **16 ms** for 1,000 active orders, **100.4 ms** for 10,000, and **573.1 ms** for 50,000. The Trade model indexes are now fully listed in [docs/database.md](docs/database.md).
 
 ### Market-count scaling
 
-Each run submitted 2,000 orders with 40 VUs; both repeats at each market count accepted all orders with no failed, limited, dropped, or interrupted iterations. Median achieved request rates were **25.1/s** (1 market), **34.9/s** (2), **26.0/s** (4), and **19.2/s** (8). Median p95 latency was **3.82 s**, **2.75 s**, **4.48 s**, and **7.40 s**, respectively. The repeats varied, so these runs show a performance decline at 8 markets on this shared laptop, not a reliable capacity curve.
+Each run submitted 2,000 orders with 40 VUs; both repeats at each market count accepted all orders with no failed, limited, dropped, or interrupted iterations. Median achieved request rates were **25.1/s** (1 market), **34.9/s** (2), **26.0/s** (4), and **19.2/s** (8). Median p95 latency was **3.82 s**, **2.75 s**, **4.48 s**, and **7.40 s**, respectively. The repeats varied, so treat these as directional results from a shared laptop.
 
 ### Existing saturation and read/WebSocket results
 
-The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** and recorded substantial dropped iterations. The `reads-300` test achieved **140.69 requests/s** with p95 **12.05 s**. The `ws-1000` test delivered all **200,000** book updates with p99 delivery latency **146.4 ms**. These are single-machine benchmark results with the load generator, API, and MongoDB sharing resources.
+The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** on the Windows cohort and recorded substantial dropped iterations. The `reads-300` test achieved **140.69 requests/s** with p95 **12.05 s**. The Windows `ws-1000` test delivered all **200,000** book updates with p99 delivery latency **146.4 ms**. Compare these only within their machine cohort.
 
 ## Optimizations performed (before and after)
 
@@ -248,20 +341,11 @@ The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** a
 ### Candidate Phase 2 optimizations (not yet implemented)
 See [docs/performance-backlog.md](docs/performance-backlog.md).
 
-## Resume summary
-
-Measured statements derived from the saved benchmark results above:
-
-- Built a deterministic price-time-priority matching engine in Node.js. On the Apple M1 benchmark run, the sorted-array implementation reached **1.91 million** submitted orders/sec with **p99 1.5 µs** on a 100,000-operation, 50-price-level workload; this is isolated engine throughput, not HTTP capacity.
-- Traced order placement on the Apple M1: the engine averaged about **0.05 ms** per order, while MongoDB command durations summed to **60 ms** at concurrency 1. At concurrency 20, mean queue wait was **580.8 ms**, transaction B averaged **99.1 ms**, and the 600 submitted requests all returned HTTP 201.
-- Compared market counts on the Apple M1 with 40 VUs and 2,000 orders per run: the two-run median was **34.9 HTTP requests/sec** at 2 markets and **19.2 requests/sec** at 8 markets, with all orders accepted. Results are local to this workload and laptop.
-- Earlier Windows / Intel i7-1355U WebSocket results delivered **200,000 of 200,000** book updates to 1,000 clients with **p99 146.4 ms** delivery latency. This is a separate machine cohort from the newer macOS measurements.
-
 ## Known limitations
 
 - **Different machine cohorts:** The saved archive includes Windows / Intel i7-1355U / Node.js 24 baseline data and macOS / Apple M1 / Node.js 22 diagnostics. The environment block shows the newest run; rows include a machine suffix where monitor data identifies the cohort.
 - **Shared-machine contention:** The load generator, API, and Docker MongoDB shared the host during each run, competing for CPU, memory, and disk I/O. Results characterize those co-located setups and cannot establish performance on separate hosts.
-- **Uncommitted working tree at measurement time:** The latest results record commit `72dfa63` with uncommitted changes; diagnostics were run before these edits were committed.
+- **Uncommitted working tree at measurement time:** The latest results record commit `c233701` with uncommitted changes; this follow-up diagnostic round was run before the new instrumentation was committed.
 - **Synthetic seeded workloads:** Orders use deterministic pseudo-random distributions and pre-generated JWT tokens. Market-count tests used 100 traders, 200 units per trader per market, and uniform market selection; they do not represent production bursts or hot-market skew.
 - **Limited repetitions:** The market-count scenarios have two repeats per market count. The traced pipeline runs and CPU profile are single runs; database timings and the older reads/WebSocket scenarios also have limited repeats. Treat small differences as directional.
 - **Interrupted iterations in the Windows `s5` cohort:** k6 did not emit an explicit `interrupted_iterations` metric in `rawMetrics`, so interrupted iterations after `gracefulStop` are derived from scheduled minus completed and dropped iterations.

@@ -108,6 +108,29 @@ orderId, pricePaise, quantity, totalPaise, source (REAL or SIMULATED), executedA
 
 Statistics are computed from `REAL` trades only (`basis: "REAL_TRADES"`).
 
+## Auctions
+
+A Dutch auction: the price falls on a schedule and the first buyer to accept pays the price at that moment. Details and
+rules: [auctions.md](auctions.md).
+
+| Method | Path | Auth | Notes |
+|---|---|---|---|
+| POST | `/auctions` | yes | Needs a key. `{ instrumentId, quantity (1-100), startPricePaise, minPricePaise, decrementPaise, intervalSeconds }`. `201 { auction, serverTime }`. Locks the tickets |
+| GET | `/auctions` | no | `status` (default `ACTIVE`), `instrumentId`, `limit`, `cursor`. `{ items, nextCursor, serverTime }` |
+| GET | `/auctions/mine` | yes | `role` (seller, buyer, all), `status`, `limit`, `cursor`. Each item has `role` |
+| GET | `/auctions/:id` | no | `{ auction, serverTime }` |
+| POST | `/auctions/:id/accept` | yes | Needs a key. Buys the whole lot at the current price. `201 { auction, purchase, serverTime }` |
+| DELETE | `/auctions/:id` | yes | The seller cancels. Cancelling twice is harmless |
+
+Auction: `{ id, instrumentId, instrument, quantity, status (ACTIVE, SOLD, EXPIRED, CANCELLED), startPricePaise, minPricePaise,
+decrementPaise, intervalSeconds, currentPricePaise (null once closed), nextDropAt, soldPricePaise, startsAt, endsAt, closedAt }`.
+Clients compute the live price from the terms and `serverTime`.
+
+New error codes: `AUCTION_NOT_FOUND` (404), `AUCTION_ALREADY_SOLD`, `AUCTION_CANCELLED`, `AUCTION_EXPIRED`,
+`AUCTION_NOT_CANCELLABLE`, `MARKET_HALTED` (409), `SELF_PURCHASE`, `INSUFFICIENT_FUNDS`, `INSUFFICIENT_UNITS`, `AUCTION_PRICE_RANGE`,
+`AUCTION_DECREMENT_TOO_LARGE`, `AUCTION_INTERVAL_OUT_OF_RANGE`, `AUCTION_TOO_LONG`, `AUCTION_QUANTITY_INVALID`,
+`PRICE_ABOVE_COLLAR`, `PRICE_BELOW_MINIMUM`, `INVALID_PRICE_TICK` (422).
+
 ## Admin (ADMIN role)
 
 | Method | Path | Notes |
@@ -128,6 +151,8 @@ Statistics are computed from `REAL` trades only (`basis: "REAL_TRADES"`).
 | GET | `/admin/rejected-orders` | `reasonCode, instrumentId, limit, cursor` |
 | GET | `/analytics/rejections` | `from, to` (ISO dates): counts by reason, market and day |
 | GET | `/analytics/volume` | `from, to`: totals, by day, by market (REAL trades only) |
+| POST | `/admin/auctions/:id/cancel` | Cancels any active auction and returns its tickets. The seller is notified |
+| GET | `/admin/auctions/invariants` | `{ ok, problems, stats }`: tickets, locks and ledger entries of every auction |
 
 ## System (not under /api/v1)
 

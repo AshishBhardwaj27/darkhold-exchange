@@ -26,7 +26,8 @@ function summarize(samples) {
 export function createPipelineStats({ enabled }) {
   let stages = new Map(); // stage name -> [ms]
   let http = new Map(); // "METHOD /route" -> [ms]
-  let commands = new Map(); // command name -> { count, failed, totalMs }
+  let commands = new Map(); // command + collection -> { count, failed, totalMs }
+  let failures = new Map(); // MongoDB error name -> count
 
   const push = (map, name, ms) => {
     let samples = map.get(name);
@@ -74,16 +75,27 @@ export function createPipelineStats({ enabled }) {
 
   function installCommandMonitor(client) {
     if (!enabled) return;
-    const count = (event, failed) => {
+    const started = new Map(); // requestId -> command + collection
+    const count = (event, failure = null) => {
+      const label = started.get(event.requestId) ?? event.commandName;
+      started.delete(event.requestId);
       if (IGNORED_COMMANDS.has(event.commandName)) return;
-      const entry = commands.get(event.commandName) ?? { count: 0, failed: 0, totalMs: 0 };
+      const entry = commands.get(label) ?? { count: 0, failed: 0, totalMs: 0 };
       entry.count += 1;
       entry.totalMs += event.duration;
-      if (failed) entry.failed += 1;
-      commands.set(event.commandName, entry);
+      if (failure) {
+        entry.failed += 1;
+        const name = failure.codeName ?? failure.name ?? failure.code ?? 'unknown';
+        failures.set(String(name), (failures.get(String(name)) ?? 0) + 1);
+      }
+      commands.set(label, entry);
     };
-    client.on('commandSucceeded', (event) => count(event, false));
-    client.on('commandFailed', (event) => count(event, true));
+    client.on('commandStarted', (event) => {
+      const collection = event.command?.[event.commandName];
+      if (typeof collection === 'string') started.set(event.requestId, `${event.commandName} ${collection}`);
+    });
+    client.on('commandSucceeded', (event) => count(event));
+    client.on('commandFailed', (event) => count(event, event.failure ?? {}));
   }
 
   const summarizeMap = (map) => Object.fromEntries([...map.keys()].sort().map((name) => [name, summarize(map.get(name))]));
@@ -96,15 +108,16 @@ export function createPipelineStats({ enabled }) {
       totalMs += entry.totalMs;
     }
     const byCommand = Object.fromEntries(
-      [...commands].sort((a, b) => b[1].count - a[1].count).map(([name, c]) => [name, { count: c.count, failed: c.failed, totalMs: round(c.totalMs) }])
+      [...commands].sort((a, b) => b[1].totalMs - a[1].totalMs).map(([name, c]) => [name, { count: c.count, failed: c.failed, totalMs: round(c.totalMs) }])
     );
-    return { enabled, stages: summarizeMap(stages), http: summarizeMap(http), mongo: { commands: total, totalMs: round(totalMs), byCommand } };
+    return { enabled, stages: summarizeMap(stages), http: summarizeMap(http), mongo: { commands: total, totalMs: round(totalMs), byCommand, failures: Object.fromEntries(failures) } };
   }
 
   function reset() {
     stages = new Map();
     http = new Map();
     commands = new Map();
+    failures = new Map();
   }
 
   return { enabled, record, time, timeSync, httpTimer, installCommandMonitor, snapshot, reset };

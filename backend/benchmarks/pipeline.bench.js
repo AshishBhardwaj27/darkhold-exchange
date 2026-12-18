@@ -1,6 +1,7 @@
 // "Where does the time go for one order?" Sends orders to a TRACED API (BENCH_TRACE=true) and reports, per order:
 // the time in each pipeline stage, how many MongoDB commands it needed, and how long they took.
 //   BENCH_TRACE=true RUNNER="node benchmarks/pipeline.bench.js --orders=300 --concurrency=1" benchmarks/scenario.sh pipeline-1vu
+//   BENCH_TRACE=true RUNNER="node benchmarks/pipeline.bench.js --orders=600 --concurrency=20 --partition" benchmarks/scenario.sh pipeline-20vu-partitioned
 // Tracing adds a little overhead: use these runs to see proportions, not to quote throughput.
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
@@ -14,6 +15,7 @@ const { values: args } = parseArgs({
   options: {
     orders: { type: 'string', default: '300' },
     concurrency: { type: 'string', default: '1' },
+    partition: { type: 'boolean', default: false },
     warmup: { type: 'string', default: '60' },
     seed: { type: 'string', default: '1' },
     url: { type: 'string', default: process.env.WS_URL ?? 'http://localhost:4000' },
@@ -27,6 +29,7 @@ const concurrency = Number(args.concurrency);
 const warmup = Number(args.warmup);
 const seed = Number(args.seed);
 const MARKET_SHARE = 0.15; // the same mix as benchmarks/k6/orders.js
+const marketCount = fixtures.instruments.length;
 const runId = Date.now();
 const base = `${args.url}/api/v1`;
 const metricsUrl = `${args.url}/internal/metrics/pipeline`;
@@ -34,8 +37,14 @@ const metricsUrl = `${args.url}/internal/metrics/pipeline`;
 // Identical to the k6 script, so the traced run sees the same kind of orders.
 function buildRequest(iteration) {
   const random = mulberry32((seed * 1000003 + iteration) >>> 0);
-  const trader = fixtures.traders[Math.floor(random() * fixtures.traders.length)];
-  const instrument = fixtures.instruments[Math.floor(random() * fixtures.instruments.length)];
+  let trader = fixtures.traders[Math.floor(random() * fixtures.traders.length)];
+  const marketIndex = Math.floor(random() * marketCount);
+  const instrument = fixtures.instruments[marketIndex];
+  if (args.partition) {
+    // Assign every trader to exactly one market to avoid cross-market wallet contention.
+    const pool = fixtures.traders.filter((_, index) => index % marketCount === marketIndex);
+    trader = pool[Math.floor(random() * pool.length)] ?? trader;
+  }
   const body = { instrumentId: instrument.id, side: random() < 0.5 ? 'BUY' : 'SELL', quantity: 1 + Math.floor(random() * 5) };
   if (random() < MARKET_SHARE) {
     body.type = 'MARKET';
@@ -112,16 +121,19 @@ const results = {
     commandsPerOrder: round(mongo.commands / orders, 1),
     msPerOrder: round(mongo.totalMs / orders, 1),
     byCommand: mongo.byCommand,
+    failures: mongo.failures ?? {},
   },
 };
 
 console.log(`\n${orders} orders in ${results.wallSeconds} s = ${results.ordersPerSec} orders/s. Statuses:`, statuses);
 console.log(`Client latency p50 ${results.clientMs.p50} ms, p95 ${results.clientMs.p95} ms`);
 if (results.serverHandlerMs) console.log(`Server-side handler p50 ${results.serverHandlerMs.p50} ms, p95 ${results.serverHandlerMs.p95} ms`);
-console.log(`MongoDB: ${results.mongo.commandsPerOrder} commands per order, ${results.mongo.msPerOrder} ms per order spent in them (summed)\n`);
+console.log(`MongoDB: ${results.mongo.commandsPerOrder} commands per order, ${results.mongo.msPerOrder} ms per order spent in them (summed)`);
+console.log('Failed MongoDB commands by error:', mongo.failures ?? {});
+console.log();
 console.table(Object.entries(snapshot.stages).map(([stage, s]) => ({ stage, count: s.count, mean: s.mean, p50: s.p50, p95: s.p95, p99: s.p99 })));
 console.table(Object.entries(mongo.byCommand).map(([command, c]) => ({ command, 'per order': round(c.count / orders, 2), 'ms per order': round(c.totalMs / orders, 2), failed: c.failed })));
 
-const saved = saveResult('pipeline', { environment: captureEnvironment(), config: { orders, concurrency, warmup, seed, traced: true }, results }, args.label);
+const saved = saveResult('pipeline', { environment: captureEnvironment(), config: { orders, concurrency, warmup, seed, partition: args.partition, traced: true }, results }, args.label);
 console.log(`Saved ${saved.file}`);
 process.exit(0);

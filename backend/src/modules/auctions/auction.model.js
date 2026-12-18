@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { AUCTION_STATUS } from './auctions.constants.js';
 
-const paise = { type: Number, validate: { validator: Number.isSafeInteger, message: '{PATH} must be an integer' } };
+const paise = { type: Number, validate: { validator: (value) => value == null || Number.isSafeInteger(value), message: '{PATH} must be an integer' } };
 const objectId = (ref, extra = {}) => ({ type: mongoose.Schema.Types.ObjectId, ref, ...extra });
 
 const auctionSchema = new mongoose.Schema(

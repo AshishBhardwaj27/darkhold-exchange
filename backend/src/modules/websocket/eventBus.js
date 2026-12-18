@@ -7,6 +7,8 @@ export const EVENTS = Object.freeze({
   MARKET_COMMIT: 'market:commit',
   MARKET_STATUS: 'market:status',
   USER_SESSIONS_REVOKED: 'user:sessions-revoked',
+  AUCTION_CREATED: 'auction:created',
+  AUCTION_CLOSED: 'auction:closed',
 });
 
 export const eventBus = new EventEmitter();

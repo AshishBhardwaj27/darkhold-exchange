@@ -284,6 +284,11 @@ export function renderDb(result) {
 
 // ---------- where the time goes ----------
 
+const pipelineFailureText = (result) => {
+  const failures = Object.entries(result.mongo.failures ?? {});
+  return failures.length ? ` Failed MongoDB commands: ${failures.map(([name, count]) => `${name} ×${count}`).join(', ')}.` : '';
+};
+
 export function renderPipeline(runs) {
   if (!runs || runs.length === 0) {
     return notMeasured('BENCH_TRACE=true RUNNER="node benchmarks/pipeline.bench.js" benchmarks/scenario.sh pipeline-1vu');
@@ -296,15 +301,15 @@ export function renderPipeline(runs) {
       `**${run.label}**: ${fmt(r.orders, 0)} orders, ${fmt(run.config.concurrency, 0)} at a time, ${fmt(r.ordersPerSec, 1)} orders/s. ` +
         `Client-side latency p50 ${fmt(r.clientMs.p50, 1)} ms, p95 ${fmt(r.clientMs.p95, 1)} ms. ` +
         `Server-side handler p50 ${fmt(r.serverHandlerMs?.p50, 1)} ms, p95 ${fmt(r.serverHandlerMs?.p95, 1)} ms. ` +
-        `MongoDB commands per order: ${fmt(r.mongo.commandsPerOrder, 1)}; time spent in them per order: ${fmt(r.mongo.msPerOrder, 1)} ms (summed over commands).`,
+        `MongoDB commands per order: ${fmt(r.mongo.commandsPerOrder, 1)}; time spent in them per order: ${fmt(r.mongo.msPerOrder, 1)} ms (summed over commands).` + pipelineFailureText(r),
       '',
       table(['Stage (milliseconds)', 'Count', 'Mean', 'p50', 'p95', 'p99'], stageRows),
       '',
-      table(['MongoDB command', 'Per order', 'ms per order'], commandRows),
+      table(['MongoDB command / collection', 'Per order', 'ms per order', 'Failed'], Object.entries(r.mongo.byCommand).map(([name, c]) => [name, fmt(c.count / r.orders, 2), fmt(c.totalMs / r.orders, 2), fmt(c.failed, 0)])),
     ].join('\n');
   });
   return [
-    'Traced runs: stage timings and MongoDB command counts per order. Tracing adds a little overhead, so read these for proportions, not as throughput figures.',
+    'Traced runs: stage timings and MongoDB command counts per order. Tracing adds a little overhead, so read these for proportions, not as throughput figures. Per-trade/per-order sub-stage counts can exceed the order count when orders create multiple trades or a transaction retries.',
     '',
     blocks.join('\n\n'),
   ].join('\n');

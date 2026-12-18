@@ -5,6 +5,7 @@ import { connectDb, disconnectDb, initModels } from './config/db.js';
 import { createApp } from './app.js';
 import { recoverMarkets } from './modules/orders/recovery.js';
 import { attachWebsocket } from './modules/websocket/websocket.server.js';
+import { startAuctionSweeper } from './modules/auctions/auctions.sweeper.js';
 
 async function main() {
   await connectDb();
@@ -19,6 +20,8 @@ async function main() {
   }
 
   const app = createApp();
+  const stopAuctionSweeper = startAuctionSweeper(); // closes overdue auctions now and every second
+
   const server = createServer(app);
   const ws = attachWebsocket(server); // Socket.IO shares the same HTTP server and port
 
@@ -31,6 +34,9 @@ async function main() {
     if (shuttingDown) return;
     shuttingDown = true;
     logger.info({ signal }, 'Shutting down gracefully');
+
+    // Stop the auction sweeper before closing the server and database.
+    stopAuctionSweeper();
 
     // Closes every websocket and the HTTP server.
     ws.close().finally(async () => {

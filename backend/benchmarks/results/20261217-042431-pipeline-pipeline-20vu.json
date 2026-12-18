@@ -1,0 +1,308 @@
+{
+  "kind": "pipeline",
+  "label": "pipeline-20vu",
+  "environment": {
+    "capturedAt": "2026-12-17T04:24:31.012Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "c233701",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "orders": 600,
+    "concurrency": 20,
+    "warmup": 60,
+    "seed": 1,
+    "partition": false,
+    "traced": true
+  },
+  "results": {
+    "orders": 600,
+    "wallSeconds": 18.51,
+    "ordersPerSec": 32.4,
+    "statuses": {
+      "201": 600
+    },
+    "clientMs": {
+      "count": 600,
+      "min": 16.62,
+      "max": 2537.61,
+      "mean": 608.48,
+      "p50": 461.52,
+      "p90": 1227.45,
+      "p95": 1588.45,
+      "p99": 2381.59,
+      "p999": 2537.61
+    },
+    "serverHandlerMs": {
+      "count": 600,
+      "mean": 606.227,
+      "p50": 455.748,
+      "p95": 1586.018,
+      "p99": 2381.926,
+      "max": 2536.635
+    },
+    "stages": {
+      "0 replay check": {
+        "count": 600,
+        "mean": 2.014,
+        "p50": 1.481,
+        "p95": 5.038,
+        "p99": 10.146,
+        "max": 16.876
+      },
+      "1 queue wait": {
+        "count": 600,
+        "mean": 496.427,
+        "p50": 357.029,
+        "p95": 1460.191,
+        "p99": 2297.48,
+        "max": 2506.399
+      },
+      "2 in queue: total": {
+        "count": 600,
+        "mean": 103.389,
+        "p50": 49.928,
+        "p95": 333.97,
+        "p99": 553.115,
+        "max": 1262.727
+      },
+      "2.1 load market": {
+        "count": 600,
+        "mean": 0.228,
+        "p50": 0.24,
+        "p95": 0.499,
+        "p99": 0.908,
+        "max": 1.433
+      },
+      "2.2 transaction A (accept)": {
+        "count": 600,
+        "mean": 19.703,
+        "p50": 15.98,
+        "p95": 43.392,
+        "p99": 68.03,
+        "max": 101.529
+      },
+      "2.3 matching engine": {
+        "count": 600,
+        "mean": 0.046,
+        "p50": 0.038,
+        "p95": 0.09,
+        "p99": 0.185,
+        "max": 0.523
+      },
+      "2.4 transaction B (1 trade)": {
+        "count": 164,
+        "mean": 125.888,
+        "p50": 98.323,
+        "p95": 285.524,
+        "p99": 582.737,
+        "max": 643.557
+      },
+      "2.4 transaction B (2+ trades)": {
+        "count": 113,
+        "mean": 223.326,
+        "p50": 184.256,
+        "p95": 420.215,
+        "p99": 1025.257,
+        "max": 1248.782
+      },
+      "2.4 transaction B (no trades)": {
+        "count": 323,
+        "mean": 5.97,
+        "p50": 4.571,
+        "p95": 12.398,
+        "p99": 31.976,
+        "max": 59.727
+      },
+      "2.4a look up makers": {
+        "count": 314,
+        "mean": 2.031,
+        "p50": 1.485,
+        "p95": 5.148,
+        "p99": 7.738,
+        "max": 16.912
+      },
+      "2.4b move tickets (per trade)": {
+        "count": 458,
+        "mean": 81.187,
+        "p50": 68.19,
+        "p95": 186.534,
+        "p99": 330.791,
+        "max": 462.464
+      },
+      "2.4c settle money (per trade)": {
+        "count": 458,
+        "mean": 9.065,
+        "p50": 7.128,
+        "p95": 20.748,
+        "p99": 41.078,
+        "max": 55.006
+      },
+      "2.4d insert trades": {
+        "count": 277,
+        "mean": 2.267,
+        "p50": 1.846,
+        "p95": 4.992,
+        "p99": 10.719,
+        "max": 14.62
+      },
+      "2.4e update orders (per order)": {
+        "count": 1013,
+        "mean": 1.907,
+        "p50": 1.481,
+        "p95": 4.356,
+        "p99": 7.859,
+        "max": 12.708
+      },
+      "2.4f release holdings": {
+        "count": 16,
+        "mean": 29.156,
+        "p50": 16.3,
+        "p95": 77.022,
+        "p99": 77.022,
+        "max": 77.022
+      },
+      "2.5 publish events": {
+        "count": 600,
+        "mean": 0.143,
+        "p50": 0.114,
+        "p95": 0.325,
+        "p99": 0.529,
+        "max": 1.132
+      },
+      "2.6 build response": {
+        "count": 600,
+        "mean": 3.554,
+        "p50": 2.869,
+        "p95": 7.675,
+        "p99": 13.715,
+        "max": 28.337
+      }
+    },
+    "mongo": {
+      "commands": 13622,
+      "totalMs": 61848,
+      "commandsPerOrder": 22.7,
+      "msPerOrder": 103.1,
+      "byCommand": {
+        "find asset_units": {
+          "count": 743,
+          "failed": 0,
+          "totalMs": 36189
+        },
+        "commitTransaction": {
+          "count": 1200,
+          "failed": 0,
+          "totalMs": 4623
+        },
+        "update asset_units": {
+          "count": 749,
+          "failed": 0,
+          "totalMs": 2092
+        },
+        "find trades": {
+          "count": 926,
+          "failed": 0,
+          "totalMs": 2022
+        },
+        "update wallets": {
+          "count": 1222,
+          "failed": 42,
+          "totalMs": 1959
+        },
+        "find instruments": {
+          "count": 768,
+          "failed": 0,
+          "totalMs": 1820
+        },
+        "update orders": {
+          "count": 1013,
+          "failed": 0,
+          "totalMs": 1644
+        },
+        "find orders": {
+          "count": 914,
+          "failed": 0,
+          "totalMs": 1339
+        },
+        "find users": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 1261
+        },
+        "find ledger_transactions": {
+          "count": 788,
+          "failed": 0,
+          "totalMs": 1203
+        },
+        "insert ledger_transactions": {
+          "count": 746,
+          "failed": 0,
+          "totalMs": 1140
+        },
+        "insert ledger_entries": {
+          "count": 746,
+          "failed": 0,
+          "totalMs": 1074
+        },
+        "find categories": {
+          "count": 605,
+          "failed": 0,
+          "totalMs": 1062
+        },
+        "find idempotency_keys": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 1043
+        },
+        "insert orders": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 812
+        },
+        "insert idempotency_keys": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 794
+        },
+        "aggregate trades": {
+          "count": 163,
+          "failed": 0,
+          "totalMs": 654
+        },
+        "find wallets": {
+          "count": 320,
+          "failed": 0,
+          "totalMs": 496
+        },
+        "insert trades": {
+          "count": 277,
+          "failed": 0,
+          "totalMs": 425
+        },
+        "abortTransaction": {
+          "count": 42,
+          "failed": 42,
+          "totalMs": 196
+        }
+      },
+      "failures": {
+        "WriteConflict": 42,
+        "NoSuchTransaction": 42
+      }
+    }
+  }
+}

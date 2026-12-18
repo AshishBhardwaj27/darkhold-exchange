@@ -39,3 +39,7 @@ export class KeyedQueue {
 
 // One queue for all markets, keyed by instrument id.
 export const orderQueue = new KeyedQueue();
+
+
+// One queue for all auctions, keyed by auction id: two buyers for one auction never run at the same time.
+export const auctionQueue = new KeyedQueue();

@@ -184,10 +184,9 @@ async function settleResult({ accepted, result }, session) {
 
   if (result.trades.length > 0) {
     const makerIds = [...new Set(result.trades.map((t) => t.makerOrderId))];
-    const makers = await Order.find({ _id: { $in: makerIds } })
-      .select('reservePricePaise')
-      .session(session)
-      .lean();
+    const makers = await pipelineStats.time('2.4a look up makers', () =>
+      Order.find({ _id: { $in: makerIds } }).select('reservePricePaise').session(session).lean()
+    );
     const reserveByOrder = new Map(makers.map((m) => [String(m._id), m.reservePricePaise]));
     reserveByOrder.set(takerId, accepted.reservePricePaise);
 
@@ -199,19 +198,20 @@ async function settleResult({ accepted, result }, session) {
       }
 
       const tradeId = new mongoose.Types.ObjectId();
-      const unitIds = await transferUnits(
-        { sellOrderId: trade.sellOrderId, buyerId: trade.buyerId, quantity: trade.quantity },
-        session
+      const unitIds = await pipelineStats.time('2.4b move tickets (per trade)', () =>
+        transferUnits({ sellOrderId: trade.sellOrderId, buyerId: trade.buyerId, quantity: trade.quantity }, session)
       );
-      const ledgerTransaction = await settleTrade(
-        {
-          tradeId: String(tradeId),
-          buyerId: trade.buyerId,
-          sellerId: trade.sellerId,
-          paymentPaise: mulPaise(trade.price, trade.quantity),
-          refundToBuyerPaise: mulPaise(reservePrice - trade.price, trade.quantity),
-        },
-        session
+      const ledgerTransaction = await pipelineStats.time('2.4c settle money (per trade)', () =>
+        settleTrade(
+          {
+            tradeId: String(tradeId),
+            buyerId: trade.buyerId,
+            sellerId: trade.sellerId,
+            paymentPaise: mulPaise(trade.price, trade.quantity),
+            refundToBuyerPaise: mulPaise(reservePrice - trade.price, trade.quantity),
+          },
+          session
+        )
       );
 
       tradeDocs.push({
@@ -232,7 +232,7 @@ async function settleResult({ accepted, result }, session) {
         executedAt: new Date(),
       });
     }
-    await Trade.insertMany(tradeDocs, { session });
+    await pipelineStats.time('2.4d insert trades', () => Trade.insertMany(tradeDocs, { session }));
   }
 
   // Update every order the engine touched. Each update is CONDITIONAL on the previous state,
@@ -246,7 +246,7 @@ async function settleResult({ accepted, result }, session) {
   for (const update of result.orderUpdates) {
     const isTaker = update.id === takerId;
     const previousFilled = update.filledQuantity - (tradedByOrder.get(update.id) ?? 0);
-    const outcome = await Order.updateOne(
+    const outcome = await pipelineStats.time('2.4e update orders (per order)', () => Order.updateOne(
       {
         _id: update.id,
         filledQuantity: previousFilled,
@@ -254,7 +254,7 @@ async function settleResult({ accepted, result }, session) {
       },
       { $set: { filledQuantity: update.filledQuantity, status: update.status, cancelReason: update.cancelReason } },
       { session }
-    );
+    ));
     if (outcome.matchedCount !== 1) {
       throw divergence(`Order ${update.id} was not in the state the matching engine expected`);
     }
@@ -262,7 +262,9 @@ async function settleResult({ accepted, result }, session) {
 
     // A market order (or self-trade-stopped order) that ended with a remainder gives it back.
   if (result.order.status === ORDER_STATUS.CANCELLED) {
-    await releaseOrderHoldings({ order: accepted, remainingQuantity: result.order.remainingQuantity }, session);
+    await pipelineStats.time('2.4f release holdings', () =>
+      releaseOrderHoldings({ order: accepted, remainingQuantity: result.order.remainingQuantity }, session)
+    );
   }
   return tradeDocs;
 }
@@ -270,7 +272,9 @@ async function settleResult({ accepted, result }, session) {
 async function matchAndSettle(accepted, state) {
   // Runs once and is NOT repeated if the transaction below retries: the engine result is just data.
   const result = pipelineStats.timeSync('2.3 matching engine', () => state.book.submit(toEngineOrder(accepted)));
-  const tradeDocs = await pipelineStats.time('2.4 transaction B (settle)', () =>
+  const tradeCount = result.trades.length;
+  const tradeBucket = tradeCount === 0 ? 'no trades' : tradeCount === 1 ? '1 trade' : '2+ trades';
+  const tradeDocs = await pipelineStats.time(`2.4 transaction B (${tradeBucket})`, () =>
     runInTransaction((session) => settleResult({ accepted, result }, session))
   );
 

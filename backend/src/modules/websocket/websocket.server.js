@@ -11,7 +11,7 @@ import { USER_STATUS } from '../users/user.constants.js';
 import { getBookSnapshot, getTicker } from '../market-data/marketData.service.js';
 import { registerBroadcasts } from './websocket.broadcast.js';
 import { marketRoom, userRoom } from './rooms.js';
-
+import { marketRoom, userRoom, AUCTIONS_ROOM } from './rooms.js';
 export const MAX_MARKETS_PER_SOCKET = 10;
 const EVENT_LIMIT = 30; // client events allowed ...
 const EVENT_WINDOW_MS = 10_000; // ... per window
@@ -141,6 +141,18 @@ function onConnection(socket) {
         return reply(ack, toFailure(err));
       }
     });
+  });
+  // Watching auctions: join the room, THEN fetch GET /auctions (events are state changes, applied by auction id).
+  socket.on('auctions:join', async (_payload, ack) => {
+    if (!allow()) return reply(ack, failure('RATE_LIMITED', 'Too many requests, slow down'));
+    await socket.join(AUCTIONS_ROOM);
+    return reply(ack, { ok: true, serverTime: new Date().toISOString() });
+  });
+
+  socket.on('auctions:leave', async (_payload, ack) => {
+    if (!allow()) return reply(ack, failure('RATE_LIMITED', 'Too many requests, slow down'));
+    await socket.leave(AUCTIONS_ROOM);
+    return reply(ack, { ok: true });
   });
 }
 /** Attaches Socket.IO to the HTTP server. Returns { io, close }. */

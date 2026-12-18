@@ -26,4 +26,10 @@ assetUnitSchema.index(
   { partialFilterExpression: { lockedByOrderId: { $type: 'objectId' } } }
 );
 
+// Finds "the tickets held by this auction" quickly (only indexes tickets that are locked by one).
+assetUnitSchema.index(
+  { lockedByAuctionId: 1 },
+  { partialFilterExpression: { lockedByAuctionId: { $type: 'objectId' } } }
+);
+
 export const AssetUnit = mongoose.model('AssetUnit', assetUnitSchema);
