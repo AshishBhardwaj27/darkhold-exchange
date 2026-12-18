@@ -1,7 +1,7 @@
 # Dutch auctions
 
-> **Status:** design for Milestone 13. Only the price maths (`auctionPricing.js`) and the data model exist so far. The API,
-> expiry job, real-time events and page arrive in Milestones 13a to 13c, and this file is updated as each lands.
+> **Status:** Milestone 13a is built: creating, accepting, cancelling and expiring auctions, and the public and personal
+> lists. Real-time events, admin cancel, extra invariants and Postman arrive in 13b, and the page in 13c.
 
 ## What it is
 
@@ -46,16 +46,23 @@ order book at the same time. Sale transfers them to the buyer. Expiry or cancell
 Events (planned): `auction:created` and `auction:closed` (sold, expired or cancelled), plus a notification to the seller on a sale.
 The current price is not pushed. Clients compute it from the terms and the server time, which every response includes.
 
-## Planned API (Milestone 13a)
+## API
+
+### Planned API (Milestone 13a)
 
 | Method | Path | Notes |
 |---|---|---|
-| POST | `/auctions` | Create (needs an Idempotency-Key) |
+| POST | `/auctions` | Create (needs an `Idempotency-Key`) |
 | GET | `/auctions` | Public list: `status`, `instrumentId`, pagination |
 | GET | `/auctions/:id` | One auction, with `currentPricePaise` and `serverTime` |
-| POST | `/auctions/:id/accept` | Buy at the current price (needs an Idempotency-Key) |
+| POST | `/auctions/:id/accept` | Buy at the current price (needs an `Idempotency-Key`) |
 | DELETE | `/auctions/:id` | The seller cancels while it is still active |
 | GET | `/auctions/mine` | Auctions you sold or bought |
+
+### Planned API (Milestone 13b)
+
+| Method | Path | Notes |
+|---|---|---|
 | POST | `/admin/auctions/:id/cancel` | Admin cancel |
 
 ## Invariants
