@@ -351,24 +351,23 @@ End to end through HTTP, authentication, MongoDB transactions and the ledger. Ea
 
 | Scenario | Machine | Buyers per round | Runs | Rounds with exactly one winner | Unexpected responses | Round time p50 / p95 (ms) | Losing buyer p50 / p95 (ms) | Exchange invariants |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a-try-race | Apple M1, darwin | 10 | 1 | 10 of 10 | 0 | 125.7 / 165.4 | 111.9 / 155.4 | healthy |
-| a1-race-10-buyers | Apple M1, darwin | 10 | 3 | 90 of 90 | 0 | 122.1 / 189.9 | 106.3 / 161.8 | healthy |
-| a2-race-50-buyers | Apple M1, darwin | 50 | 3 | 90 of 90 | 0 | 274.3 / 340.3 | 186.3 / 288.3 | healthy |
+| a1-race-10-buyers | Apple M1, darwin | 10 | 3 | 90 of 90 | 0 | 59.5 / 74.5 | 42 / 64.4 | healthy |
+| a2-race-50-buyers | Apple M1, darwin | 50 | 3 | 90 of 90 | 0 | 215.1 / 378 | 132.8 / 304.6 | healthy |
 
 **Sales: start an auction, then a different trader buys it.** A "sale" is both requests.
 
 | Scenario | Machine | Sales in progress at once | Runs | Sales completed | Sales/s (median) | Create p50 / p95 / p99 (ms) | Buy p50 / p95 / p99 (ms) | Failed requests | MongoDB commands per sale (traced only) | Write conflicts (traced only) | Exchange invariants |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a3-sales-1-at-a-time | Apple M1, darwin | 1 | 3 | 200 | 10.7 | 13 / 17.4 / 33.3 | 78.8 / 91.4 / 123.2 | 0 | — | — | healthy |
-| a4-sales-10-at-a-time | Apple M1, darwin | 10 | 3 | 300 | 52.2 | 27 / 51.5 / 67 | 141.9 / 276.2 / 406.2 | 0 | — | — | healthy |
-| a5-sales-40-at-a-time | Apple M1, darwin | 40 | 3 | 300 | 43.3 | 115.2 / 203.8 / 222.3 | 592.8 / 1,727.5 / 2,939.2 | 0 | — | — | healthy |
-| a7-sales-10-at-a-time-traced | Apple M1, darwin | 10 | 1 | 300 | 51.8 | 29.2 / 48.2 / 64.2 | 140.5 / 261.7 / 355.7 | 0 | 36.2 | 209 | healthy |
+| a3-sales-1-at-a-time | Apple M1, darwin | 1 | 3 | 200 | 24.9 | 11.9 / 24.3 / 32.3 | 20 / 43.6 / 62 | 0 | — | — | healthy |
+| a4-sales-10-at-a-time | Apple M1, darwin | 10 | 3 | 300 | 131.8 | 24.7 / 41 / 58.4 | 45.1 / 79.1 / 97.4 | 0 | — | — | healthy |
+| a5-sales-40-at-a-time | Apple M1, darwin | 40 | 3 | 300 | 107 | 84 / 147.8 / 176.8 | 186.9 / 603.6 / 1,066.2 | 0 | — | — | healthy |
+| a7-sales-10-at-a-time-traced | Apple M1, darwin | 10 | 1 | 300 | 133.3 | 25 / 33.6 / 39.3 | 44.4 / 76 / 96.8 | 0 | 32.1 | 45 | healthy |
 
 **Expiry: many auctions end at about the same moment.** The API server's own sweeper (it runs every second and closes up to 100 per sweep) does the closing.
 
 | Scenario | Machine | Auctions | Runs | Closed by the server | Spread of end times (s) | First end until last closed (s) | Closing delay p50 / p95 / max (s) | Exchange invariants |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| a6-expiry-300 | Apple M1, darwin | 300 | 3 | 900 of 900 | 0.9 | 11.8 | 4.82 / 10.23 / 10.87 | healthy |
+| a6-expiry-300 | Apple M1, darwin | 300 | 3 | 900 of 900 | 0.9 | 3.4 | 1.32 / 2.28 / 2.53 | healthy |
 
 _Rounds with exactly one winner is the correctness result: every other number is performance. Failed requests are anything other than a success or the expected "already sold" answer. "Traced" runs record MongoDB command counts and add a little overhead, so use them for proportions, not speed._
 <!-- BENCH:AUCTIONS:END -->

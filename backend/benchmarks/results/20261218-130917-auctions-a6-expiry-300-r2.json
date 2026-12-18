@@ -1,0 +1,62 @@
+{
+  "kind": "auctions",
+  "label": "a6-expiry-300-r2",
+  "environment": {
+    "capturedAt": "2026-12-18T13:09:17.221Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "fa0c1b8",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "mode": "expiry",
+    "rounds": 30,
+    "buyers": 10,
+    "auctions": 300,
+    "concurrency": 20,
+    "warmup": 0,
+    "seed": 1,
+    "traders": 100,
+    "instruments": 4
+  },
+  "results": {
+    "createdAuctions": 300,
+    "createSeconds": 0.97,
+    "failures": {},
+    "stillActive": 0,
+    "expiry": {
+      "total": 300,
+      "expired": 300,
+      "notClosed": 0,
+      "lagMs": {
+        "count": 300,
+        "min": 308,
+        "max": 2530,
+        "mean": 1259.1933333333334,
+        "p50": 1160,
+        "p90": 2159,
+        "p95": 2275,
+        "p99": 2509,
+        "p999": 2530
+      },
+      "dueSpreadSeconds": 0.908,
+      "drainSeconds": 3.438
+    },
+    "invariants": {
+      "ok": true,
+      "problems": []
+    }
+  }
+}
