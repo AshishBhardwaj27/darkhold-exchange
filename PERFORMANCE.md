@@ -341,6 +341,39 @@ The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** o
 ### Candidate Phase 2 optimizations (not yet implemented)
 See [docs/performance-backlog.md](docs/performance-backlog.md).
 
+
+## Dutch auctions
+
+<!-- BENCH:AUCTIONS:START -->
+End to end through HTTP, authentication, MongoDB transactions and the ledger. Each scenario ran on a fresh database and a fresh API process; values are medians over the runs shown. The load generator, the API and MongoDB shared one machine.
+
+**Race: many buyers, one auction.** Every buyer sends their purchase at the same moment.
+
+| Scenario | Machine | Buyers per round | Runs | Rounds with exactly one winner | Unexpected responses | Round time p50 / p95 (ms) | Losing buyer p50 / p95 (ms) | Exchange invariants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a-try-race | Apple M1, darwin | 10 | 1 | 10 of 10 | 0 | 125.7 / 165.4 | 111.9 / 155.4 | healthy |
+| a1-race-10-buyers | Apple M1, darwin | 10 | 3 | 90 of 90 | 0 | 122.1 / 189.9 | 106.3 / 161.8 | healthy |
+| a2-race-50-buyers | Apple M1, darwin | 50 | 3 | 90 of 90 | 0 | 274.3 / 340.3 | 186.3 / 288.3 | healthy |
+
+**Sales: start an auction, then a different trader buys it.** A "sale" is both requests.
+
+| Scenario | Machine | Sales in progress at once | Runs | Sales completed | Sales/s (median) | Create p50 / p95 / p99 (ms) | Buy p50 / p95 / p99 (ms) | Failed requests | MongoDB commands per sale (traced only) | Write conflicts (traced only) | Exchange invariants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a3-sales-1-at-a-time | Apple M1, darwin | 1 | 3 | 200 | 10.7 | 13 / 17.4 / 33.3 | 78.8 / 91.4 / 123.2 | 0 | — | — | healthy |
+| a4-sales-10-at-a-time | Apple M1, darwin | 10 | 3 | 300 | 52.2 | 27 / 51.5 / 67 | 141.9 / 276.2 / 406.2 | 0 | — | — | healthy |
+| a5-sales-40-at-a-time | Apple M1, darwin | 40 | 3 | 300 | 43.3 | 115.2 / 203.8 / 222.3 | 592.8 / 1,727.5 / 2,939.2 | 0 | — | — | healthy |
+| a7-sales-10-at-a-time-traced | Apple M1, darwin | 10 | 1 | 300 | 51.8 | 29.2 / 48.2 / 64.2 | 140.5 / 261.7 / 355.7 | 0 | 36.2 | 209 | healthy |
+
+**Expiry: many auctions end at about the same moment.** The API server's own sweeper (it runs every second and closes up to 100 per sweep) does the closing.
+
+| Scenario | Machine | Auctions | Runs | Closed by the server | Spread of end times (s) | First end until last closed (s) | Closing delay p50 / p95 / max (s) | Exchange invariants |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| a6-expiry-300 | Apple M1, darwin | 300 | 3 | 900 of 900 | 0.9 | 11.8 | 4.82 / 10.23 / 10.87 | healthy |
+
+_Rounds with exactly one winner is the correctness result: every other number is performance. Failed requests are anything other than a success or the expected "already sold" answer. "Traced" runs record MongoDB command counts and add a little overhead, so use them for proportions, not speed._
+<!-- BENCH:AUCTIONS:END -->
+
+
 ## Known limitations
 
 - **Different machine cohorts:** The saved archive includes Windows / Intel i7-1355U / Node.js 24 baseline data and macOS / Apple M1 / Node.js 22 diagnostics. The environment block shows the newest run; rows include a machine suffix where monitor data identifies the cohort.

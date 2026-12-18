@@ -1,0 +1,2579 @@
+{
+  "kind": "auctions",
+  "label": "a7-sales-10-at-a-time-traced-r1",
+  "environment": {
+    "capturedAt": "2026-12-18T12:11:52.929Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "a0bf2de",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "mode": "throughput",
+    "rounds": 30,
+    "buyers": 10,
+    "auctions": 300,
+    "concurrency": 10,
+    "warmup": 30,
+    "seed": 1,
+    "traders": 100,
+    "instruments": 4
+  },
+  "results": {
+    "auctionsAttempted": 300,
+    "auctionsCompleted": 300,
+    "wallSeconds": 5.79,
+    "auctionsPerSec": 51.8,
+    "requestsPerSec": 103.7,
+    "createMs": {
+      "count": 300,
+      "min": 14.43133300000045,
+      "max": 74.81487500000003,
+      "mean": 30.584379443333322,
+      "p50": 29.197666000000027,
+      "p90": 42.75529199999983,
+      "p95": 48.24816699999997,
+      "p99": 64.23675000000003,
+      "p999": 74.81487500000003
+    },
+    "acceptMs": {
+      "count": 300,
+      "min": 96.34420799999953,
+      "max": 425.3029160000001,
+      "mean": 160.53206025666665,
+      "p50": 140.51641699999982,
+      "p90": 237.43124999999986,
+      "p95": 261.7115839999997,
+      "p99": 355.66762500000004,
+      "p999": 425.3029160000001
+    },
+    "failures": {},
+    "trace": {
+      "commandsPerSale": 36.2,
+      "mongoMsPerSale": 174.1,
+      "writeConflicts": 209,
+      "failedCommands": {
+        "WriteConflict": 209,
+        "NoSuchTransaction": 209
+      },
+      "byCommand": {
+        "find asset_units": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 26348
+        },
+        "commitTransaction": {
+          "count": 900,
+          "failed": 0,
+          "totalMs": 4497
+        },
+        "find instruments": {
+          "count": 1109,
+          "failed": 0,
+          "totalMs": 2637
+        },
+        "update wallets": {
+          "count": 909,
+          "failed": 209,
+          "totalMs": 2016
+        },
+        "update auctions": {
+          "count": 809,
+          "failed": 0,
+          "totalMs": 1882
+        },
+        "find auctions": {
+          "count": 815,
+          "failed": 0,
+          "totalMs": 1817
+        },
+        "find categories": {
+          "count": 809,
+          "failed": 0,
+          "totalMs": 1701
+        },
+        "update asset_units": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 1483
+        },
+        "find users": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 1347
+        },
+        "find idempotency_keys": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 1321
+        },
+        "insert audit_logs": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 1274
+        },
+        "insert idempotency_keys": {
+          "count": 600,
+          "failed": 0,
+          "totalMs": 1248
+        },
+        "find ledger_transactions": {
+          "count": 509,
+          "failed": 0,
+          "totalMs": 1082
+        },
+        "abortTransaction": {
+          "count": 209,
+          "failed": 209,
+          "totalMs": 989
+        },
+        "findAndModify auctions": {
+          "count": 300,
+          "failed": 0,
+          "totalMs": 726
+        },
+        "insert auctions": {
+          "count": 300,
+          "failed": 0,
+          "totalMs": 636
+        },
+        "insert ledger_transactions": {
+          "count": 300,
+          "failed": 0,
+          "totalMs": 612
+        },
+        "insert ledger_entries": {
+          "count": 300,
+          "failed": 0,
+          "totalMs": 601
+        }
+      },
+      "handlerMs": {
+        "POST /api/v1/auctions": {
+          "count": 300,
+          "mean": 28.015,
+          "p50": 26.207,
+          "p95": 44.892,
+          "p99": 62.707,
+          "max": 71.984
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec681/accept": {
+          "count": 1,
+          "mean": 141.212,
+          "p50": 141.212,
+          "p95": 141.212,
+          "p99": 141.212,
+          "max": 141.212
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec682/accept": {
+          "count": 1,
+          "mean": 139.967,
+          "p50": 139.967,
+          "p95": 139.967,
+          "p99": 139.967,
+          "max": 139.967
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec683/accept": {
+          "count": 1,
+          "mean": 137.612,
+          "p50": 137.612,
+          "p95": 137.612,
+          "p99": 137.612,
+          "max": 137.612
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec684/accept": {
+          "count": 1,
+          "mean": 139.406,
+          "p50": 139.406,
+          "p95": 139.406,
+          "p99": 139.406,
+          "max": 139.406
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec685/accept": {
+          "count": 1,
+          "mean": 246.8,
+          "p50": 246.8,
+          "p95": 246.8,
+          "p99": 246.8,
+          "max": 246.8
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec686/accept": {
+          "count": 1,
+          "mean": 135.691,
+          "p50": 135.691,
+          "p95": 135.691,
+          "p99": 135.691,
+          "max": 135.691
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec687/accept": {
+          "count": 1,
+          "mean": 177.297,
+          "p50": 177.297,
+          "p95": 177.297,
+          "p99": 177.297,
+          "max": 177.297
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec68c/accept": {
+          "count": 1,
+          "mean": 255.2,
+          "p50": 255.2,
+          "p95": 255.2,
+          "p99": 255.2,
+          "max": 255.2
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec68d/accept": {
+          "count": 1,
+          "mean": 277.338,
+          "p50": 277.338,
+          "p95": 277.338,
+          "p99": 277.338,
+          "max": 277.338
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec692/accept": {
+          "count": 1,
+          "mean": 135.903,
+          "p50": 135.903,
+          "p95": 135.903,
+          "p99": 135.903,
+          "max": 135.903
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6c0/accept": {
+          "count": 1,
+          "mean": 169.323,
+          "p50": 169.323,
+          "p95": 169.323,
+          "p99": 169.323,
+          "max": 169.323
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6c1/accept": {
+          "count": 1,
+          "mean": 136.303,
+          "p50": 136.303,
+          "p95": 136.303,
+          "p99": 136.303,
+          "max": 136.303
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6c2/accept": {
+          "count": 1,
+          "mean": 239.631,
+          "p50": 239.631,
+          "p95": 239.631,
+          "p99": 239.631,
+          "max": 239.631
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6c8/accept": {
+          "count": 1,
+          "mean": 145.309,
+          "p50": 145.309,
+          "p95": 145.309,
+          "p99": 145.309,
+          "max": 145.309
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6c9/accept": {
+          "count": 1,
+          "mean": 143.739,
+          "p50": 143.739,
+          "p95": 143.739,
+          "p99": 143.739,
+          "max": 143.739
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6ce/accept": {
+          "count": 1,
+          "mean": 127.635,
+          "p50": 127.635,
+          "p95": 127.635,
+          "p99": 127.635,
+          "max": 127.635
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6e5/accept": {
+          "count": 1,
+          "mean": 207.152,
+          "p50": 207.152,
+          "p95": 207.152,
+          "p99": 207.152,
+          "max": 207.152
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6f3/accept": {
+          "count": 1,
+          "mean": 113.469,
+          "p50": 113.469,
+          "p95": 113.469,
+          "p99": 113.469,
+          "max": 113.469
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6f5/accept": {
+          "count": 1,
+          "mean": 117.986,
+          "p50": 117.986,
+          "p95": 117.986,
+          "p99": 117.986,
+          "max": 117.986
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec6ff/accept": {
+          "count": 1,
+          "mean": 139.827,
+          "p50": 139.827,
+          "p95": 139.827,
+          "p99": 139.827,
+          "max": 139.827
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec706/accept": {
+          "count": 1,
+          "mean": 243.268,
+          "p50": 243.268,
+          "p95": 243.268,
+          "p99": 243.268,
+          "max": 243.268
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec70c/accept": {
+          "count": 1,
+          "mean": 138.061,
+          "p50": 138.061,
+          "p95": 138.061,
+          "p99": 138.061,
+          "max": 138.061
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec717/accept": {
+          "count": 1,
+          "mean": 146.262,
+          "p50": 146.262,
+          "p95": 146.262,
+          "p99": 146.262,
+          "max": 146.262
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec719/accept": {
+          "count": 1,
+          "mean": 129.902,
+          "p50": 129.902,
+          "p95": 129.902,
+          "p99": 129.902,
+          "max": 129.902
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec71f/accept": {
+          "count": 1,
+          "mean": 144.051,
+          "p50": 144.051,
+          "p95": 144.051,
+          "p99": 144.051,
+          "max": 144.051
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec738/accept": {
+          "count": 1,
+          "mean": 130.832,
+          "p50": 130.832,
+          "p95": 130.832,
+          "p99": 130.832,
+          "max": 130.832
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec739/accept": {
+          "count": 1,
+          "mean": 138.989,
+          "p50": 138.989,
+          "p95": 138.989,
+          "p99": 138.989,
+          "max": 138.989
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec73d/accept": {
+          "count": 1,
+          "mean": 126.766,
+          "p50": 126.766,
+          "p95": 126.766,
+          "p99": 126.766,
+          "max": 126.766
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec745/accept": {
+          "count": 1,
+          "mean": 131.865,
+          "p50": 131.865,
+          "p95": 131.865,
+          "p99": 131.865,
+          "max": 131.865
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec747/accept": {
+          "count": 1,
+          "mean": 421.02,
+          "p50": 421.02,
+          "p95": 421.02,
+          "p99": 421.02,
+          "max": 421.02
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec75b/accept": {
+          "count": 1,
+          "mean": 194.213,
+          "p50": 194.213,
+          "p95": 194.213,
+          "p99": 194.213,
+          "max": 194.213
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec762/accept": {
+          "count": 1,
+          "mean": 215.5,
+          "p50": 215.5,
+          "p95": 215.5,
+          "p99": 215.5,
+          "max": 215.5
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec768/accept": {
+          "count": 1,
+          "mean": 138.831,
+          "p50": 138.831,
+          "p95": 138.831,
+          "p99": 138.831,
+          "max": 138.831
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec769/accept": {
+          "count": 1,
+          "mean": 129.304,
+          "p50": 129.304,
+          "p95": 129.304,
+          "p99": 129.304,
+          "max": 129.304
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec77d/accept": {
+          "count": 1,
+          "mean": 116.708,
+          "p50": 116.708,
+          "p95": 116.708,
+          "p99": 116.708,
+          "max": 116.708
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec780/accept": {
+          "count": 1,
+          "mean": 125.294,
+          "p50": 125.294,
+          "p95": 125.294,
+          "p99": 125.294,
+          "max": 125.294
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec781/accept": {
+          "count": 1,
+          "mean": 119.6,
+          "p50": 119.6,
+          "p95": 119.6,
+          "p99": 119.6,
+          "max": 119.6
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec782/accept": {
+          "count": 1,
+          "mean": 118.485,
+          "p50": 118.485,
+          "p95": 118.485,
+          "p99": 118.485,
+          "max": 118.485
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec78d/accept": {
+          "count": 1,
+          "mean": 158.233,
+          "p50": 158.233,
+          "p95": 158.233,
+          "p99": 158.233,
+          "max": 158.233
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7a7/accept": {
+          "count": 1,
+          "mean": 159.206,
+          "p50": 159.206,
+          "p95": 159.206,
+          "p99": 159.206,
+          "max": 159.206
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7aa/accept": {
+          "count": 1,
+          "mean": 147.86,
+          "p50": 147.86,
+          "p95": 147.86,
+          "p99": 147.86,
+          "max": 147.86
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7b6/accept": {
+          "count": 1,
+          "mean": 151.592,
+          "p50": 151.592,
+          "p95": 151.592,
+          "p99": 151.592,
+          "max": 151.592
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7b7/accept": {
+          "count": 1,
+          "mean": 154.063,
+          "p50": 154.063,
+          "p95": 154.063,
+          "p99": 154.063,
+          "max": 154.063
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7b8/accept": {
+          "count": 1,
+          "mean": 149.089,
+          "p50": 149.089,
+          "p95": 149.089,
+          "p99": 149.089,
+          "max": 149.089
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7ba/accept": {
+          "count": 1,
+          "mean": 214.871,
+          "p50": 214.871,
+          "p95": 214.871,
+          "p99": 214.871,
+          "max": 214.871
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7c1/accept": {
+          "count": 1,
+          "mean": 153.014,
+          "p50": 153.014,
+          "p95": 153.014,
+          "p99": 153.014,
+          "max": 153.014
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7cd/accept": {
+          "count": 1,
+          "mean": 165.579,
+          "p50": 165.579,
+          "p95": 165.579,
+          "p99": 165.579,
+          "max": 165.579
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7e4/accept": {
+          "count": 1,
+          "mean": 134.145,
+          "p50": 134.145,
+          "p95": 134.145,
+          "p99": 134.145,
+          "max": 134.145
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7f3/accept": {
+          "count": 1,
+          "mean": 135.987,
+          "p50": 135.987,
+          "p95": 135.987,
+          "p99": 135.987,
+          "max": 135.987
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec7f7/accept": {
+          "count": 1,
+          "mean": 135.428,
+          "p50": 135.428,
+          "p95": 135.428,
+          "p99": 135.428,
+          "max": 135.428
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec800/accept": {
+          "count": 1,
+          "mean": 131.247,
+          "p50": 131.247,
+          "p95": 131.247,
+          "p99": 131.247,
+          "max": 131.247
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec801/accept": {
+          "count": 1,
+          "mean": 133.138,
+          "p50": 133.138,
+          "p95": 133.138,
+          "p99": 133.138,
+          "max": 133.138
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec804/accept": {
+          "count": 1,
+          "mean": 172.636,
+          "p50": 172.636,
+          "p95": 172.636,
+          "p99": 172.636,
+          "max": 172.636
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec807/accept": {
+          "count": 1,
+          "mean": 236.775,
+          "p50": 236.775,
+          "p95": 236.775,
+          "p99": 236.775,
+          "max": 236.775
+        },
+        "POST /api/v1/auctions/6b252303cddbe5c6506ec809/accept": {
+          "count": 1,
+          "mean": 123.312,
+          "p50": 123.312,
+          "p95": 123.312,
+          "p99": 123.312,
+          "max": 123.312
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec823/accept": {
+          "count": 1,
+          "mean": 128.09,
+          "p50": 128.09,
+          "p95": 128.09,
+          "p99": 128.09,
+          "max": 128.09
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec825/accept": {
+          "count": 1,
+          "mean": 169.94,
+          "p50": 169.94,
+          "p95": 169.94,
+          "p99": 169.94,
+          "max": 169.94
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec82e/accept": {
+          "count": 1,
+          "mean": 216.732,
+          "p50": 216.732,
+          "p95": 216.732,
+          "p99": 216.732,
+          "max": 216.732
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec841/accept": {
+          "count": 1,
+          "mean": 109.792,
+          "p50": 109.792,
+          "p95": 109.792,
+          "p99": 109.792,
+          "max": 109.792
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec842/accept": {
+          "count": 1,
+          "mean": 111.672,
+          "p50": 111.672,
+          "p95": 111.672,
+          "p99": 111.672,
+          "max": 111.672
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec843/accept": {
+          "count": 1,
+          "mean": 258.005,
+          "p50": 258.005,
+          "p95": 258.005,
+          "p99": 258.005,
+          "max": 258.005
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec844/accept": {
+          "count": 1,
+          "mean": 338.671,
+          "p50": 338.671,
+          "p95": 338.671,
+          "p99": 338.671,
+          "max": 338.671
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec849/accept": {
+          "count": 1,
+          "mean": 199.954,
+          "p50": 199.954,
+          "p95": 199.954,
+          "p99": 199.954,
+          "max": 199.954
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec855/accept": {
+          "count": 1,
+          "mean": 110.539,
+          "p50": 110.539,
+          "p95": 110.539,
+          "p99": 110.539,
+          "max": 110.539
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec860/accept": {
+          "count": 1,
+          "mean": 110.378,
+          "p50": 110.378,
+          "p95": 110.378,
+          "p99": 110.378,
+          "max": 110.378
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec869/accept": {
+          "count": 1,
+          "mean": 109.11,
+          "p50": 109.11,
+          "p95": 109.11,
+          "p99": 109.11,
+          "max": 109.11
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec877/accept": {
+          "count": 1,
+          "mean": 133.599,
+          "p50": 133.599,
+          "p95": 133.599,
+          "p99": 133.599,
+          "max": 133.599
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec87a/accept": {
+          "count": 1,
+          "mean": 129.908,
+          "p50": 129.908,
+          "p95": 129.908,
+          "p99": 129.908,
+          "max": 129.908
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec87b/accept": {
+          "count": 1,
+          "mean": 188.785,
+          "p50": 188.785,
+          "p95": 188.785,
+          "p99": 188.785,
+          "max": 188.785
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec88e/accept": {
+          "count": 1,
+          "mean": 132.666,
+          "p50": 132.666,
+          "p95": 132.666,
+          "p99": 132.666,
+          "max": 132.666
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec89b/accept": {
+          "count": 1,
+          "mean": 153.47,
+          "p50": 153.47,
+          "p95": 153.47,
+          "p99": 153.47,
+          "max": 153.47
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec89c/accept": {
+          "count": 1,
+          "mean": 126.29,
+          "p50": 126.29,
+          "p95": 126.29,
+          "p99": 126.29,
+          "max": 126.29
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8a8/accept": {
+          "count": 1,
+          "mean": 136.826,
+          "p50": 136.826,
+          "p95": 136.826,
+          "p99": 136.826,
+          "max": 136.826
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8a9/accept": {
+          "count": 1,
+          "mean": 138.691,
+          "p50": 138.691,
+          "p95": 138.691,
+          "p99": 138.691,
+          "max": 138.691
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8bd/accept": {
+          "count": 1,
+          "mean": 127.83,
+          "p50": 127.83,
+          "p95": 127.83,
+          "p99": 127.83,
+          "max": 127.83
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8be/accept": {
+          "count": 1,
+          "mean": 140.612,
+          "p50": 140.612,
+          "p95": 140.612,
+          "p99": 140.612,
+          "max": 140.612
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8c4/accept": {
+          "count": 1,
+          "mean": 128.634,
+          "p50": 128.634,
+          "p95": 128.634,
+          "p99": 128.634,
+          "max": 128.634
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8d6/accept": {
+          "count": 1,
+          "mean": 121.976,
+          "p50": 121.976,
+          "p95": 121.976,
+          "p99": 121.976,
+          "max": 121.976
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8e0/accept": {
+          "count": 1,
+          "mean": 251.293,
+          "p50": 251.293,
+          "p95": 251.293,
+          "p99": 251.293,
+          "max": 251.293
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8e3/accept": {
+          "count": 1,
+          "mean": 111.906,
+          "p50": 111.906,
+          "p95": 111.906,
+          "p99": 111.906,
+          "max": 111.906
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8e5/accept": {
+          "count": 1,
+          "mean": 112.68,
+          "p50": 112.68,
+          "p95": 112.68,
+          "p99": 112.68,
+          "max": 112.68
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8eb/accept": {
+          "count": 1,
+          "mean": 130.197,
+          "p50": 130.197,
+          "p95": 130.197,
+          "p99": 130.197,
+          "max": 130.197
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8f2/accept": {
+          "count": 1,
+          "mean": 214.368,
+          "p50": 214.368,
+          "p95": 214.368,
+          "p99": 214.368,
+          "max": 214.368
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec8f7/accept": {
+          "count": 1,
+          "mean": 119.309,
+          "p50": 119.309,
+          "p95": 119.309,
+          "p99": 119.309,
+          "max": 119.309
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec90a/accept": {
+          "count": 1,
+          "mean": 131.032,
+          "p50": 131.032,
+          "p95": 131.032,
+          "p99": 131.032,
+          "max": 131.032
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec90c/accept": {
+          "count": 1,
+          "mean": 204.013,
+          "p50": 204.013,
+          "p95": 204.013,
+          "p99": 204.013,
+          "max": 204.013
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec911/accept": {
+          "count": 1,
+          "mean": 111.189,
+          "p50": 111.189,
+          "p95": 111.189,
+          "p99": 111.189,
+          "max": 111.189
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec923/accept": {
+          "count": 1,
+          "mean": 115.076,
+          "p50": 115.076,
+          "p95": 115.076,
+          "p99": 115.076,
+          "max": 115.076
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec926/accept": {
+          "count": 1,
+          "mean": 120.369,
+          "p50": 120.369,
+          "p95": 120.369,
+          "p99": 120.369,
+          "max": 120.369
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec928/accept": {
+          "count": 1,
+          "mean": 264.539,
+          "p50": 264.539,
+          "p95": 264.539,
+          "p99": 264.539,
+          "max": 264.539
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec935/accept": {
+          "count": 1,
+          "mean": 121.139,
+          "p50": 121.139,
+          "p95": 121.139,
+          "p99": 121.139,
+          "max": 121.139
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec93c/accept": {
+          "count": 1,
+          "mean": 266.542,
+          "p50": 266.542,
+          "p95": 266.542,
+          "p99": 266.542,
+          "max": 266.542
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec94b/accept": {
+          "count": 1,
+          "mean": 117.586,
+          "p50": 117.586,
+          "p95": 117.586,
+          "p99": 117.586,
+          "max": 117.586
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec94c/accept": {
+          "count": 1,
+          "mean": 128.014,
+          "p50": 128.014,
+          "p95": 128.014,
+          "p99": 128.014,
+          "max": 128.014
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec957/accept": {
+          "count": 1,
+          "mean": 127.802,
+          "p50": 127.802,
+          "p95": 127.802,
+          "p99": 127.802,
+          "max": 127.802
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec958/accept": {
+          "count": 1,
+          "mean": 140.841,
+          "p50": 140.841,
+          "p95": 140.841,
+          "p99": 140.841,
+          "max": 140.841
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec960/accept": {
+          "count": 1,
+          "mean": 127.543,
+          "p50": 127.543,
+          "p95": 127.543,
+          "p99": 127.543,
+          "max": 127.543
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec968/accept": {
+          "count": 1,
+          "mean": 157.431,
+          "p50": 157.431,
+          "p95": 157.431,
+          "p99": 157.431,
+          "max": 157.431
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec97c/accept": {
+          "count": 1,
+          "mean": 145.859,
+          "p50": 145.859,
+          "p95": 145.859,
+          "p99": 145.859,
+          "max": 145.859
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec981/accept": {
+          "count": 1,
+          "mean": 146.678,
+          "p50": 146.678,
+          "p95": 146.678,
+          "p99": 146.678,
+          "max": 146.678
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec98b/accept": {
+          "count": 1,
+          "mean": 109.86,
+          "p50": 109.86,
+          "p95": 109.86,
+          "p99": 109.86,
+          "max": 109.86
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec993/accept": {
+          "count": 1,
+          "mean": 103.156,
+          "p50": 103.156,
+          "p95": 103.156,
+          "p99": 103.156,
+          "max": 103.156
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec99d/accept": {
+          "count": 1,
+          "mean": 198.475,
+          "p50": 198.475,
+          "p95": 198.475,
+          "p99": 198.475,
+          "max": 198.475
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec99e/accept": {
+          "count": 1,
+          "mean": 138.792,
+          "p50": 138.792,
+          "p95": 138.792,
+          "p99": 138.792,
+          "max": 138.792
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec9a5/accept": {
+          "count": 1,
+          "mean": 130.799,
+          "p50": 130.799,
+          "p95": 130.799,
+          "p99": 130.799,
+          "max": 130.799
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec9aa/accept": {
+          "count": 1,
+          "mean": 257.499,
+          "p50": 257.499,
+          "p95": 257.499,
+          "p99": 257.499,
+          "max": 257.499
+        },
+        "POST /api/v1/auctions/6b252304cddbe5c6506ec9bc/accept": {
+          "count": 1,
+          "mean": 106.047,
+          "p50": 106.047,
+          "p95": 106.047,
+          "p99": 106.047,
+          "max": 106.047
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9c3/accept": {
+          "count": 1,
+          "mean": 116.496,
+          "p50": 116.496,
+          "p95": 116.496,
+          "p99": 116.496,
+          "max": 116.496
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9c4/accept": {
+          "count": 1,
+          "mean": 115.741,
+          "p50": 115.741,
+          "p95": 115.741,
+          "p99": 115.741,
+          "max": 115.741
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9d2/accept": {
+          "count": 1,
+          "mean": 109.458,
+          "p50": 109.458,
+          "p95": 109.458,
+          "p99": 109.458,
+          "max": 109.458
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9d3/accept": {
+          "count": 1,
+          "mean": 129.527,
+          "p50": 129.527,
+          "p95": 129.527,
+          "p99": 129.527,
+          "max": 129.527
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9d5/accept": {
+          "count": 1,
+          "mean": 260.806,
+          "p50": 260.806,
+          "p95": 260.806,
+          "p99": 260.806,
+          "max": 260.806
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9eb/accept": {
+          "count": 1,
+          "mean": 176.083,
+          "p50": 176.083,
+          "p95": 176.083,
+          "p99": 176.083,
+          "max": 176.083
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9ec/accept": {
+          "count": 1,
+          "mean": 111.358,
+          "p50": 111.358,
+          "p95": 111.358,
+          "p99": 111.358,
+          "max": 111.358
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ec9f5/accept": {
+          "count": 1,
+          "mean": 108.265,
+          "p50": 108.265,
+          "p95": 108.265,
+          "p99": 108.265,
+          "max": 108.265
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca02/accept": {
+          "count": 1,
+          "mean": 226.461,
+          "p50": 226.461,
+          "p95": 226.461,
+          "p99": 226.461,
+          "max": 226.461
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca05/accept": {
+          "count": 1,
+          "mean": 294.472,
+          "p50": 294.472,
+          "p95": 294.472,
+          "p99": 294.472,
+          "max": 294.472
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca06/accept": {
+          "count": 1,
+          "mean": 124.149,
+          "p50": 124.149,
+          "p95": 124.149,
+          "p99": 124.149,
+          "max": 124.149
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca10/accept": {
+          "count": 1,
+          "mean": 121.711,
+          "p50": 121.711,
+          "p95": 121.711,
+          "p99": 121.711,
+          "max": 121.711
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca1b/accept": {
+          "count": 1,
+          "mean": 125.948,
+          "p50": 125.948,
+          "p95": 125.948,
+          "p99": 125.948,
+          "max": 125.948
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca28/accept": {
+          "count": 1,
+          "mean": 119.238,
+          "p50": 119.238,
+          "p95": 119.238,
+          "p99": 119.238,
+          "max": 119.238
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca29/accept": {
+          "count": 1,
+          "mean": 117.448,
+          "p50": 117.448,
+          "p95": 117.448,
+          "p99": 117.448,
+          "max": 117.448
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca33/accept": {
+          "count": 1,
+          "mean": 120.999,
+          "p50": 120.999,
+          "p95": 120.999,
+          "p99": 120.999,
+          "max": 120.999
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca41/accept": {
+          "count": 1,
+          "mean": 132.308,
+          "p50": 132.308,
+          "p95": 132.308,
+          "p99": 132.308,
+          "max": 132.308
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca48/accept": {
+          "count": 1,
+          "mean": 129.222,
+          "p50": 129.222,
+          "p95": 129.222,
+          "p99": 129.222,
+          "max": 129.222
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca53/accept": {
+          "count": 1,
+          "mean": 107.783,
+          "p50": 107.783,
+          "p95": 107.783,
+          "p99": 107.783,
+          "max": 107.783
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca58/accept": {
+          "count": 1,
+          "mean": 397.245,
+          "p50": 397.245,
+          "p95": 397.245,
+          "p99": 397.245,
+          "max": 397.245
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca5d/accept": {
+          "count": 1,
+          "mean": 242.781,
+          "p50": 242.781,
+          "p95": 242.781,
+          "p99": 242.781,
+          "max": 242.781
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca6c/accept": {
+          "count": 1,
+          "mean": 136.738,
+          "p50": 136.738,
+          "p95": 136.738,
+          "p99": 136.738,
+          "max": 136.738
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca6e/accept": {
+          "count": 1,
+          "mean": 112.831,
+          "p50": 112.831,
+          "p95": 112.831,
+          "p99": 112.831,
+          "max": 112.831
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca75/accept": {
+          "count": 1,
+          "mean": 112.881,
+          "p50": 112.881,
+          "p95": 112.881,
+          "p99": 112.881,
+          "max": 112.881
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca78/accept": {
+          "count": 1,
+          "mean": 244.468,
+          "p50": 244.468,
+          "p95": 244.468,
+          "p99": 244.468,
+          "max": 244.468
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca8c/accept": {
+          "count": 1,
+          "mean": 103.192,
+          "p50": 103.192,
+          "p95": 103.192,
+          "p99": 103.192,
+          "max": 103.192
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca8d/accept": {
+          "count": 1,
+          "mean": 102.469,
+          "p50": 102.469,
+          "p95": 102.469,
+          "p99": 102.469,
+          "max": 102.469
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca8e/accept": {
+          "count": 1,
+          "mean": 106.883,
+          "p50": 106.883,
+          "p95": 106.883,
+          "p99": 106.883,
+          "max": 106.883
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506eca91/accept": {
+          "count": 1,
+          "mean": 109.136,
+          "p50": 109.136,
+          "p95": 109.136,
+          "p99": 109.136,
+          "max": 109.136
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecaad/accept": {
+          "count": 1,
+          "mean": 129.881,
+          "p50": 129.881,
+          "p95": 129.881,
+          "p99": 129.881,
+          "max": 129.881
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecab0/accept": {
+          "count": 1,
+          "mean": 108.453,
+          "p50": 108.453,
+          "p95": 108.453,
+          "p99": 108.453,
+          "max": 108.453
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecab3/accept": {
+          "count": 1,
+          "mean": 102.732,
+          "p50": 102.732,
+          "p95": 102.732,
+          "p99": 102.732,
+          "max": 102.732
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecabf/accept": {
+          "count": 1,
+          "mean": 147.441,
+          "p50": 147.441,
+          "p95": 147.441,
+          "p99": 147.441,
+          "max": 147.441
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecac2/accept": {
+          "count": 1,
+          "mean": 162.592,
+          "p50": 162.592,
+          "p95": 162.592,
+          "p99": 162.592,
+          "max": 162.592
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecad0/accept": {
+          "count": 1,
+          "mean": 161.675,
+          "p50": 161.675,
+          "p95": 161.675,
+          "p99": 161.675,
+          "max": 161.675
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecad1/accept": {
+          "count": 1,
+          "mean": 270.288,
+          "p50": 270.288,
+          "p95": 270.288,
+          "p99": 270.288,
+          "max": 270.288
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecadf/accept": {
+          "count": 1,
+          "mean": 123.795,
+          "p50": 123.795,
+          "p95": 123.795,
+          "p99": 123.795,
+          "max": 123.795
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecaec/accept": {
+          "count": 1,
+          "mean": 132.107,
+          "p50": 132.107,
+          "p95": 132.107,
+          "p99": 132.107,
+          "max": 132.107
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecaed/accept": {
+          "count": 1,
+          "mean": 128.952,
+          "p50": 128.952,
+          "p95": 128.952,
+          "p99": 128.952,
+          "max": 128.952
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecaf2/accept": {
+          "count": 1,
+          "mean": 233.651,
+          "p50": 233.651,
+          "p95": 233.651,
+          "p99": 233.651,
+          "max": 233.651
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecaf6/accept": {
+          "count": 1,
+          "mean": 195.379,
+          "p50": 195.379,
+          "p95": 195.379,
+          "p99": 195.379,
+          "max": 195.379
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb10/accept": {
+          "count": 1,
+          "mean": 164.561,
+          "p50": 164.561,
+          "p95": 164.561,
+          "p99": 164.561,
+          "max": 164.561
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb13/accept": {
+          "count": 1,
+          "mean": 160.189,
+          "p50": 160.189,
+          "p95": 160.189,
+          "p99": 160.189,
+          "max": 160.189
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb15/accept": {
+          "count": 1,
+          "mean": 156.447,
+          "p50": 156.447,
+          "p95": 156.447,
+          "p99": 156.447,
+          "max": 156.447
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb1d/accept": {
+          "count": 1,
+          "mean": 185.21,
+          "p50": 185.21,
+          "p95": 185.21,
+          "p99": 185.21,
+          "max": 185.21
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb21/accept": {
+          "count": 1,
+          "mean": 182.708,
+          "p50": 182.708,
+          "p95": 182.708,
+          "p99": 182.708,
+          "max": 182.708
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb33/accept": {
+          "count": 1,
+          "mean": 186.122,
+          "p50": 186.122,
+          "p95": 186.122,
+          "p99": 186.122,
+          "max": 186.122
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb34/accept": {
+          "count": 1,
+          "mean": 364.453,
+          "p50": 364.453,
+          "p95": 364.453,
+          "p99": 364.453,
+          "max": 364.453
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb40/accept": {
+          "count": 1,
+          "mean": 108.842,
+          "p50": 108.842,
+          "p95": 108.842,
+          "p99": 108.842,
+          "max": 108.842
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb41/accept": {
+          "count": 1,
+          "mean": 114.607,
+          "p50": 114.607,
+          "p95": 114.607,
+          "p99": 114.607,
+          "max": 114.607
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb4f/accept": {
+          "count": 1,
+          "mean": 114.23,
+          "p50": 114.23,
+          "p95": 114.23,
+          "p99": 114.23,
+          "max": 114.23
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb5d/accept": {
+          "count": 1,
+          "mean": 181.449,
+          "p50": 181.449,
+          "p95": 181.449,
+          "p99": 181.449,
+          "max": 181.449
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb5e/accept": {
+          "count": 1,
+          "mean": 107.228,
+          "p50": 107.228,
+          "p95": 107.228,
+          "p99": 107.228,
+          "max": 107.228
+        },
+        "POST /api/v1/auctions/6b252305cddbe5c6506ecb5f/accept": {
+          "count": 1,
+          "mean": 129.18,
+          "p50": 129.18,
+          "p95": 129.18,
+          "p99": 129.18,
+          "max": 129.18
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecb74/accept": {
+          "count": 1,
+          "mean": 125.792,
+          "p50": 125.792,
+          "p95": 125.792,
+          "p99": 125.792,
+          "max": 125.792
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecb77/accept": {
+          "count": 1,
+          "mean": 151.346,
+          "p50": 151.346,
+          "p95": 151.346,
+          "p99": 151.346,
+          "max": 151.346
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecb82/accept": {
+          "count": 1,
+          "mean": 118.28,
+          "p50": 118.28,
+          "p95": 118.28,
+          "p99": 118.28,
+          "max": 118.28
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecb83/accept": {
+          "count": 1,
+          "mean": 141.992,
+          "p50": 141.992,
+          "p95": 141.992,
+          "p99": 141.992,
+          "max": 141.992
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecb84/accept": {
+          "count": 1,
+          "mean": 110.422,
+          "p50": 110.422,
+          "p95": 110.422,
+          "p99": 110.422,
+          "max": 110.422
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecb94/accept": {
+          "count": 1,
+          "mean": 142.491,
+          "p50": 142.491,
+          "p95": 142.491,
+          "p99": 142.491,
+          "max": 142.491
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecb9e/accept": {
+          "count": 1,
+          "mean": 177.413,
+          "p50": 177.413,
+          "p95": 177.413,
+          "p99": 177.413,
+          "max": 177.413
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecba9/accept": {
+          "count": 1,
+          "mean": 217.751,
+          "p50": 217.751,
+          "p95": 217.751,
+          "p99": 217.751,
+          "max": 217.751
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbb5/accept": {
+          "count": 1,
+          "mean": 116.884,
+          "p50": 116.884,
+          "p95": 116.884,
+          "p99": 116.884,
+          "max": 116.884
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbbf/accept": {
+          "count": 1,
+          "mean": 131.603,
+          "p50": 131.603,
+          "p95": 131.603,
+          "p99": 131.603,
+          "max": 131.603
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbc0/accept": {
+          "count": 1,
+          "mean": 132.259,
+          "p50": 132.259,
+          "p95": 132.259,
+          "p99": 132.259,
+          "max": 132.259
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbc1/accept": {
+          "count": 1,
+          "mean": 227.986,
+          "p50": 227.986,
+          "p95": 227.986,
+          "p99": 227.986,
+          "max": 227.986
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbc7/accept": {
+          "count": 1,
+          "mean": 130.019,
+          "p50": 130.019,
+          "p95": 130.019,
+          "p99": 130.019,
+          "max": 130.019
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbd2/accept": {
+          "count": 1,
+          "mean": 137.247,
+          "p50": 137.247,
+          "p95": 137.247,
+          "p99": 137.247,
+          "max": 137.247
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbd7/accept": {
+          "count": 1,
+          "mean": 139.09,
+          "p50": 139.09,
+          "p95": 139.09,
+          "p99": 139.09,
+          "max": 139.09
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbe6/accept": {
+          "count": 1,
+          "mean": 132.788,
+          "p50": 132.788,
+          "p95": 132.788,
+          "p99": 132.788,
+          "max": 132.788
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecbf9/accept": {
+          "count": 1,
+          "mean": 112.453,
+          "p50": 112.453,
+          "p95": 112.453,
+          "p99": 112.453,
+          "max": 112.453
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc02/accept": {
+          "count": 1,
+          "mean": 110.581,
+          "p50": 110.581,
+          "p95": 110.581,
+          "p99": 110.581,
+          "max": 110.581
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc05/accept": {
+          "count": 1,
+          "mean": 101.348,
+          "p50": 101.348,
+          "p95": 101.348,
+          "p99": 101.348,
+          "max": 101.348
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc06/accept": {
+          "count": 1,
+          "mean": 107.743,
+          "p50": 107.743,
+          "p95": 107.743,
+          "p99": 107.743,
+          "max": 107.743
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc07/accept": {
+          "count": 1,
+          "mean": 353.229,
+          "p50": 353.229,
+          "p95": 353.229,
+          "p99": 353.229,
+          "max": 353.229
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc17/accept": {
+          "count": 1,
+          "mean": 138.8,
+          "p50": 138.8,
+          "p95": 138.8,
+          "p99": 138.8,
+          "max": 138.8
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc1a/accept": {
+          "count": 1,
+          "mean": 143.504,
+          "p50": 143.504,
+          "p95": 143.504,
+          "p99": 143.504,
+          "max": 143.504
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc23/accept": {
+          "count": 1,
+          "mean": 155.64,
+          "p50": 155.64,
+          "p95": 155.64,
+          "p99": 155.64,
+          "max": 155.64
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc2a/accept": {
+          "count": 1,
+          "mean": 111.897,
+          "p50": 111.897,
+          "p95": 111.897,
+          "p99": 111.897,
+          "max": 111.897
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc37/accept": {
+          "count": 1,
+          "mean": 119.532,
+          "p50": 119.532,
+          "p95": 119.532,
+          "p99": 119.532,
+          "max": 119.532
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc43/accept": {
+          "count": 1,
+          "mean": 265.561,
+          "p50": 265.561,
+          "p95": 265.561,
+          "p99": 265.561,
+          "max": 265.561
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc46/accept": {
+          "count": 1,
+          "mean": 132.786,
+          "p50": 132.786,
+          "p95": 132.786,
+          "p99": 132.786,
+          "max": 132.786
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc48/accept": {
+          "count": 1,
+          "mean": 122.177,
+          "p50": 122.177,
+          "p95": 122.177,
+          "p99": 122.177,
+          "max": 122.177
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc4d/accept": {
+          "count": 1,
+          "mean": 120.693,
+          "p50": 120.693,
+          "p95": 120.693,
+          "p99": 120.693,
+          "max": 120.693
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc5f/accept": {
+          "count": 1,
+          "mean": 122.927,
+          "p50": 122.927,
+          "p95": 122.927,
+          "p99": 122.927,
+          "max": 122.927
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc68/accept": {
+          "count": 1,
+          "mean": 194.721,
+          "p50": 194.721,
+          "p95": 194.721,
+          "p99": 194.721,
+          "max": 194.721
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc69/accept": {
+          "count": 1,
+          "mean": 138.565,
+          "p50": 138.565,
+          "p95": 138.565,
+          "p99": 138.565,
+          "max": 138.565
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc75/accept": {
+          "count": 1,
+          "mean": 125.813,
+          "p50": 125.813,
+          "p95": 125.813,
+          "p99": 125.813,
+          "max": 125.813
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc76/accept": {
+          "count": 1,
+          "mean": 120.305,
+          "p50": 120.305,
+          "p95": 120.305,
+          "p99": 120.305,
+          "max": 120.305
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc87/accept": {
+          "count": 1,
+          "mean": 146.709,
+          "p50": 146.709,
+          "p95": 146.709,
+          "p99": 146.709,
+          "max": 146.709
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc8d/accept": {
+          "count": 1,
+          "mean": 182.415,
+          "p50": 182.415,
+          "p95": 182.415,
+          "p99": 182.415,
+          "max": 182.415
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecc92/accept": {
+          "count": 1,
+          "mean": 137.019,
+          "p50": 137.019,
+          "p95": 137.019,
+          "p99": 137.019,
+          "max": 137.019
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecca1/accept": {
+          "count": 1,
+          "mean": 128.457,
+          "p50": 128.457,
+          "p95": 128.457,
+          "p99": 128.457,
+          "max": 128.457
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccab/accept": {
+          "count": 1,
+          "mean": 98.882,
+          "p50": 98.882,
+          "p95": 98.882,
+          "p99": 98.882,
+          "max": 98.882
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccb2/accept": {
+          "count": 1,
+          "mean": 214.437,
+          "p50": 214.437,
+          "p95": 214.437,
+          "p99": 214.437,
+          "max": 214.437
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccba/accept": {
+          "count": 1,
+          "mean": 191.897,
+          "p50": 191.897,
+          "p95": 191.897,
+          "p99": 191.897,
+          "max": 191.897
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccbb/accept": {
+          "count": 1,
+          "mean": 182.116,
+          "p50": 182.116,
+          "p95": 182.116,
+          "p99": 182.116,
+          "max": 182.116
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccc3/accept": {
+          "count": 1,
+          "mean": 160.134,
+          "p50": 160.134,
+          "p95": 160.134,
+          "p99": 160.134,
+          "max": 160.134
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccce/accept": {
+          "count": 1,
+          "mean": 129.642,
+          "p50": 129.642,
+          "p95": 129.642,
+          "p99": 129.642,
+          "max": 129.642
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccd5/accept": {
+          "count": 1,
+          "mean": 248.938,
+          "p50": 248.938,
+          "p95": 248.938,
+          "p99": 248.938,
+          "max": 248.938
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506eccd6/accept": {
+          "count": 1,
+          "mean": 110.377,
+          "p50": 110.377,
+          "p95": 110.377,
+          "p99": 110.377,
+          "max": 110.377
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecce2/accept": {
+          "count": 1,
+          "mean": 223.143,
+          "p50": 223.143,
+          "p95": 223.143,
+          "p99": 223.143,
+          "max": 223.143
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecce7/accept": {
+          "count": 1,
+          "mean": 240.97,
+          "p50": 240.97,
+          "p95": 240.97,
+          "p99": 240.97,
+          "max": 240.97
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecced/accept": {
+          "count": 1,
+          "mean": 114.484,
+          "p50": 114.484,
+          "p95": 114.484,
+          "p99": 114.484,
+          "max": 114.484
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecd03/accept": {
+          "count": 1,
+          "mean": 108.26,
+          "p50": 108.26,
+          "p95": 108.26,
+          "p99": 108.26,
+          "max": 108.26
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecd05/accept": {
+          "count": 1,
+          "mean": 132.563,
+          "p50": 132.563,
+          "p95": 132.563,
+          "p99": 132.563,
+          "max": 132.563
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecd09/accept": {
+          "count": 1,
+          "mean": 191.537,
+          "p50": 191.537,
+          "p95": 191.537,
+          "p99": 191.537,
+          "max": 191.537
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecd12/accept": {
+          "count": 1,
+          "mean": 139.981,
+          "p50": 139.981,
+          "p95": 139.981,
+          "p99": 139.981,
+          "max": 139.981
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecd13/accept": {
+          "count": 1,
+          "mean": 143.719,
+          "p50": 143.719,
+          "p95": 143.719,
+          "p99": 143.719,
+          "max": 143.719
+        },
+        "POST /api/v1/auctions/6b252306cddbe5c6506ecd22/accept": {
+          "count": 1,
+          "mean": 145.876,
+          "p50": 145.876,
+          "p95": 145.876,
+          "p99": 145.876,
+          "max": 145.876
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd2b/accept": {
+          "count": 1,
+          "mean": 122.231,
+          "p50": 122.231,
+          "p95": 122.231,
+          "p99": 122.231,
+          "max": 122.231
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd43/accept": {
+          "count": 1,
+          "mean": 166.986,
+          "p50": 166.986,
+          "p95": 166.986,
+          "p99": 166.986,
+          "max": 166.986
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd46/accept": {
+          "count": 1,
+          "mean": 115.255,
+          "p50": 115.255,
+          "p95": 115.255,
+          "p99": 115.255,
+          "max": 115.255
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd49/accept": {
+          "count": 1,
+          "mean": 114.956,
+          "p50": 114.956,
+          "p95": 114.956,
+          "p99": 114.956,
+          "max": 114.956
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd52/accept": {
+          "count": 1,
+          "mean": 176.448,
+          "p50": 176.448,
+          "p95": 176.448,
+          "p99": 176.448,
+          "max": 176.448
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd53/accept": {
+          "count": 1,
+          "mean": 219.088,
+          "p50": 219.088,
+          "p95": 219.088,
+          "p99": 219.088,
+          "max": 219.088
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd5a/accept": {
+          "count": 1,
+          "mean": 112.181,
+          "p50": 112.181,
+          "p95": 112.181,
+          "p99": 112.181,
+          "max": 112.181
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd61/accept": {
+          "count": 1,
+          "mean": 117.268,
+          "p50": 117.268,
+          "p95": 117.268,
+          "p99": 117.268,
+          "max": 117.268
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd6f/accept": {
+          "count": 1,
+          "mean": 130.403,
+          "p50": 130.403,
+          "p95": 130.403,
+          "p99": 130.403,
+          "max": 130.403
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd75/accept": {
+          "count": 1,
+          "mean": 125.076,
+          "p50": 125.076,
+          "p95": 125.076,
+          "p99": 125.076,
+          "max": 125.076
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd76/accept": {
+          "count": 1,
+          "mean": 164.561,
+          "p50": 164.561,
+          "p95": 164.561,
+          "p99": 164.561,
+          "max": 164.561
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd8b/accept": {
+          "count": 1,
+          "mean": 195.543,
+          "p50": 195.543,
+          "p95": 195.543,
+          "p99": 195.543,
+          "max": 195.543
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd90/accept": {
+          "count": 1,
+          "mean": 107.548,
+          "p50": 107.548,
+          "p95": 107.548,
+          "p99": 107.548,
+          "max": 107.548
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecd93/accept": {
+          "count": 1,
+          "mean": 174.403,
+          "p50": 174.403,
+          "p95": 174.403,
+          "p99": 174.403,
+          "max": 174.403
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecda0/accept": {
+          "count": 1,
+          "mean": 105.568,
+          "p50": 105.568,
+          "p95": 105.568,
+          "p99": 105.568,
+          "max": 105.568
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecda2/accept": {
+          "count": 1,
+          "mean": 304.726,
+          "p50": 304.726,
+          "p95": 304.726,
+          "p99": 304.726,
+          "max": 304.726
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdaf/accept": {
+          "count": 1,
+          "mean": 160.334,
+          "p50": 160.334,
+          "p95": 160.334,
+          "p99": 160.334,
+          "max": 160.334
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdb0/accept": {
+          "count": 1,
+          "mean": 112.273,
+          "p50": 112.273,
+          "p95": 112.273,
+          "p99": 112.273,
+          "max": 112.273
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdb4/accept": {
+          "count": 1,
+          "mean": 209.027,
+          "p50": 209.027,
+          "p95": 209.027,
+          "p99": 209.027,
+          "max": 209.027
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdc5/accept": {
+          "count": 1,
+          "mean": 216.323,
+          "p50": 216.323,
+          "p95": 216.323,
+          "p99": 216.323,
+          "max": 216.323
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdc6/accept": {
+          "count": 1,
+          "mean": 158.201,
+          "p50": 158.201,
+          "p95": 158.201,
+          "p99": 158.201,
+          "max": 158.201
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdd3/accept": {
+          "count": 1,
+          "mean": 178.314,
+          "p50": 178.314,
+          "p95": 178.314,
+          "p99": 178.314,
+          "max": 178.314
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecddf/accept": {
+          "count": 1,
+          "mean": 142.504,
+          "p50": 142.504,
+          "p95": 142.504,
+          "p99": 142.504,
+          "max": 142.504
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecde7/accept": {
+          "count": 1,
+          "mean": 176.003,
+          "p50": 176.003,
+          "p95": 176.003,
+          "p99": 176.003,
+          "max": 176.003
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdea/accept": {
+          "count": 1,
+          "mean": 171.705,
+          "p50": 171.705,
+          "p95": 171.705,
+          "p99": 171.705,
+          "max": 171.705
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ecdeb/accept": {
+          "count": 1,
+          "mean": 194.515,
+          "p50": 194.515,
+          "p95": 194.515,
+          "p99": 194.515,
+          "max": 194.515
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece05/accept": {
+          "count": 1,
+          "mean": 173.935,
+          "p50": 173.935,
+          "p95": 173.935,
+          "p99": 173.935,
+          "max": 173.935
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece0d/accept": {
+          "count": 1,
+          "mean": 260.647,
+          "p50": 260.647,
+          "p95": 260.647,
+          "p99": 260.647,
+          "max": 260.647
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece11/accept": {
+          "count": 1,
+          "mean": 253.528,
+          "p50": 253.528,
+          "p95": 253.528,
+          "p99": 253.528,
+          "max": 253.528
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece1d/accept": {
+          "count": 1,
+          "mean": 179.843,
+          "p50": 179.843,
+          "p95": 179.843,
+          "p99": 179.843,
+          "max": 179.843
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece1e/accept": {
+          "count": 1,
+          "mean": 164.041,
+          "p50": 164.041,
+          "p95": 164.041,
+          "p99": 164.041,
+          "max": 164.041
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece21/accept": {
+          "count": 1,
+          "mean": 163.778,
+          "p50": 163.778,
+          "p95": 163.778,
+          "p99": 163.778,
+          "max": 163.778
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece2a/accept": {
+          "count": 1,
+          "mean": 185.66,
+          "p50": 185.66,
+          "p95": 185.66,
+          "p99": 185.66,
+          "max": 185.66
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece2f/accept": {
+          "count": 1,
+          "mean": 199.56,
+          "p50": 199.56,
+          "p95": 199.56,
+          "p99": 199.56,
+          "max": 199.56
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece32/accept": {
+          "count": 1,
+          "mean": 196.363,
+          "p50": 196.363,
+          "p95": 196.363,
+          "p99": 196.363,
+          "max": 196.363
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece44/accept": {
+          "count": 1,
+          "mean": 292.396,
+          "p50": 292.396,
+          "p95": 292.396,
+          "p99": 292.396,
+          "max": 292.396
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece52/accept": {
+          "count": 1,
+          "mean": 160.961,
+          "p50": 160.961,
+          "p95": 160.961,
+          "p99": 160.961,
+          "max": 160.961
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece5f/accept": {
+          "count": 1,
+          "mean": 142.085,
+          "p50": 142.085,
+          "p95": 142.085,
+          "p99": 142.085,
+          "max": 142.085
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece60/accept": {
+          "count": 1,
+          "mean": 184.366,
+          "p50": 184.366,
+          "p95": 184.366,
+          "p99": 184.366,
+          "max": 184.366
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece61/accept": {
+          "count": 1,
+          "mean": 224.126,
+          "p50": 224.126,
+          "p95": 224.126,
+          "p99": 224.126,
+          "max": 224.126
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece68/accept": {
+          "count": 1,
+          "mean": 235.609,
+          "p50": 235.609,
+          "p95": 235.609,
+          "p99": 235.609,
+          "max": 235.609
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece72/accept": {
+          "count": 1,
+          "mean": 157.722,
+          "p50": 157.722,
+          "p95": 157.722,
+          "p99": 157.722,
+          "max": 157.722
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece74/accept": {
+          "count": 1,
+          "mean": 174.177,
+          "p50": 174.177,
+          "p95": 174.177,
+          "p99": 174.177,
+          "max": 174.177
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece8b/accept": {
+          "count": 1,
+          "mean": 227.465,
+          "p50": 227.465,
+          "p95": 227.465,
+          "p99": 227.465,
+          "max": 227.465
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece8c/accept": {
+          "count": 1,
+          "mean": 240.843,
+          "p50": 240.843,
+          "p95": 240.843,
+          "p99": 240.843,
+          "max": 240.843
+        },
+        "POST /api/v1/auctions/6b252307cddbe5c6506ece9b/accept": {
+          "count": 1,
+          "mean": 323.344,
+          "p50": 323.344,
+          "p95": 323.344,
+          "p99": 323.344,
+          "max": 323.344
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecea0/accept": {
+          "count": 1,
+          "mean": 174.65,
+          "p50": 174.65,
+          "p95": 174.65,
+          "p99": 174.65,
+          "max": 174.65
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecead/accept": {
+          "count": 1,
+          "mean": 159.332,
+          "p50": 159.332,
+          "p95": 159.332,
+          "p99": 159.332,
+          "max": 159.332
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506eceb1/accept": {
+          "count": 1,
+          "mean": 227.307,
+          "p50": 227.307,
+          "p95": 227.307,
+          "p99": 227.307,
+          "max": 227.307
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506eceb3/accept": {
+          "count": 1,
+          "mean": 191.43,
+          "p50": 191.43,
+          "p95": 191.43,
+          "p99": 191.43,
+          "max": 191.43
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506eceb9/accept": {
+          "count": 1,
+          "mean": 145.805,
+          "p50": 145.805,
+          "p95": 145.805,
+          "p99": 145.805,
+          "max": 145.805
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecec2/accept": {
+          "count": 1,
+          "mean": 219.426,
+          "p50": 219.426,
+          "p95": 219.426,
+          "p99": 219.426,
+          "max": 219.426
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecec9/accept": {
+          "count": 1,
+          "mean": 139.799,
+          "p50": 139.799,
+          "p95": 139.799,
+          "p99": 139.799,
+          "max": 139.799
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506eced3/accept": {
+          "count": 1,
+          "mean": 119.32,
+          "p50": 119.32,
+          "p95": 119.32,
+          "p99": 119.32,
+          "max": 119.32
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecee1/accept": {
+          "count": 1,
+          "mean": 173.444,
+          "p50": 173.444,
+          "p95": 173.444,
+          "p99": 173.444,
+          "max": 173.444
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506eceea/accept": {
+          "count": 1,
+          "mean": 231.665,
+          "p50": 231.665,
+          "p95": 231.665,
+          "p99": 231.665,
+          "max": 231.665
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506eceef/accept": {
+          "count": 1,
+          "mean": 126.744,
+          "p50": 126.744,
+          "p95": 126.744,
+          "p99": 126.744,
+          "max": 126.744
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecef2/accept": {
+          "count": 1,
+          "mean": 105.069,
+          "p50": 105.069,
+          "p95": 105.069,
+          "p99": 105.069,
+          "max": 105.069
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecefd/accept": {
+          "count": 1,
+          "mean": 231.333,
+          "p50": 231.333,
+          "p95": 231.333,
+          "p99": 231.333,
+          "max": 231.333
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf00/accept": {
+          "count": 1,
+          "mean": 116.995,
+          "p50": 116.995,
+          "p95": 116.995,
+          "p99": 116.995,
+          "max": 116.995
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf0d/accept": {
+          "count": 1,
+          "mean": 146.518,
+          "p50": 146.518,
+          "p95": 146.518,
+          "p99": 146.518,
+          "max": 146.518
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf0f/accept": {
+          "count": 1,
+          "mean": 131.54,
+          "p50": 131.54,
+          "p95": 131.54,
+          "p99": 131.54,
+          "max": 131.54
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf20/accept": {
+          "count": 1,
+          "mean": 120.962,
+          "p50": 120.962,
+          "p95": 120.962,
+          "p99": 120.962,
+          "max": 120.962
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf21/accept": {
+          "count": 1,
+          "mean": 127.959,
+          "p50": 127.959,
+          "p95": 127.959,
+          "p99": 127.959,
+          "max": 127.959
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf30/accept": {
+          "count": 1,
+          "mean": 134.529,
+          "p50": 134.529,
+          "p95": 134.529,
+          "p99": 134.529,
+          "max": 134.529
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf32/accept": {
+          "count": 1,
+          "mean": 211.576,
+          "p50": 211.576,
+          "p95": 211.576,
+          "p99": 211.576,
+          "max": 211.576
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf43/accept": {
+          "count": 1,
+          "mean": 115.577,
+          "p50": 115.577,
+          "p95": 115.577,
+          "p99": 115.577,
+          "max": 115.577
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf44/accept": {
+          "count": 1,
+          "mean": 131.066,
+          "p50": 131.066,
+          "p95": 131.066,
+          "p99": 131.066,
+          "max": 131.066
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf51/accept": {
+          "count": 1,
+          "mean": 114,
+          "p50": 114,
+          "p95": 114,
+          "p99": 114,
+          "max": 114
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf5a/accept": {
+          "count": 1,
+          "mean": 127.336,
+          "p50": 127.336,
+          "p95": 127.336,
+          "p99": 127.336,
+          "max": 127.336
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf60/accept": {
+          "count": 1,
+          "mean": 131.505,
+          "p50": 131.505,
+          "p95": 131.505,
+          "p99": 131.505,
+          "max": 131.505
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf64/accept": {
+          "count": 1,
+          "mean": 125.483,
+          "p50": 125.483,
+          "p95": 125.483,
+          "p99": 125.483,
+          "max": 125.483
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf6d/accept": {
+          "count": 1,
+          "mean": 207.927,
+          "p50": 207.927,
+          "p95": 207.927,
+          "p99": 207.927,
+          "max": 207.927
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf76/accept": {
+          "count": 1,
+          "mean": 136.117,
+          "p50": 136.117,
+          "p95": 136.117,
+          "p99": 136.117,
+          "max": 136.117
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf84/accept": {
+          "count": 1,
+          "mean": 141.037,
+          "p50": 141.037,
+          "p95": 141.037,
+          "p99": 141.037,
+          "max": 141.037
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf89/accept": {
+          "count": 1,
+          "mean": 123.008,
+          "p50": 123.008,
+          "p95": 123.008,
+          "p99": 123.008,
+          "max": 123.008
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf93/accept": {
+          "count": 1,
+          "mean": 132.394,
+          "p50": 132.394,
+          "p95": 132.394,
+          "p99": 132.394,
+          "max": 132.394
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecf96/accept": {
+          "count": 1,
+          "mean": 126.033,
+          "p50": 126.033,
+          "p95": 126.033,
+          "p99": 126.033,
+          "max": 126.033
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecfa7/accept": {
+          "count": 1,
+          "mean": 122.509,
+          "p50": 122.509,
+          "p95": 122.509,
+          "p99": 122.509,
+          "max": 122.509
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecfac/accept": {
+          "count": 1,
+          "mean": 141.519,
+          "p50": 141.519,
+          "p95": 141.519,
+          "p99": 141.519,
+          "max": 141.519
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecfad/accept": {
+          "count": 1,
+          "mean": 127.18,
+          "p50": 127.18,
+          "p95": 127.18,
+          "p99": 127.18,
+          "max": 127.18
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecfaf/accept": {
+          "count": 1,
+          "mean": 114.111,
+          "p50": 114.111,
+          "p95": 114.111,
+          "p99": 114.111,
+          "max": 114.111
+        },
+        "POST /api/v1/auctions/6b252308cddbe5c6506ecfc0/accept": {
+          "count": 1,
+          "mean": 95.634,
+          "p50": 95.634,
+          "p95": 95.634,
+          "p99": 95.634,
+          "max": 95.634
+        }
+      }
+    },
+    "invariants": {
+      "ok": true,
+      "problems": []
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "kind": "auctions",
+  "label": "a3-sales-1-at-a-time-r1",
+  "environment": {
+    "capturedAt": "2026-12-18T12:07:37.100Z",
+    "hardware": {
+      "cpuModel": "Apple M1",
+      "logicalCores": 8,
+      "totalMemoryGB": 8,
+      "platform": "darwin",
+      "osRelease": "27.0.0",
+      "arch": "arm64"
+    },
+    "software": {
+      "node": "v22.20.0",
+      "v8": "12.4.254.21-node.33"
+    },
+    "git": {
+      "commit": "a0bf2de",
+      "uncommittedChanges": true
+    }
+  },
+  "config": {
+    "mode": "throughput",
+    "rounds": 30,
+    "buyers": 10,
+    "auctions": 200,
+    "concurrency": 1,
+    "warmup": 30,
+    "seed": 1,
+    "traders": 100,
+    "instruments": 4
+  },
+  "results": {
+    "auctionsAttempted": 200,
+    "auctionsCompleted": 200,
+    "wallSeconds": 18.74,
+    "auctionsPerSec": 10.7,
+    "requestsPerSec": 21.3,
+    "createMs": {
+      "count": 200,
+      "min": 7.189125000000786,
+      "max": 24.041041000000405,
+      "mean": 13.052284780000004,
+      "p50": 13.02416699999958,
+      "p90": 15.635917000003246,
+      "p95": 17.385458000000654,
+      "p99": 19.529292000001078,
+      "p999": 24.041041000000405
+    },
+    "acceptMs": {
+      "count": 200,
+      "min": 66.53070799999841,
+      "max": 143.7899580000003,
+      "mean": 80.56505457000002,
+      "p50": 78.84550000000127,
+      "p90": 87.25450000000001,
+      "p95": 91.40116599999965,
+      "p99": 123.16391699999986,
+      "p999": 143.7899580000003
+    },
+    "failures": {},
+    "trace": null,
+    "invariants": {
+      "ok": true,
+      "problems": []
+    }
+  }
+}
