@@ -8,7 +8,7 @@ import analyticsRoutes from '../modules/analytics/analytics.routes.js';
 import ordersRoutes from '../modules/orders/orders.routes.js';
 import tradesRoutes from '../modules/orders/trades.routes.js';
 import marketDataRoutes from '../modules/market-data/marketData.routes.js';
-
+import auctionsRoutes from '../modules/auctions/auctions.routes.js';
 export const apiRouter = Router();
 
 apiRouter.use('/auth', authRoutes);
@@ -19,4 +19,5 @@ apiRouter.use('/analytics', analyticsRoutes);
 apiRouter.use('/orders', ordersRoutes);
 apiRouter.use('/trades', tradesRoutes);
 apiRouter.use('/markets', marketDataRoutes);
+apiRouter.use('/auctions', auctionsRoutes);
 apiRouter.use('/', assetsRoutes); // /categories, /instruments, /portfolio (keep last)

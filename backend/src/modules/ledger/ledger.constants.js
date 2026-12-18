@@ -4,6 +4,7 @@ export const TX_TYPE = Object.freeze({
   RESERVE: 'RESERVE',
   RELEASE: 'RELEASE',
   TRADE_SETTLEMENT: 'TRADE_SETTLEMENT',
+  AUCTION_SALE: 'AUCTION_SALE',
 });
 
 export const ENTRY_DIRECTION = Object.freeze({ DEBIT: 'DEBIT', CREDIT: 'CREDIT' });

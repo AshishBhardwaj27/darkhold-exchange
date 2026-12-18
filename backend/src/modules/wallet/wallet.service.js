@@ -201,3 +201,17 @@ export function settleTrade({ tradeId, buyerId, sellerId, paymentPaise, refundTo
     session
   );
 }
+
+/** An auction sale: the buyer's available money pays the seller directly (nothing is reserved first). */
+export function settleAuctionSale({ auctionId, buyerId, sellerId, amountPaise }, session) {
+  return postTransfers(
+    {
+      type: TX_TYPE.AUCTION_SALE,
+      uniqueRef: `auction:${auctionId}`, // a second settlement of the same auction is impossible
+      transfers: [{ from: ACCOUNT.userAvailable(buyerId), to: ACCOUNT.userAvailable(sellerId), amountPaise }],
+      actorId: buyerId,
+      description: `Purchase from auction ${auctionId}`,
+    },
+    session
+  );
+}
