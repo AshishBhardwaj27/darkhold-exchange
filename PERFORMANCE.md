@@ -339,12 +339,7 @@ The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** o
 - **Run-to-run variability:** Small/medium batches exhibited higher dispersion (up to **36.4% CV** for `array` at `1,000` ops / 50 levels and **71.4% CV** for `heap` at `10,000` ops / 50 levels), whereas `100,000`-op runs stabilized at **7.3%–12.2% CV**. Keeping `BookSide` avoids lazy-deletion heap bloat on typical books while delivering higher median throughput on narrow and medium books.
 
 ### Candidate Phase 2 optimizations (not yet implemented)
-| Candidate change | Target metric | Expected mechanism | Status |
-|---|---|---|---|
-| Append `_id: 1` to `{ ownerId: 1, instrumentId: 1, status: 1 }` on `AssetUnit` | Sell-ticket query `docsExamined` | Reduced examined documents from 217 to 5 in the recorded before/after plans | Implemented |
-| Combine or streamline two-phase order settlement transactions | HTTP write req/s & p95/p99 | Reduces MongoDB replica-set transaction round-trips per order | Proposed (Phase 2) |
-| Cache/denormalize `GET /instruments` catalog enrichment | `reads` p99 (`instruments` currently **15,021.7 ms**) | Avoids repeated multi-collection joins under read saturation | Proposed (Phase 2) |
-| Multi-process market sharding + Redis pub/sub fan-out | Aggregate HTTP & WS scale across cores/processes | Scales beyond single Node process and per-process `orderQueue` | Proposed (Phase 2) |
+See [docs/performance-backlog.md](docs/performance-backlog.md).
 
 ## Known limitations
 

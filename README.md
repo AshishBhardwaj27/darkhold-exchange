@@ -142,6 +142,8 @@ the measured results, the hardware they were measured on, and what was learned f
 | [docs/realtime.md](docs/realtime.md) | WebSocket events and the order-book sync algorithm |
 | [docs/benchmarking.md](docs/benchmarking.md) | Benchmark method and commands |
 | [docs/interview-guide.md](docs/interview-guide.md) | Talking points and likely questions |
+| [docs/auctions.md](docs/auctions.md) | Dutch auction design (Phase 2) |
+| [docs/performance-backlog.md](docs/performance-backlog.md) | Known performance follow-ups |
 
 ## Project structure
 
@@ -189,7 +191,7 @@ darkhold-exchange/
 ## Roadmap
 
 Not implemented yet (planned as Phase 2): **Dutch auctions**, **Redis Streams** for order events, partitioning markets
-across processes, and before-and-after performance optimisations. Smaller ideas: price-history charts, a notification
+across processes, and before-and-after performance optimisations. Dutch auction design: [docs/auctions.md](docs/auctions.md). Performance follow-ups: [docs/performance-backlog.md](docs/performance-backlog.md). Smaller ideas: price-history charts, a notification
 inbox, refresh-token sessions, end-to-end browser tests.
 
 ## Working on it together

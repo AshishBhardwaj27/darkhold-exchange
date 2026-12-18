@@ -1,0 +1,15 @@
+export const AUCTION_STATUS = Object.freeze({
+  ACTIVE: 'ACTIVE',
+  SOLD: 'SOLD',
+  EXPIRED: 'EXPIRED',
+  CANCELLED: 'CANCELLED',
+});
+
+export const AUCTION_LIMITS = Object.freeze({
+  MIN_QUANTITY: 1,
+  MAX_QUANTITY: 100,
+  MIN_INTERVAL_SECONDS: 5,
+  MAX_INTERVAL_SECONDS: 24 * 60 * 60,
+  MAX_DROPS: 1000,
+  MAX_DURATION_MS: 7 * 24 * 60 * 60 * 1000,
+});
