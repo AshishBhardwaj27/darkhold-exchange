@@ -6,7 +6,7 @@ order book**.
 
 ![CI](https://github.com/AshishBhardwaj27/darkhold-exchange/actions/workflows/ci.yml/badge.svg)
 
-> A portfolio project by <Ashish Bhardwaj> and <Abhijeet Patel>. Money and tickets are simulated. No real payments are made.
+> A portfolio project by Ashish Bhardwaj and Abhijeet Patel. Money and tickets are simulated. No real payments are made.
 
 ## Screenshots
 
