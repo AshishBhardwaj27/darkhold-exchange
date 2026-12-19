@@ -1,8 +1,8 @@
 # The Darkhold Exchange
 
 A secondary marketplace for limited-edition festival passes, event tickets and collectibles, built like a small stock
-exchange: a **custom in-memory matching engine**, a **double-entry ledger**, **anti-scalping price collars**, and a **live
-order book**.
+exchange: a **custom in-memory matching engine**, a **double-entry ledger**, **anti-scalping price collars**, **Dutch
+auctions**, and a **live order book**.
 
 ![CI](https://github.com/AshishBhardwaj27/darkhold-exchange/actions/workflows/ci.yml/badge.svg)
 
@@ -34,10 +34,12 @@ order book**.
   notifications, plus a self-healing sync protocol.
 - **Fails safely.** Orders in flight when a server crashes are cancelled and refunded on restart, order books are rebuilt
   from the database, and markets that fail consistency checks are halted automatically.
-- **Full web app.** Landing page, sign-up and login, trading dashboard, marketplace, asset trading page, wallet,
+- **Full web app.** Landing page, sign-up and login, trading dashboard, marketplace, asset trading page, auctions, wallet,
   portfolio, order and transaction history, and an admin dashboard.
-- **Measured performance.** A benchmark suite (engine, HTTP with k6, WebSockets, database) whose results are written to
-  [PERFORMANCE.md](PERFORMANCE.md).
+- **Measured performance.** A benchmark suite (engine, HTTP with k6, WebSockets, database, auctions) whose results are written
+  to [PERFORMANCE.md](PERFORMANCE.md). It includes a traced investigation that found a missing-index problem: after the fix,
+  20 concurrent order streams went from 32.4 to 156.6 orders/s (one Apple M1 laptop, with the load generator on the same
+  machine; method and caveats in the file).
 
 ## Tech stack
 
@@ -99,7 +101,7 @@ npm run seed                    # demo markets, demo traders and demo funds (cle
 npm run create-admin -- --email admin@example.com --username admin --fullName "Site Admin" --password 'ChangeMe123'
 npm run dev                     # API and WebSockets on http://localhost:4000
 
-# 3. Frontend (a second terminal)
+# 3. Frontend (a second terminal, from the repository root)
 cd frontend
 npm install
 npm run dev                     # the app on http://localhost:5173
@@ -118,6 +120,8 @@ npm run dev                     # the app on http://localhost:5173
    wallets and portfolios change.
 5. As admin, change the category multiplier and watch the price cap change. Halt the market and watch trading stop live.
 6. Run the **ledger check** in the admin overview: debits equal credits.
+7. Open **Auctions** in both windows. Trader 1 starts an auction with a 10 second interval, trader 2 sees it appear and its
+   price fall, and buys it. Both get a notification and the card shows **Sold**.
 
 ## Testing
 
@@ -126,8 +130,8 @@ cd backend  && npm test     # unit, integration, concurrency, stress and failure
 cd frontend && npm test     # component, hook and utility tests
 ```
 The backend tests include random workloads that check every invariant (no ticket sold twice, no money created, the book
-always matches the database), failure injection, and simulated restarts. They run against a separate `darkhold_test`
-database.
+always matches the database), failure injection, simulated restarts, and races for the same auction. They run against a
+separate `darkhold_test` database.
 
 ## Benchmarking
 
@@ -143,10 +147,11 @@ the measured results, the hardware they were measured on, and what was learned f
 | [docs/database.md](docs/database.md) | Collections, indexes, ER diagram, ledger |
 | [docs/api.md](docs/api.md) | Every REST endpoint and error code |
 | [docs/realtime.md](docs/realtime.md) | WebSocket events and the order-book sync algorithm |
+| [docs/auctions.md](docs/auctions.md) | Dutch auction rules, concurrency, API and page |
 | [docs/benchmarking.md](docs/benchmarking.md) | Benchmark method and commands |
+| [docs/scaling.md](docs/scaling.md) | Where it stands, what limits it, and a design for scaling out (not built) |
+| [docs/performance-backlog.md](docs/performance-backlog.md) | Performance follow-ups and what was decided not to do |
 | [docs/interview-guide.md](docs/interview-guide.md) | Talking points and likely questions |
-| [docs/auctions.md](docs/auctions.md) | Dutch auction design (Phase 2) |
-| [docs/performance-backlog.md](docs/performance-backlog.md) | Known performance follow-ups |
 
 ## Project structure
 
@@ -156,11 +161,11 @@ darkhold-exchange/
 ├── PERFORMANCE.md            measured results (generated from backend/benchmarks/results)
 ├── docs/                     documentation and screenshots
 ├── backend/
-│   ├── src/modules/          auth, users, wallet, ledger, assets, orders, matching-engine,
+│   ├── src/modules/          auth, users, wallet, ledger, assets, orders, auctions, matching-engine,
 │   │                         market-data, websocket, analytics, admin, audit, idempotency, metrics
 │   ├── tests/                unit, integration, stress
 │   ├── benchmarks/           benchmark suite (not shipped with the server)
-│   └── scripts/              seed, create-admin, verify-invariants
+│   └── scripts/              seed, create-admin, verify-invariants, sync-indexes
 └── frontend/src/             pages, components, hooks, context, api
 ```
 
@@ -179,23 +184,35 @@ darkhold-exchange/
 - **Events only after commit.** Clients never see a trade that later rolls back. A sequence number and an epoch let them
   detect gaps and resynchronise.
 - **Idempotency.** Money-moving requests carry a key, and a retry after a network failure cannot happen twice.
+- **Auctions use a claim, not a lock.** Buying an auction is one conditional update (`ACTIVE` to `SOLD`) in the same transaction
+  as the payment, so exactly one buyer can win even across several server processes.
+- **Measure before scaling.** The first load tests showed a ceiling that looked like an architecture limit. A traced run and a
+  query plan showed it was two lookups scanning every ticket; fixing the index gave the large gain, and the multi-process
+  design was written down instead of built ([docs/scaling.md](docs/scaling.md)).
 
 ## Known limitations
 
 - Money and tickets are simulated, and there is no real payment gateway.
 - One API process: the in-memory order books are owned by a single Node.js process. Running several processes needs each
-  market assigned to exactly one of them.
+  market assigned to exactly one of them (designed, not built, because no measurement shows a need yet:
+  [docs/scaling.md](docs/scaling.md)).
 - MongoDB runs as a single-node replica set, which gives transaction semantics but no high availability.
 - The access token is kept in `localStorage`; a refresh token in an httpOnly cookie would be safer.
 - No email verification or password reset. Notifications are live only, not stored.
 - Lowering a collar does not cancel orders already waiting above the new cap.
-- Benchmarks run the load generator, API and database on one machine, so they understate separate-machine capacity.
+- Auctions can be cancelled by an admin through the API only (there is no admin screen for auctions), and the seed script does not
+  create demo auctions.
+- There is no per-seller cap on active auctions, so one user can lock many of their own tickets in auctions at once.
+- Benchmarks run the load generator, API and database on one machine, so they do not describe separate-machine capacity.
+  Several sections of [PERFORMANCE.md](PERFORMANCE.md) were measured before the index fix and are labelled as such.
+- Auction WebSocket fan-out and a mixed orders-plus-auctions load were not benchmarked.
 
 ## Roadmap
 
-Not implemented yet (planned as Phase 2): **Redis Streams** for order events, partitioning markets
-across processes, and before-and-after performance optimisations. Dutch auction design: [docs/auctions.md](docs/auctions.md). Performance follow-ups: [docs/performance-backlog.md](docs/performance-backlog.md). Smaller ideas: price-history charts, a notification
-inbox, refresh-token sessions, end-to-end browser tests.
+Designed but not built, because the measurements show no need for them yet: multi-process market ownership and Redis Streams
+(see [docs/scaling.md](docs/scaling.md)). Performance follow-ups and what was decided against:
+[docs/performance-backlog.md](docs/performance-backlog.md). Smaller ideas: price-history charts, a notification inbox,
+refresh-token sessions, an admin screen for auctions, end-to-end browser tests.
 
 ## Working on it together
 

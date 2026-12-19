@@ -4,6 +4,13 @@
 > machine described under *Environment*. Nothing here is estimated or copied from elsewhere. Refresh these sections with
 > `npm run bench:report` (from `backend/`). How to run everything: [docs/benchmarking.md](docs/benchmarking.md).
 
+
+> **Which numbers are from when.** An index fix (see *Optimizations performed*) changed performance a lot. Measured **before** the
+> fix: the HTTP, read-endpoint, WebSocket, database and "Where the time goes" sections, the market-count scaling, and *Findings from
+> diagnostics*. Measured **after** the fix: the *Dutch auctions* section and the "after" columns under *Optimizations performed*.
+> The matching-engine results do not depend on the fix. The pre-fix runs are kept in `backend/benchmarks/results/` (the pre-fix
+> auction runs in `archive-before-lock-index/`), and the Windows results also predate the fix.
+
 ## Environment
 
 <!-- BENCH:ENV:START -->
@@ -300,69 +307,107 @@ Traced runs: stage timings and MongoDB command counts per order. Tracing adds a 
 
 ## Findings from diagnostics
 
-### Order settlement and wallet contention check (Apple M1, Docker Desktop)
+> These diagnostics ran **before** the index fix. They are kept because they show how the problem was found. What they led to,
+> and the measured effect, is under *Optimizations performed*.
+
+### Order settlement and wallet contention (Apple M1, Docker Desktop, before the fix)
 
 - At concurrency 1, 300/300 orders returned HTTP 201. The matching engine averaged **0.035 ms**. `transaction B` averaged **3.84 ms** for no-trade orders (156 samples), **67.35 ms** for one-trade orders (86), and **122.57 ms** for orders with 2+ trades (58). The `move tickets` sub-stage averaged **49.74 ms per trade**; `find asset_units` command time summed to **33.4 ms per order**.
-- At concurrency 20 with traders shared across markets, 600/600 orders returned HTTP 201 at **32.4 orders/s**. The trace recorded **42 failed `update wallets` commands with `WriteConflict`**, followed by **42 `abortTransaction` failures named `NoSuchTransaction`**. Mean queue wait was **496.43 ms**; `transaction B` averaged **125.89 ms** for one-trade orders and **223.33 ms** for 2+ trades.
-- In the partitioned 20-VU run, each trader was assigned to one market. All 600 orders returned HTTP 201, throughput was **49.6 orders/s**, p95 latency was **1,203.87 ms**, and no MongoDB command failures were recorded. This is directional evidence that cross-market wallet contention causes the observed write conflicts; it is one run per variant, so repeat before treating the throughput difference as a stable gain.
-- The engine stayed near **0.04–0.05 ms**. Ticket movement and wallet write conflicts are the stronger leads for the next optimization. MongoDB command durations are summed across commands and are not wall-clock latency.
+- At concurrency 20 with traders shared across markets, 600/600 orders returned HTTP 201 at **32.4 orders/s**. The trace recorded **42 failed `update wallets` commands with `WriteConflict`**, followed by **42 `abortTransaction` failures named `NoSuchTransaction`** (the driver's cleanup of the same 42 aborted transactions). Mean queue wait was **496.43 ms**; `transaction B` averaged **125.89 ms** for one-trade orders and **223.33 ms** for 2+ trades; `find asset_units` summed to **60.32 ms per order**.
+- In the partitioned 20-VU run (each trader assigned to one market), all 600 orders returned HTTP 201, throughput was **49.6 orders/s**, p95 latency was **1,203.87 ms**, and no MongoDB command failures were recorded. This is evidence that cross-market wallet contention causes write conflicts, from one run per variant and before the fix; it has not been repeated.
+- The engine stayed near **0.04–0.05 ms**. `move tickets` was the largest single cost, and it was traced to full scans of the ticket collection (see *Optimizations performed*). Wallet write conflicts were the second lead and remain at a lower rate after the fix.
 
-### Docker resource observations
+### Docker resource observations (before the fix)
 
-Docker Desktop reported **8 CPUs** and **3.826 GiB** available to containers. During the three traced scenarios, 37 two-to-three-second samples of `darkhold-mongo` ranged from **0.85% to 361.96% CPU** and **1.52 to 1.68 GiB memory** (limit **3.826 GiB**). MongoDB did not approach the configured CPU or memory ceiling in these samples; `docker stats` does not include the host-run Node API or k6 load generator.
+Docker Desktop reported **8 CPUs** and **3.826 GiB** available to containers. During the three traced scenarios, 37 two-to-three-second samples of `darkhold-mongo` ranged from **0.85% to 361.96% CPU** and **1.52 to 1.68 GiB memory** (limit **3.826 GiB**). MongoDB did not approach the configured CPU or memory ceiling in these samples; `docker stats` does not include the host-run Node API or k6 load generator. MongoDB CPU has not been re-measured since the fix.
 
-### CPU profile
+### CPU profile (before the fix)
 
 The CPU profile covers process startup, warm-up and the measured orders. MongoDB driver, Node.js internals, V8/native code, Mongoose and BSON made up most busy samples. The **6% bcryptjs** share includes setup/warm-up and should not be attributed to steady-state order placement. The matching-engine module accounted for about **0.2%**. Use the profile for broad proportions, not as a clean per-request CPU breakdown.
 
-### Database query plans and order-book rebuild
+### Database query plans and order-book rebuild (before the fix)
 
-The ten measured query plans had no collection scans. `my open orders` was the only query with a blocking in-memory `SORT`; it examined **2** documents and returned **2**. Sell-ticket selection now examines **5** documents to return **5**, compared with the prior **217 examined for 5 returned**. Rebuilding a book took a median **16 ms** for 1,000 active orders, **100.4 ms** for 10,000, and **573.1 ms** for 50,000. The Trade model indexes are now fully listed in [docs/database.md](docs/database.md).
+The ten measured query plans had no collection scans. `my open orders` was the only query with a blocking in-memory `SORT`; it examined **2** documents and returned **2**. Sell-ticket selection now examines **5** documents to return **5**, compared with the prior **217 examined for 5 returned**. Rebuilding a book took a median **16 ms** for 1,000 active orders, **100.4 ms** for 10,000, and **573.1 ms** for 50,000.
 
-### Market-count scaling
+**What this benchmark missed:** it did not include the "tickets held by this order or auction" lookups, which were scanning all 80,000 tickets. `backend/benchmarks/explain-locks.js` now checks them.
 
-Each run submitted 2,000 orders with 40 VUs; both repeats at each market count accepted all orders with no failed, limited, dropped, or interrupted iterations. Median achieved request rates were **25.1/s** (1 market), **34.9/s** (2), **26.0/s** (4), and **19.2/s** (8). Median p95 latency was **3.82 s**, **2.75 s**, **4.48 s**, and **7.40 s**, respectively. The repeats varied, so treat these as directional results from a shared laptop.
+### Market-count scaling (before the fix)
 
-### Existing saturation and read/WebSocket results
+Each run submitted 2,000 orders with 40 VUs; both repeats at each market count accepted all orders with no failed, limited, dropped, or interrupted iterations. Median achieved request rates were **25.1/s** (1 market), **34.9/s** (2), **26.0/s** (4), and **19.2/s** (8). Median p95 latency was **3.82 s**, **2.75 s**, **4.48 s**, and **7.40 s**, respectively. The repeats varied, so treat these as directional results from a shared laptop. This flat result likely reflected the scan-bound load of that time; it has **not been re-run** after the fix.
 
-The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** on the Windows cohort and recorded substantial dropped iterations. The `reads-300` test achieved **140.69 requests/s** with p95 **12.05 s**. The Windows `ws-1000` test delivered all **200,000** book updates with p99 delivery latency **146.4 ms**. Compare these only within their machine cohort.
+### Read and WebSocket results (Windows cohort, before the fix)
+
+The separate `s5` 1,000/s arrival-rate test achieved about **20.8 requests/s** on the Windows cohort and recorded substantial dropped iterations. The `reads-300` test achieved **140.69 requests/s** with p95 **12.05 s**. The index fix does not touch the read endpoints, and the slow responses of an in-memory endpoint such as `book` are **not explained** (see the backlog). The Windows `ws-1000` test delivered all **200,000** book updates with p99 delivery latency **146.4 ms**. Compare these only within their machine cohort.
 
 ## Optimizations performed (before and after)
 
-**Production decision:** No production code optimizations were implemented in Milestone 11; the existing sorted-array `BookSide` remains the production price index. `BookSideHeap` (`backend/benchmarks/lib/BookSideHeap.js`) was built and benchmarked strictly as an alternative candidate.
-
-### Plain indexes for the "tickets held by this order / auction" lookups
+### 1. Plain indexes for the "tickets held by this order / auction" lookups
 
 **How it was found:** a traced auction run showed `find asset_units` averaging 43.9 ms against about 2 ms for every other
-command (50.5% of database time). `explain` showed a full scan of 80,000 tickets: MongoDB could not use the partial indexes for
-equality lookups by id.
+command (50.5% of database time, 174.1 ms of command time per sale). `explain` showed both lock-holder lookups scanning all
+80,000 tickets: MongoDB could not use the partial indexes for equality lookups by id. The order flow had the same lookup on
+`lockedByOrderId`.
 
 **Change:** two ordinary indexes (`{ lockedByOrderId, status }` and `{ lockedByAuctionId, status }`) replaced the partial ones.
+After the change `explain` shows an index scan examining 0 documents.
 
-| Measure (Apple M1, median of 3 runs unless noted) | Before | After |
+**Dutch auctions** (Apple M1, median of 3 runs unless noted; "before" runs are archived in
+`backend/benchmarks/results/archive-before-lock-index/`):
+
+| Measure | Before | After |
 |---|---|---|
 | Sequential sales per second | 10.7 | 24.9 |
 | Buy p50, sequential | 78.9 ms | 20.0 ms |
-| Sales per second, 10 and 40 at once | 52.2 and 43.3 | 131.8 and 107 |
-| MongoDB time per sale (one traced run) | 174.1 ms | 65.9 ms |
+| Buy p95, sequential | 91.4 ms | 43.6 ms |
+| Sales per second, 10 at once | 52.2 | 131.8 |
+| Sales per second, 40 at once | 43.3 | 107 |
+| Buy p95, 10 at once | 276.2 ms | 79.1 ms |
+| MongoDB commands / command time per sale (one traced run) | 36.2 / 174.1 ms | 32.1 / 65.9 ms |
 | Aborted transactions per sale (one traced run) | 0.70 | 0.15 |
-| Auction expiry delay p95 (300 ending at once) | 10.2 s | 2.3 s |
-| Orders per second, 20 at once (one traced run each) | (from the corrected orders table) | 156.6 |
+| Expiry of 300 auctions ending together: closing delay p50 / p95 / max | 4.8 / 10.2 / 10.9 s | 1.3 / 2.3 / 2.5 s |
 
-**Not claimed:** one machine, load generator sharing the CPU, three runs per scenario. The Windows results predate the fix and are
-labelled as such.
+**Orders** (20 at once over 4 markets, 600 orders, one traced run each; "before" is the `pipeline-20vu` run in *Where the time
+goes*):
 
-### Sorted array vs. heap price-index comparison (measured)
-- Across the 8 `(size, priceLevels)` configurations (7 measured runs after 3 warm-ups each), the **sorted array won 5 of 8 configurations** (`1,000`, `10,000`, `100,000` ops at `50` levels/side: **1.37×**, **1.34×**, **1.13×**; `100` and `10,000` ops at `5,000` levels/side: **1.08×**, **1.26×**).
-- On the largest **100,000-operation** workloads:
-  - **Narrow book (`50` levels/side):** sorted array achieved **734,602** orders/s (p99 **4.3 µs**, CV **12.2%**) vs. heap **647,768** orders/s (p99 **4.8 µs**, CV **11.0%**), a **1.13×** win for the sorted array.
-  - **Wide book (`5,000` levels/side):** heap achieved **520,009** orders/s (p99 **5.0 µs**, CV **7.3%**) vs. sorted array **502,596** orders/s (p99 **6.8 µs**, CV **9.9%**), a marginal **3.5%** (`0.97×` array ÷ heap) win for the heap.
-- **Run-to-run variability:** Small/medium batches exhibited higher dispersion (up to **36.4% CV** for `array` at `1,000` ops / 50 levels and **71.4% CV** for `heap` at `10,000` ops / 50 levels), whereas `100,000`-op runs stabilized at **7.3%–12.2% CV**. Keeping `BookSide` avoids lazy-deletion heap bloat on typical books while delivering higher median throughput on narrow and medium books.
+| Measure | Before | After |
+|---|---|---|
+| Orders per second | 32.4 | 156.6 |
+| Client latency p50 / p95 | 461.5 / 1,588.5 ms | 104.8 / 285.3 ms |
+| MongoDB commands per order | 22.7 | 22.0 |
+| MongoDB time per order (summed over commands) | 103.1 ms | 23.3 ms |
+| `find asset_units` time per order | 60.3 ms | 1.05 ms |
+| `move tickets (per trade)` mean | 81.2 ms | 2.1 ms |
+| `transaction B (2+ trades)` mean / p95 | 223.3 / 420.2 ms | 24.7 / 49.7 ms |
+| Orders retried after a wallet write conflict | 42 of 600 | 32 of 600 |
 
-### Candidate Phase 2 optimizations (not yet implemented)
+After the fix an order spends 22.9 ms on average inside its market's queue (about 44 orders/s per market in sequence, derived),
+which is consistent with 156.6 orders/s across four markets.
+
+**Not claimed:** one machine, the load generator sharing the CPU, three runs per auction scenario and a single traced run for
+orders. The Windows results predate the fix.
+
+**Lesson:** the database benchmark did not include these lookups, so it missed the problem. `explain-locks.js` now checks them.
+
+### 2. Index for "tickets this owner holds in this market"
+
+The sell-ticket lookup examined 217 documents to return 5 (a blocking sort). With the trailing `_id` key it examines 5 to return 5.
+
+### 3. Sorted array vs heap price index (measured, Apple M1)
+
+The production price index is the sorted-array `BookSide`. A heap alternative (`BookSideHeap`, in `backend/benchmarks/lib/`) was
+built and benchmarked only; identical trades and final books were verified before timing.
+
+- Across the 8 `(operations, price levels)` configurations (7 measured runs after 3 warm-ups each), the array ÷ heap throughput ratio
+  ranged from **0.94× to 1.18×**: the array was faster in 4 configurations (by 5% to 18%), the heap in 3 (by 3% to 6%), and one tied.
+- On the largest workloads (100,000 operations) the sorted array was faster in both: **1.17×** with 50 levels per side and
+  **1.09×** with 5,000.
+- Run-to-run spread is large in places (CV up to **34.9%** for the heap at 10,000 operations and 50 levels), so most differences
+  are small compared with the noise. There is no clear winner; the sorted array stays because it is the production code and was
+  equal or faster on the largest workloads.
+
+### Further candidates
+
 See [docs/performance-backlog.md](docs/performance-backlog.md).
-
-
 ## Dutch auctions
 
 <!-- BENCH:AUCTIONS:START -->
@@ -396,10 +441,12 @@ _Rounds with exactly one winner is the correctness result: every other number is
 
 ## Known limitations
 
-- **Different machine cohorts:** The saved archive includes Windows / Intel i7-1355U / Node.js 24 baseline data and macOS / Apple M1 / Node.js 22 diagnostics. The environment block shows the newest run; rows include a machine suffix where monitor data identifies the cohort.
+- **Different machine cohorts:** The saved archive includes Windows / Intel i7-1355U / Node.js 24 baseline data and macOS / Apple M1 / Node.js 22 diagnostics. The environment block shows the newest run; rows include a machine suffix where monitor data identifies the cohort. The Windows results predate the index fix and cannot be refreshed without that machine.
+- **Sections measured before the fix:** HTTP, read endpoints, WebSockets, database, "Where the time goes", market-count scaling and the diagnostics. The Dutch auctions section and the "after" columns under *Optimizations performed* were measured after it.
 - **Shared-machine contention:** The load generator, API, and Docker MongoDB shared the host during each run, competing for CPU, memory, and disk I/O. Results characterize those co-located setups and cannot establish performance on separate hosts.
-- **Uncommitted working tree at measurement time:** The latest results record commit `c233701` with uncommitted changes; this follow-up diagnostic round was run before the new instrumentation was committed.
+- **Uncommitted working tree at measurement time:** The result files record the git version at the time, often with uncommitted changes; the version is stored in each result file.
 - **Synthetic seeded workloads:** Orders use deterministic pseudo-random distributions and pre-generated JWT tokens. Market-count tests used 100 traders, 200 units per trader per market, and uniform market selection; they do not represent production bursts or hot-market skew.
-- **Limited repetitions:** The market-count scenarios have two repeats per market count. The traced pipeline runs and CPU profile are single runs; database timings and the older reads/WebSocket scenarios also have limited repeats. Treat small differences as directional.
+- **Limited repetitions:** Auction scenarios have three runs each (the traced one is a single run). The traced order runs, the partitioned comparison and the CPU profile are single runs; market-count scenarios have two repeats per market count. Treat small differences as directional.
 - **Interrupted iterations in the Windows `s5` cohort:** k6 did not emit an explicit `interrupted_iterations` metric in `rawMetrics`, so interrupted iterations after `gracefulStop` are derived from scheduled minus completed and dropped iterations.
 - **Benchmark-specific server settings:** `benchmarks/bench.env` raised `RATE_LIMIT_MAX` and `AUTH_RATE_LIMIT_MAX` to `100,000,000`, set `LOG_LEVEL=error`, and enabled `BENCH_METRICS=true` so rate limiters and info logging would not obscure transaction/engine behavior.
+- **Not benchmarked:** auction WebSocket fan-out, and orders and auctions running at the same time.
